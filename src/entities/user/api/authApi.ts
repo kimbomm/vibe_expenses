@@ -20,7 +20,6 @@ export async function signInWithGoogle(): Promise<User> {
 
     const result = await signInWithPopup(auth, googleProvider)
     console.log('signInWithPopup 호출 완료')
-    console.log('signInWithGoogle - result.user:', result.user)
 
     return result.user
   } catch (error) {

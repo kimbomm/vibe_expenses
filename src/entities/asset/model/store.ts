@@ -14,6 +14,7 @@ import {
   decryptAssetLogs,
 } from '../lib/assetCrypto'
 import { useLedgerStore } from '@/entities/ledger/model/store'
+import { encrypt } from '@/shared/lib/crypto/encryption'
 import type { Asset, AssetLog } from './types'
 
 interface AssetState {
@@ -130,8 +131,6 @@ export const useAssetStore = create<AssetState>((set, get) => ({
   // 자산 추가
   addAsset: async (asset, userId) => {
     try {
-      console.log('자산 생성 시작:', { asset, userId })
-
       // 암호화
       const encryptionKey = getEncryptionKey(asset.ledgerId)
       const dataToSave = encryptionKey ? await encryptAsset(asset, encryptionKey) : asset
@@ -155,13 +154,14 @@ export const useAssetStore = create<AssetState>((set, get) => ({
   // 자산 수정
   updateAsset: async (ledgerId, assetId, updates, userId) => {
     try {
-      const memoPlain =
-        typeof updates.memo === 'string' ? updates.memo : undefined
-
       const encryptionKey = getEncryptionKey(ledgerId)
-      const dataToSave = encryptionKey
-        ? await encryptAssetUpdate(updates, encryptionKey)
-        : updates
+
+      // 잔액 변경 로그의 설명으로 메모를 남긴다. 평문으로 저장되지 않도록 암호화한다
+      const memoForLog = typeof updates.memo === 'string' ? updates.memo : undefined
+      const memoPlain =
+        memoForLog && encryptionKey ? await encrypt(memoForLog, encryptionKey) : memoForLog
+
+      const dataToSave = encryptionKey ? await encryptAssetUpdate(updates, encryptionKey) : updates
 
       await updateAssetById(ledgerId, assetId, dataToSave, userId, {
         memoPlain,

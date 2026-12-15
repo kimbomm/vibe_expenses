@@ -15,8 +15,6 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => {
   // 인증 상태 변경 감지
   onAuthStateChanged(auth, async (user) => {
-    console.log('onAuthStateChanged - user:', user)
-
     // 사용자가 로그인한 경우 Firestore에 정보 저장/업데이트
     if (user) {
       await saveUserToFirestore(user)
@@ -32,8 +30,6 @@ export const useAuthStore = create<AuthState>((set) => {
       try {
         set({ loading: true })
         const user = await signInWithGoogle()
-        console.log('signIn - 로그인 성공:', user)
-
         // Firestore에 사용자 정보 저장/업데이트
         await saveUserToFirestore(user)
 

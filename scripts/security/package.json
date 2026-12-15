@@ -1,0 +1,12 @@
+{
+  "name": "vibe-security-scripts",
+  "private": true,
+  "description": "운영 점검·일회성 이전용 Admin SDK 스크립트. 루트 앱과 별도로 설치한다 (docs/runbooks/2026-12-security-deploy.md)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0"
+  }
+}
