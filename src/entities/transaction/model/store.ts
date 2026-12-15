@@ -175,8 +175,6 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   // 거래내역 추가
   addTransaction: async (transaction, userId) => {
     try {
-      console.log('거래내역 생성 시작:', { transaction, userId })
-
       // 암호화
       const encryptionKey = getEncryptionKey(transaction.ledgerId)
       const dataToSave = encryptionKey
