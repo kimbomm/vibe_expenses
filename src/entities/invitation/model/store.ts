@@ -111,9 +111,13 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
       // 대기 초대 목록 새로고침
       await get().fetchPendingInvitations(ledgerId)
       set({ loading: false })
-    } catch (error: any) {
+    } catch (error) {
       console.error('초대 전송 실패:', error)
-      set({ error: error.message || '초대 전송에 실패했습니다.', loading: false })
+      set({
+        error:
+          error instanceof Error && error.message ? error.message : '초대 전송에 실패했습니다.',
+        loading: false,
+      })
       throw error
     }
   },
@@ -126,9 +130,13 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
       await get().fetchReceivedInvitations(email)
       await get().fetchPendingCount(email)
       set({ loading: false })
-    } catch (error: any) {
+    } catch (error) {
       console.error('초대 수락 실패:', error)
-      set({ error: error.message || '초대 수락에 실패했습니다.', loading: false })
+      set({
+        error:
+          error instanceof Error && error.message ? error.message : '초대 수락에 실패했습니다.',
+        loading: false,
+      })
       throw error
     }
   },
@@ -141,9 +149,13 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
       await get().fetchReceivedInvitations(email)
       await get().fetchPendingCount(email)
       set({ loading: false })
-    } catch (error: any) {
+    } catch (error) {
       console.error('초대 거절 실패:', error)
-      set({ error: error.message || '초대 거절에 실패했습니다.', loading: false })
+      set({
+        error:
+          error instanceof Error && error.message ? error.message : '초대 거절에 실패했습니다.',
+        loading: false,
+      })
       throw error
     }
   },
@@ -155,9 +167,13 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
       // 대기 초대 목록 새로고침
       await get().fetchPendingInvitations(ledgerId)
       set({ loading: false })
-    } catch (error: any) {
+    } catch (error) {
       console.error('초대 취소 실패:', error)
-      set({ error: error.message || '초대 취소에 실패했습니다.', loading: false })
+      set({
+        error:
+          error instanceof Error && error.message ? error.message : '초대 취소에 실패했습니다.',
+        loading: false,
+      })
       throw error
     }
   },
@@ -167,9 +183,13 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
     try {
       await removeMemberFromLedger(ledgerId, memberUserId)
       set({ loading: false })
-    } catch (error: any) {
+    } catch (error) {
       console.error('멤버 제거 실패:', error)
-      set({ error: error.message || '멤버 제거에 실패했습니다.', loading: false })
+      set({
+        error:
+          error instanceof Error && error.message ? error.message : '멤버 제거에 실패했습니다.',
+        loading: false,
+      })
       throw error
     }
   },
@@ -179,9 +199,13 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
     try {
       await updateMemberRoleApi(ledgerId, memberUserId, newRole)
       set({ loading: false })
-    } catch (error: any) {
+    } catch (error) {
       console.error('권한 변경 실패:', error)
-      set({ error: error.message || '권한 변경에 실패했습니다.', loading: false })
+      set({
+        error:
+          error instanceof Error && error.message ? error.message : '권한 변경에 실패했습니다.',
+        loading: false,
+      })
       throw error
     }
   },
@@ -196,4 +220,3 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
     })
   },
 }))
-

@@ -2,12 +2,10 @@ import { useState, useRef, useEffect } from 'react'
 import { parseExcelFile } from '@/shared/lib/import/excelParser'
 import {
   validateTransactionRows,
+  type ImportRow,
   type ValidationError,
 } from '@/shared/lib/import/transactionValidator'
-import {
-  importTransactions,
-  type ImportProgress,
-} from '@/shared/lib/import/transactionImporter'
+import { importTransactions, type ImportProgress } from '@/shared/lib/import/transactionImporter'
 import { useCategoryStore } from '@/entities/category/model/store'
 import { getDefaultCategories } from '@/entities/category/api/categoryApi'
 
@@ -21,7 +19,7 @@ export function useImportTransaction({ ledgerId, onCancel }: UseImportTransactio
   const [parsing, setParsing] = useState(false)
   const [validating, setValidating] = useState(false)
   const [importing, setImporting] = useState(false)
-  const [parsedRows, setParsedRows] = useState<unknown[]>([])
+  const [parsedRows, setParsedRows] = useState<ImportRow[]>([])
   const [validTransactions, setValidTransactions] = useState<
     Array<{
       type: 'income' | 'expense'
@@ -35,9 +33,9 @@ export function useImportTransaction({ ledgerId, onCancel }: UseImportTransactio
       memo?: string
     }>
   >([])
-  const [invalidRows, setInvalidRows] = useState<
-    Array<{ row: number; errors: ValidationError[] }>
-  >([])
+  const [invalidRows, setInvalidRows] = useState<Array<{ row: number; errors: ValidationError[] }>>(
+    []
+  )
   const [importProgress, setImportProgress] = useState<ImportProgress | null>(null)
   const [importResult, setImportResult] = useState<{
     success: number

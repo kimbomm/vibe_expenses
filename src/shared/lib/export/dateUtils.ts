@@ -34,7 +34,7 @@ export function generateMonthKeys(
   const start = new Date(startYear, startMonth - 1, 1)
   const end = new Date(endYear, endMonth - 1, 1)
 
-  let current = new Date(start)
+  const current = new Date(start)
   while (current <= end) {
     const year = current.getFullYear()
     const month = current.getMonth() + 1

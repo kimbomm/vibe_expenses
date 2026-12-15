@@ -93,7 +93,6 @@ export function DateFilterSelector({
             console.warn('Store에 transactions가 없습니다. transactionStore에서 직접 조회 시도')
             // transactionStore에서 직접 조회 시도
             const { useTransactionStore } = await import('@/entities/transaction/model/store')
-            const { getMonthKey } = await import('@/shared/lib/export/dateUtils')
 
             const storeTransactions = useTransactionStore.getState().transactions[ledgerId] || []
             if (storeTransactions.length > 0) {
@@ -135,11 +134,8 @@ export function DateFilterSelector({
 
   // 년도 범위: 데이터 범위의 시작 년도부터 현재 년도까지
   const dataStartYear = dateRange?.start.getFullYear()
-  const dataEndYear = dateRange?.end.getFullYear()
   const minYear = dataStartYear ? Math.min(dataStartYear, currentYear) : currentYear
   const maxYear = currentYear // 항상 현재 년도까지
-  const minMonth = dateRange?.start.getMonth() || 0
-  const maxMonth = dateRange?.end.getMonth() || 11
 
   // 년도 목록 생성 (데이터 시작 년도 ~ 현재 년도)
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i).reverse()

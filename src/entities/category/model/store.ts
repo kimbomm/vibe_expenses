@@ -2,11 +2,7 @@ import { create } from 'zustand'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '@/shared/api/firebase/config'
 import type { LedgerCategories, CategoryType, CategoryMap } from './types'
-import {
-  CATEGORIES_COLLECTION,
-  parseCategoriesDoc,
-  setCategoryGroup,
-} from '../api/categoryApi'
+import { CATEGORIES_COLLECTION, parseCategoriesDoc, setCategoryGroup } from '../api/categoryApi'
 import { isLiabilityCategory } from '@/shared/lib/utils/asset'
 
 interface CategoryState {
@@ -159,7 +155,8 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
     }
 
     await get().updateCategoryGroup(ledgerId, type, (current) => {
-      const { [name]: _, ...rest } = current
+      const rest = { ...current }
+      delete rest[name]
       return rest
     })
   },
@@ -220,7 +217,7 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
     const nextMap = updater(cloneCategoryMap(currentMap))
 
     // Firestore에 저장
-    await setCategoryGroup(ledgerId, type, nextMap, currentMap)
+    await setCategoryGroup(ledgerId, type, nextMap)
 
     // Store 상태 업데이트
     set((state) => ({
@@ -234,4 +231,3 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
     }))
   },
 }))
-

@@ -15,7 +15,7 @@ import {
 } from '../lib/assetCrypto'
 import { useLedgerStore } from '@/entities/ledger/model/store'
 import { encrypt } from '@/shared/lib/crypto/encryption'
-import type { Asset, AssetLog } from './types'
+import type { Asset, AssetLog, NewAsset } from './types'
 
 interface AssetState {
   assets: Record<string, Asset[]> // ledgerId -> assets[]
@@ -27,10 +27,7 @@ interface AssetState {
   // Actions
   fetchAssets: (ledgerId: string) => Promise<void>
   fetchAssetLogs: (ledgerId: string) => Promise<void>
-  addAsset: (
-    asset: Omit<Asset, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>,
-    userId: string
-  ) => Promise<string>
+  addAsset: (asset: NewAsset, userId: string) => Promise<string>
   updateAsset: (
     ledgerId: string,
     assetId: string,
@@ -209,4 +206,3 @@ export const useAssetStore = create<AssetState>((set, get) => ({
     }
   },
 }))
-

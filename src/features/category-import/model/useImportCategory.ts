@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { parseExcelFile } from '@/shared/lib/import/excelParser'
 import {
   validateCategoryRows,
+  type ImportCategoryRow,
   type ValidationError,
   type ValidatedCategory,
 } from '@/shared/lib/import/categoryValidator'
@@ -22,11 +23,11 @@ export function useImportCategory({ ledgerId, onCancel }: UseImportCategoryOptio
   const [parsing, setParsing] = useState(false)
   const [validating, setValidating] = useState(false)
   const [importing, setImporting] = useState(false)
-  const [parsedRows, setParsedRows] = useState<unknown[]>([])
+  const [parsedRows, setParsedRows] = useState<ImportCategoryRow[]>([])
   const [validCategories, setValidCategories] = useState<ValidatedCategory[]>([])
-  const [invalidRows, setInvalidRows] = useState<
-    Array<{ row: number; errors: ValidationError[] }>
-  >([])
+  const [invalidRows, setInvalidRows] = useState<Array<{ row: number; errors: ValidationError[] }>>(
+    []
+  )
   const [usedCategories, setUsedCategories] = useState<UsedCategory[]>([])
   const [showWarning, setShowWarning] = useState(false)
   const [importResult, setImportResult] = useState<{
@@ -130,8 +131,7 @@ export function useImportCategory({ ledgerId, onCancel }: UseImportCategoryOptio
       console.error('업로드 실패:', error)
       setImportResult({
         success: false,
-        message:
-          error instanceof Error ? error.message : '업로드 중 오류가 발생했습니다.',
+        message: error instanceof Error ? error.message : '업로드 중 오류가 발생했습니다.',
       })
     } finally {
       setImporting(false)

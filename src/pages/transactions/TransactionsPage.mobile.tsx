@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useSwipeable } from 'react-swipeable'
 import { useParams } from 'react-router-dom'
 import { Card } from '@/shared/ui/card'
@@ -108,13 +108,11 @@ export function TransactionsPageMobile() {
   }, [currentLedger])
 
   // ledgerId 변경 시 필터 초기화
-  const prevLedgerIdRef = useRef<string | undefined>(ledgerId)
-  useEffect(() => {
-    if (prevLedgerIdRef.current !== ledgerId && prevLedgerIdRef.current !== undefined) {
-      setSelectedUserId(null)
-    }
-    prevLedgerIdRef.current = ledgerId
-  }, [ledgerId])
+  const [prevLedgerId, setPrevLedgerId] = useState<string | undefined>(ledgerId)
+  if (prevLedgerId !== ledgerId) {
+    setPrevLedgerId(ledgerId)
+    if (prevLedgerId !== undefined) setSelectedUserId(null)
+  }
 
   // 가계부별 거래내역 조회 (페이지 마운트 시, 월별 조회)
   useEffect(() => {
@@ -288,9 +286,7 @@ export function TransactionsPageMobile() {
                 <ChevronLeft className="h-5 w-5" />
               </Button>
               <div className="min-w-0 flex-1 text-center">
-                <h3 className="font-semibold">
-                  {format(selectedDate, 'yyyy년 M월 d일')}
-                </h3>
+                <h3 className="font-semibold">{format(selectedDate, 'yyyy년 M월 d일')}</h3>
                 <p className="text-xs text-muted-foreground">거래 내역</p>
               </div>
               <Button

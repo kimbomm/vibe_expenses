@@ -13,14 +13,14 @@ export function CategoriesPageDesktop() {
   const [importOpen, setImportOpen] = useState(false)
   const { canEdit } = useLedgerPermission(ledgerId)
 
+  useEffect(() => {
+    if (ledgerId) fetchCategories(ledgerId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ledgerId])
+
   if (!ledgerId) {
     return <div>가계부를 선택해주세요.</div>
   }
-
-  useEffect(() => {
-    fetchCategories(ledgerId)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ledgerId])
 
   return (
     <div className="space-y-6">

@@ -3,12 +3,7 @@
  */
 
 import type { Transaction } from '@/shared/types'
-import {
-  generateMonthKeys,
-  getDateRangeFromTransactions,
-  formatDateToYYYYMMDD,
-  getMonthKey,
-} from './dateUtils'
+import { generateMonthKeys, formatDateToYYYYMMDD, getMonthKey } from './dateUtils'
 import { getTransactionMonthKeys } from '@/entities/transaction/api/transactionApi'
 import { getTransactionsByLedgerAndMonths } from '@/entities/transaction/api/transactionApi'
 import { decryptTransactions } from '@/entities/transaction/lib/transactionCrypto'
@@ -222,7 +217,7 @@ export function formatTransactionForExport(
 /**
  * 파일명 생성
  */
-export function generateExportFilename(filter: DateFilterState, format: 'xlsx' = 'xlsx'): string {
+export function generateExportFilename(filter: DateFilterState): string {
   const extension = 'xlsx'
   const now = new Date()
   const defaultYear = now.getFullYear()

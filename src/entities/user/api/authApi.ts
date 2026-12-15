@@ -41,4 +41,3 @@ export async function signOutUser(): Promise<void> {
     throw error
   }
 }
-

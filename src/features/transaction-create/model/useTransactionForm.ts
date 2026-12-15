@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useCategories } from '@/shared/hooks/useCategories'
@@ -26,9 +26,7 @@ interface UseTransactionFormOptions {
   transaction?: Transaction
   defaultTransaction?: Transaction
   defaultDate?: Date | null
-  onSubmit: (
-    data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>
-  ) => void
+  onSubmit: (data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>) => void
   onCancel: () => void
 }
 
@@ -98,11 +96,7 @@ export function useTransactionForm({
 
   const form = useForm<TransactionFormData>({
     resolver: zodResolver(transactionSchema),
-    defaultValues: getDefaultValues(
-      transaction,
-      defaultTransaction,
-      defaultDate
-    ),
+    defaultValues: getDefaultValues(transaction, defaultTransaction, defaultDate),
   })
 
   const {
@@ -159,9 +153,7 @@ export function useTransactionForm({
           memo: transaction.memo || '',
         }
         reset(defaultValues)
-        setAmountDisplay(
-          transaction.amount > 0 ? formatNumber(transaction.amount) : ''
-        )
+        setAmountDisplay(transaction.amount > 0 ? formatNumber(transaction.amount) : '')
         prevCategory1Ref.current = transaction.category1
         prevPaymentMethod1Ref.current = transaction.paymentMethod1 || ''
       } else if (defaultTransaction) {
@@ -178,20 +170,15 @@ export function useTransactionForm({
         }
         reset(defaultValues)
         setAmountDisplay(
-          defaultTransaction.amount > 0
-            ? formatNumber(defaultTransaction.amount)
-            : ''
+          defaultTransaction.amount > 0 ? formatNumber(defaultTransaction.amount) : ''
         )
         prevCategory1Ref.current = defaultTransaction.category1
-        prevPaymentMethod1Ref.current =
-          defaultTransaction.paymentMethod1 || ''
+        prevPaymentMethod1Ref.current = defaultTransaction.paymentMethod1 || ''
       } else {
         const defaultValues: TransactionFormData = {
           type: 'expense',
           amount: 0,
-          date: defaultDate
-            ? formatDateString(defaultDate)
-            : formatDateString(new Date()),
+          date: defaultDate ? formatDateString(defaultDate) : formatDateString(new Date()),
           category1: '',
           category2: '',
           paymentMethod1: '',
@@ -285,8 +272,7 @@ export function useTransactionForm({
     reset()
   }
 
-  const category1List =
-    type === 'income' ? getIncomeCategory1List() : getExpenseCategory1List()
+  const category1List = type === 'income' ? getIncomeCategory1List() : getExpenseCategory1List()
   const category2List = category1
     ? type === 'income'
       ? getIncomeCategory2List(category1)

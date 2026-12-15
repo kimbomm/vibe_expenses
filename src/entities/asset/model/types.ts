@@ -26,3 +26,8 @@ export interface AssetLog {
   createdAt: Date
   createdBy: string
 }
+
+// 새 자산 입력값 (통화를 생략하면 KRW로 저장)
+export type NewAsset = Omit<Asset, 'id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'currency'> & {
+  currency?: string
+}

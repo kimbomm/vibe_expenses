@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore'
+import { doc, setDoc, getDoc } from 'firebase/firestore'
 import type { User } from 'firebase/auth'
 import { db } from '@/shared/api/firebase/config'
 import type { User as AppUser } from '../model/types'
@@ -36,4 +36,3 @@ export async function saveUserToFirestore(user: User): Promise<void> {
     throw error
   }
 }
-

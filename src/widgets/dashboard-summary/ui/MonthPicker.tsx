@@ -22,7 +22,12 @@ export function MonthPicker({
 }: MonthPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  const [availableMonthKeys, setAvailableMonthKeys] = useState<string[]>([])
+  const [fetchedMonthKeys, setAvailableMonthKeys] = useState<string[]>([])
+  // 가계부가 없으면 이전에 조회한 월 목록을 쓰지 않는다
+  const availableMonthKeys = useMemo(
+    () => (ledgerId ? fetchedMonthKeys : []),
+    [ledgerId, fetchedMonthKeys]
+  )
 
   // 선택한 년도/월 파싱
   const [selectedYear, selectedMonthNum] = selectedMonth.split('-').map(Number)
@@ -30,10 +35,7 @@ export function MonthPicker({
 
   // 실제 거래가 있는 월 목록 조회 (초기 로드 시 이전 월이 비활성화되는 문제 방지)
   useEffect(() => {
-    if (!ledgerId) {
-      setAvailableMonthKeys([])
-      return
-    }
+    if (!ledgerId) return
 
     let cancelled = false
 

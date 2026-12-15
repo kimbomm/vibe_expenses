@@ -12,9 +12,6 @@ import {
 } from '@/shared/lib/crypto/encryption'
 import type { Transaction } from '../model/types'
 
-// 암호화할 거래 필드
-const ENCRYPTED_FIELDS = ['amount', 'description', 'memo'] as const
-
 /**
  * 거래 데이터 암호화 (저장 전)
  */
@@ -26,7 +23,7 @@ export async function encryptTransaction(
 
   return {
     ...transaction,
-    amount: (await encryptNumber(transaction.amount, encryptionKey)) as any,
+    amount: (await encryptNumber(transaction.amount, encryptionKey)) as unknown as number,
     description: await encrypt(transaction.description, encryptionKey),
     memo: transaction.memo ? await encrypt(transaction.memo, encryptionKey) : undefined,
   }
@@ -43,14 +40,14 @@ export async function decryptTransaction(
 
   // amount가 문자열(암호화됨)인지 숫자인지 확인
   const amountIsEncrypted =
-    typeof transaction.amount === 'string' && isEncrypted(transaction.amount as any)
+    typeof transaction.amount === 'string' && isEncrypted(transaction.amount as unknown as string)
   const descriptionIsEncrypted = isEncrypted(transaction.description)
   const memoIsEncrypted = transaction.memo && isEncrypted(transaction.memo)
 
   return {
     ...transaction,
     amount: amountIsEncrypted
-      ? await decryptNumber(transaction.amount as any, encryptionKey)
+      ? await decryptNumber(transaction.amount as unknown as string, encryptionKey)
       : transaction.amount,
     description: descriptionIsEncrypted
       ? await decrypt(transaction.description, encryptionKey)
@@ -87,7 +84,7 @@ export async function encryptTransactionUpdate(
   const encrypted = { ...updates }
 
   if (updates.amount !== undefined) {
-    encrypted.amount = (await encryptNumber(updates.amount, encryptionKey)) as any
+    encrypted.amount = (await encryptNumber(updates.amount, encryptionKey)) as unknown as number
   }
   if (updates.description !== undefined) {
     encrypted.description = await encrypt(updates.description, encryptionKey)
@@ -98,4 +95,3 @@ export async function encryptTransactionUpdate(
 
   return encrypted
 }
-

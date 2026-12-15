@@ -79,12 +79,7 @@ export async function ensureDefaultCategories(ledgerId: string) {
   }
 }
 
-export async function setCategoryGroup(
-  ledgerId: string,
-  type: CategoryType,
-  data: CategoryMap,
-  _previous?: CategoryMap
-) {
+export async function setCategoryGroup(ledgerId: string, type: CategoryType, data: CategoryMap) {
   const ref = getCategoryDocRef(ledgerId)
 
   // 기존 타입 전체를 제거하여 중첩 필드가 남지 않도록 처리
@@ -105,4 +100,3 @@ export async function setCategoryGroup(
     { merge: true }
   )
 }
-

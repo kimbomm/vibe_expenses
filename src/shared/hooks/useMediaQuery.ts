@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { DESKTOP_MEDIA_QUERY, MOBILE_MEDIA_QUERY } from '@/shared/config/breakpoints'
 
 function getMatch(query: string): boolean {
@@ -7,18 +7,15 @@ function getMatch(query: string): boolean {
 }
 
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(() => getMatch(query))
-
-  useEffect(() => {
-    const media = window.matchMedia(query)
-    const listener = (event: MediaQueryListEvent) => setMatches(event.matches)
-    media.addEventListener('change', listener)
-    // 초기 값이 바뀔 수 있으니 즉시 동기화
-    setMatches(media.matches)
-    return () => media.removeEventListener('change', listener)
-  }, [query])
-
-  return matches
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(query)
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    },
+    () => getMatch(query),
+    () => false
+  )
 }
 
 export function useIsMobile(): boolean {
@@ -28,4 +25,3 @@ export function useIsMobile(): boolean {
 export function useIsDesktop(): boolean {
   return useMediaQuery(DESKTOP_MEDIA_QUERY)
 }
-

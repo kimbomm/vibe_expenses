@@ -136,7 +136,7 @@ export function validateTransactionRow(
       message: '날짜는 필수입니다.',
     })
   } else {
-    const parsedDate = parseDate(row.date)
+    const parsedDate = parseDate(row.date as string | number | Date)
     if (!parsedDate) {
       errors.push({
         row: rowIndex,

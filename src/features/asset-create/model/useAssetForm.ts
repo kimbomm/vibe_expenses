@@ -102,7 +102,6 @@ export function useAssetForm({ ledgerId, asset, onSubmit, onCancel }: UseAssetFo
       category1: data.category1,
       category2: data.category2,
       balance: data.balance,
-      currency: 'KRW',
       memo: data.memo,
     })
     onCancel()

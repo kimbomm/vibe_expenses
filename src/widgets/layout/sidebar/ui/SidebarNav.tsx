@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   BookOpen,
@@ -134,15 +134,4 @@ export function SidebarNav({ ledgerName, ledgerId, onNavigate }: SidebarNavProps
       </Link>
     </nav>
   )
-}
-
-export function useSidebarLedger() {
-  const location = useLocation()
-  const params = useParams<{ ledgerId?: string }>()
-  const ledgerIdFromPath = location.pathname.match(/\/ledgers\/([^/]+)/)?.[1]
-  const fallbackLedgerId =
-    typeof window !== 'undefined' ? localStorage.getItem('lastLedgerId') : null
-  const effectiveLedgerId = params.ledgerId || ledgerIdFromPath || fallbackLedgerId
-
-  return { effectiveLedgerId }
 }

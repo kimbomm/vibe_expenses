@@ -1,4 +1,5 @@
 import {
+  type DocumentData,
   collection,
   doc,
   addDoc,
@@ -24,7 +25,7 @@ function timestampToDate(timestamp: Timestamp | Date | null | undefined): Date {
 }
 
 // Firestore의 Member 배열을 변환
-function convertMembers(members: any[]): Member[] {
+function convertMembers(members: DocumentData[]): Member[] {
   return members.map((m) => ({
     userId: m.userId,
     email: m.email,
@@ -35,7 +36,7 @@ function convertMembers(members: any[]): Member[] {
 }
 
 // Firestore 문서를 Ledger 타입으로 변환
-function convertFirestoreLedger(docId: string, data: any): Ledger {
+function convertFirestoreLedger(docId: string, data: DocumentData): Ledger {
   return {
     id: docId,
     name: data.name,
@@ -156,7 +157,7 @@ export async function updateLedgerById(
   try {
     const ledgerRef = doc(db, 'ledgers', ledgerId)
 
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       ...updates,
       updatedAt: serverTimestamp(),
     }
@@ -185,4 +186,3 @@ export async function deleteLedgerById(ledgerId: string): Promise<void> {
     throw error
   }
 }
-

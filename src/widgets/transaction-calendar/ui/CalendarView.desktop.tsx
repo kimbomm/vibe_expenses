@@ -12,7 +12,6 @@ import {
   subMonths,
 } from 'date-fns'
 import { ko } from 'date-fns/locale'
-import { Card } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn, formatCurrency } from '@/shared/lib/utils'
@@ -30,7 +29,6 @@ export function CalendarViewDesktop({
   transactions,
   currentDate,
   onDateChange,
-  selectedWeek,
   onDateClick,
 }: CalendarViewProps) {
   const monthStart = startOfMonth(currentDate)
@@ -64,14 +62,6 @@ export function CalendarViewDesktop({
       .filter((t) => t.type === 'expense')
       .reduce((sum, t) => sum + t.amount, 0)
     return { income, expense, count: dayTransactions.length }
-  }
-
-  // 해당 날짜가 선택된 주에 속하는지 확인
-  const isInSelectedWeek = (date: Date) => {
-    if (!selectedWeek) return false
-    const weekStart = startOfWeek(selectedWeek, { weekStartsOn: 0 })
-    const weekEnd = endOfWeek(selectedWeek, { weekStartsOn: 0 })
-    return date >= weekStart && date <= weekEnd
   }
 
   const handlePrevMonth = () => {
@@ -125,8 +115,6 @@ export function CalendarViewDesktop({
             const summary = getDateSummary(day)
             const isCurrentMonth = isSameMonth(day, currentDate)
             const isToday = isSameDay(day, new Date())
-            const isWeekSelected = selectedWeek && isInSelectedWeek(day)
-            const hasTransactions = summary.count > 0
 
             return (
               <button

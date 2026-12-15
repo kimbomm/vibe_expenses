@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { Card } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
@@ -103,13 +103,11 @@ export function TransactionsPageDesktop() {
   }, [currentLedger])
 
   // ledgerId 변경 시 필터 초기화
-  const prevLedgerIdRef = useRef<string | undefined>(ledgerId)
-  useEffect(() => {
-    if (prevLedgerIdRef.current !== ledgerId && prevLedgerIdRef.current !== undefined) {
-      setSelectedUserId(null)
-    }
-    prevLedgerIdRef.current = ledgerId
-  }, [ledgerId])
+  const [prevLedgerId, setPrevLedgerId] = useState<string | undefined>(ledgerId)
+  if (prevLedgerId !== ledgerId) {
+    setPrevLedgerId(ledgerId)
+    if (prevLedgerId !== undefined) setSelectedUserId(null)
+  }
 
   // 가계부별 거래내역 조회 (페이지 마운트 시, 월별 조회)
   useEffect(() => {

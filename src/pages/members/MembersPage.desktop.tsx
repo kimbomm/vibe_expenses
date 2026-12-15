@@ -78,7 +78,7 @@ export function MembersPageDesktop() {
       if (user?.uid) {
         await fetchLedgers(user.uid)
       }
-    } catch (error) {
+    } catch {
       alert('권한 변경에 실패했습니다.')
     }
   }
@@ -92,7 +92,7 @@ export function MembersPageDesktop() {
       if (user?.uid) {
         await fetchLedgers(user.uid)
       }
-    } catch (error) {
+    } catch {
       alert('멤버 제거에 실패했습니다.')
     }
   }
@@ -102,13 +102,17 @@ export function MembersPageDesktop() {
 
     try {
       await cancelInvitation(invitationId, ledgerId)
-    } catch (error) {
+    } catch {
       alert('초대 취소에 실패했습니다.')
     }
   }
 
   const handleInvite = async (email: string, role: MemberRole) => {
     if (!user) return
+    if (usage.isFull) {
+      alert(`가계부는 최대 ${usage.max}명까지 함께 쓸 수 있어요.`)
+      return
+    }
 
     // 이미 멤버인지 확인
     const existingMember = members.find((m) => m.email.toLowerCase() === email.toLowerCase())

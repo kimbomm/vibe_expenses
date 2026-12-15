@@ -4,7 +4,8 @@ import { Button } from '@/shared/ui/button'
 import { cn } from '@/shared/lib/utils'
 import { useAuthStore } from '@/entities/user/model/store'
 import { useLedgerStore } from '@/entities/ledger/model/store'
-import { SidebarNav, useSidebarLedger } from './SidebarNav'
+import { SidebarNav } from './SidebarNav'
+import { useSidebarLedger } from '../model/useSidebarLedger'
 
 interface SidebarMobileProps {
   open: boolean
@@ -27,15 +28,11 @@ export function SidebarMobile({ open, onClose }: SidebarMobileProps) {
     }
   }, [effectiveLedgerId])
 
-  const currentLedger = effectiveLedgerId
-    ? ledgers.find((l) => l.id === effectiveLedgerId)
-    : null
+  const currentLedger = effectiveLedgerId ? ledgers.find((l) => l.id === effectiveLedgerId) : null
 
   return (
     <>
-      {open ? (
-        <div className="fixed inset-0 z-40 bg-black/50" onClick={onClose} />
-      ) : null}
+      {open ? <div className="fixed inset-0 z-40 bg-black/50" onClick={onClose} /> : null}
       <aside
         className={cn(
           'fixed left-0 top-16 z-40 h-[calc(100vh-4rem)] w-64 border-r bg-background transition-transform',

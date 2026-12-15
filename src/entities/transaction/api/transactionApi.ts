@@ -1,4 +1,5 @@
 import {
+  type DocumentData,
   collection,
   doc,
   addDoc,
@@ -35,7 +36,11 @@ function extractMonthKeyFromId(transactionId: string): string | null {
 }
 
 // Firestore 문서를 Transaction 타입으로 변환
-function convertFirestoreTransaction(docId: string, data: any, ledgerId: string): Transaction {
+function convertFirestoreTransaction(
+  docId: string,
+  data: DocumentData,
+  ledgerId: string
+): Transaction {
   return {
     id: docId,
     ledgerId,
@@ -153,7 +158,10 @@ export async function getTransactionMonthKeys(ledgerId: string): Promise<string[
     const transactionsRef = collection(db, 'ledgers', ledgerId, 'transactions')
     const snapshot = await getDocs(transactionsRef)
     const monthKeySet = new Set(snapshot.docs.map((doc) => doc.id))
-    console.log('getTransactionMonthKeys - Firestore에서 조회된 월 문서 목록:', Array.from(monthKeySet))
+    console.log(
+      'getTransactionMonthKeys - Firestore에서 조회된 월 문서 목록:',
+      Array.from(monthKeySet)
+    )
 
     // 주의: transactions/{YYYY-MM} 부모 문서는 일부 월만 존재할 수 있으므로
     // 실제 items 데이터 기준으로 최근 월 범위를 추가 스캔하여 병합한다.
@@ -360,7 +368,7 @@ export async function updateTransactionById(
         'items'
       )
 
-      const newTransactionData: any = {
+      const newTransactionData: Record<string, unknown> = {
         ...oldData,
         ...updates,
         date: newDate,
@@ -410,7 +418,7 @@ export async function updateTransactionById(
       // 같은 월 내에서 수정
       const transactionRef = doc(db, 'ledgers', ledgerId, 'transactions', monthKey, 'items', docId)
 
-      const updateData: any = {
+      const updateData: Record<string, unknown> = {
         ...updates,
         updatedBy: userId,
       }
@@ -418,7 +426,9 @@ export async function updateTransactionById(
       // date가 Date 객체면 그대로 사용, 아니면 변환
       if (updateData.date) {
         updateData.date =
-          updateData.date instanceof Date ? updateData.date : timestampToDate(updateData.date)
+          updateData.date instanceof Date
+            ? updateData.date
+            : timestampToDate(updateData.date as Date | Timestamp)
       }
 
       // null로 변환할 필드들

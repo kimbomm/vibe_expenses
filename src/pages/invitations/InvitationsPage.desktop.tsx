@@ -15,7 +15,6 @@ export function InvitationsPageDesktop() {
     receivedInvitations,
     loading,
     fetchReceivedInvitations,
-    fetchPendingCount,
     acceptInvitation,
     rejectInvitation,
   } = useInvitationStore()
@@ -48,7 +47,7 @@ export function InvitationsPageDesktop() {
       await acceptInvitation(invitationId, user.uid, user.displayName || user.email, user.email)
       // 가계부 목록 새로고침 (새 멤버로 추가된 가계부 반영)
       await fetchLedgers(user.uid)
-    } catch (error) {
+    } catch {
       alert('초대 수락에 실패했습니다.')
     }
   }
@@ -59,7 +58,7 @@ export function InvitationsPageDesktop() {
 
     try {
       await rejectInvitation(invitationId, user.email)
-    } catch (error) {
+    } catch {
       alert('초대 거절에 실패했습니다.')
     }
   }

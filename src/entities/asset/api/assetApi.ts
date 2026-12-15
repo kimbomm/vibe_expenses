@@ -1,4 +1,5 @@
 import {
+  type DocumentData,
   collection,
   doc,
   addDoc,
@@ -12,7 +13,7 @@ import {
   type Timestamp,
 } from 'firebase/firestore'
 import { db } from '@/shared/api/firebase/config'
-import type { Asset, AssetLog, AssetLogType } from '../model/types'
+import type { Asset, AssetLog, AssetLogType, NewAsset } from '../model/types'
 
 // Firestore의 Timestamp를 Date로 변환
 function timestampToDate(timestamp: Timestamp | Date | null | undefined): Date {
@@ -22,7 +23,7 @@ function timestampToDate(timestamp: Timestamp | Date | null | undefined): Date {
 }
 
 // Firestore 문서를 Asset 타입으로 변환
-function convertFirestoreAsset(docId: string, data: any, ledgerId: string): Asset {
+function convertFirestoreAsset(docId: string, data: DocumentData, ledgerId: string): Asset {
   return {
     id: docId,
     ledgerId,
@@ -40,7 +41,7 @@ function convertFirestoreAsset(docId: string, data: any, ledgerId: string): Asse
 }
 
 // Firestore 문서를 AssetLog 타입으로 변환
-function convertFirestoreAssetLog(docId: string, data: any, ledgerId: string): AssetLog {
+function convertFirestoreAssetLog(docId: string, data: DocumentData, ledgerId: string): AssetLog {
   return {
     id: docId,
     assetId: data.assetId,
@@ -98,10 +99,7 @@ export async function getAssetById(ledgerId: string, assetId: string): Promise<A
 /**
  * 자산 생성
  */
-export async function createAsset(
-  asset: Omit<Asset, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>,
-  userId: string
-): Promise<string> {
+export async function createAsset(asset: NewAsset, userId: string): Promise<string> {
   try {
     const assetsRef = collection(db, 'ledgers', asset.ledgerId, 'assets')
 
@@ -152,7 +150,7 @@ export async function updateAssetById(
     // 기존 자산 조회 (로그용)
     const existingAsset = await getAssetById(ledgerId, assetId)
 
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       ...updates,
       updatedAt: serverTimestamp(),
     }

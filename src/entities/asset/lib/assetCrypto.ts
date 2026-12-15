@@ -10,21 +10,18 @@ import {
   isEncrypted,
   preloadKey,
 } from '@/shared/lib/crypto/encryption'
-import type { Asset, AssetLog } from '../model/types'
+import type { Asset, AssetLog, NewAsset } from '../model/types'
 
 /**
  * 자산 데이터 암호화 (저장 전)
  */
-export async function encryptAsset(
-  asset: Omit<Asset, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>,
-  encryptionKey: string
-): Promise<Omit<Asset, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>> {
+export async function encryptAsset(asset: NewAsset, encryptionKey: string): Promise<NewAsset> {
   if (!encryptionKey) return asset
 
   return {
     ...asset,
     name: await encrypt(asset.name, encryptionKey),
-    balance: (await encryptNumber(asset.balance, encryptionKey)) as any,
+    balance: (await encryptNumber(asset.balance, encryptionKey)) as unknown as number,
     memo: asset.memo ? await encrypt(asset.memo, encryptionKey) : undefined,
   }
 }
@@ -36,14 +33,15 @@ export async function decryptAsset(asset: Asset, encryptionKey: string): Promise
   if (!encryptionKey) return asset
 
   const nameIsEncrypted = isEncrypted(asset.name)
-  const balanceIsEncrypted = typeof asset.balance === 'string' && isEncrypted(asset.balance as any)
+  const balanceIsEncrypted =
+    typeof asset.balance === 'string' && isEncrypted(asset.balance as unknown as string)
   const memoIsEncrypted = asset.memo && isEncrypted(asset.memo)
 
   return {
     ...asset,
     name: nameIsEncrypted ? await decrypt(asset.name, encryptionKey) : asset.name,
     balance: balanceIsEncrypted
-      ? await decryptNumber(asset.balance as any, encryptionKey)
+      ? await decryptNumber(asset.balance as unknown as string, encryptionKey)
       : asset.balance,
     memo: memoIsEncrypted ? await decrypt(asset.memo!, encryptionKey) : asset.memo,
   }
@@ -76,7 +74,7 @@ export async function encryptAssetUpdate(
     encrypted.name = await encrypt(updates.name, encryptionKey)
   }
   if (updates.balance !== undefined) {
-    encrypted.balance = (await encryptNumber(updates.balance, encryptionKey)) as any
+    encrypted.balance = (await encryptNumber(updates.balance, encryptionKey)) as unknown as number
   }
   if (updates.memo !== undefined) {
     encrypted.memo = await encrypt(updates.memo, encryptionKey)
@@ -98,11 +96,11 @@ export async function encryptAssetLog(
     ...log,
     previousBalance:
       log.previousBalance !== undefined
-        ? ((await encryptNumber(log.previousBalance, encryptionKey)) as any)
+        ? ((await encryptNumber(log.previousBalance, encryptionKey)) as unknown as number)
         : undefined,
     newBalance:
       log.newBalance !== undefined
-        ? ((await encryptNumber(log.newBalance, encryptionKey)) as any)
+        ? ((await encryptNumber(log.newBalance, encryptionKey)) as unknown as number)
         : undefined,
     description: await encrypt(log.description, encryptionKey),
   }
@@ -117,20 +115,20 @@ export async function decryptAssetLog(log: AssetLog, encryptionKey: string): Pro
   const prevBalanceIsEncrypted =
     log.previousBalance !== undefined &&
     typeof log.previousBalance === 'string' &&
-    isEncrypted(log.previousBalance as any)
+    isEncrypted(log.previousBalance as unknown as string)
   const newBalanceIsEncrypted =
     log.newBalance !== undefined &&
     typeof log.newBalance === 'string' &&
-    isEncrypted(log.newBalance as any)
+    isEncrypted(log.newBalance as unknown as string)
   const descriptionIsEncrypted = isEncrypted(log.description)
 
   return {
     ...log,
     previousBalance: prevBalanceIsEncrypted
-      ? await decryptNumber(log.previousBalance as any, encryptionKey)
+      ? await decryptNumber(log.previousBalance as unknown as string, encryptionKey)
       : log.previousBalance,
     newBalance: newBalanceIsEncrypted
-      ? await decryptNumber(log.newBalance as any, encryptionKey)
+      ? await decryptNumber(log.newBalance as unknown as string, encryptionKey)
       : log.newBalance,
     description: await decryptLogDescription(
       log.description,

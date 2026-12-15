@@ -13,6 +13,7 @@ import {
   arrayUnion,
   writeBatch,
   type Timestamp,
+  type DocumentData,
 } from 'firebase/firestore'
 import { db } from '@/shared/api/firebase/config'
 import type { Invitation, MemberRole } from '../model/types'
@@ -26,7 +27,7 @@ function timestampToDate(timestamp: Timestamp | Date | null | undefined): Date {
 }
 
 // Firestore 문서를 Invitation 타입으로 변환
-function convertFirestoreInvitation(docId: string, data: any): Invitation {
+function convertFirestoreInvitation(docId: string, data: DocumentData): Invitation {
   return {
     id: docId,
     ledgerId: data.ledgerId,
@@ -277,7 +278,9 @@ export async function removeMemberFromLedger(
     }
 
     const ledgerData = ledgerSnap.data()
-    const updatedMembers = ledgerData.members.filter((m: any) => m.userId !== memberUserId)
+    const updatedMembers = ledgerData.members.filter(
+      (m: { userId: string }) => m.userId !== memberUserId
+    )
     const updatedMemberIds = ledgerData.memberIds.filter((id: string) => id !== memberUserId)
 
     await updateDoc(ledgerRef, {
@@ -308,7 +311,7 @@ export async function updateMemberRole(
     }
 
     const ledgerData = ledgerSnap.data()
-    const updatedMembers = ledgerData.members.map((m: any) => {
+    const updatedMembers = ledgerData.members.map((m: { userId: string }) => {
       if (m.userId === memberUserId) {
         return { ...m, role: newRole }
       }
@@ -324,4 +327,3 @@ export async function updateMemberRole(
     throw error
   }
 }
-
