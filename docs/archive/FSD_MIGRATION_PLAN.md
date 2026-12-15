@@ -1,5 +1,7 @@
 # FSD (Feature-Sliced Design) 구조 전환 계획
 
+> **보관 문서** — 2025-12 FSD 전환 전에 작성한 계획서입니다. 실제 구현은 이 계획과 다릅니다. 예를 들어 페이지는 `pages/<도메인>/ui/` 하위 폴더 대신 `XxxPage.tsx` + `.desktop.tsx` / `.mobile.tsx`로 평평하게 두었습니다. 현재 구조는 [FSD_MIGRATION_COMPLETE](../../FSD_MIGRATION_COMPLETE.md)와 [PROJECT_PLAN](../../PROJECT_PLAN.md)을 참고하세요.
+
 ## 현재 구조 분석
 
 ### 현재 폴더 구조

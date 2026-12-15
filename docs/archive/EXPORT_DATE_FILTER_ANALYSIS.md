@@ -1,5 +1,7 @@
 # 날짜 선택 필터 추가 시 영향 분석
 
+> **보관 문서** — 거래 내보내기 날짜 필터를 구현하기 전에 작성한 사전 분석입니다. 이 기능은 이미 구현됐습니다 (`src/features/transaction-export/ui/DateFilterSelector.tsx`). 현재 동작은 [EXPORT_PLAN](../../EXPORT_PLAN.md)을 참고하세요.
+
 ## 요청 사항
 
 거래내역 내보내기에 다음 날짜 필터 옵션 추가:

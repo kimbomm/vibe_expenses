@@ -33,12 +33,15 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 |---|---|
 | **공유 가계부** | 가계부 생성, 멤버 초대 · 수락 · 거절 · 취소 |
 | **역할 기반 권한** | `owner` 전체 관리 · `editor` 편집 · `viewer` 조회 전용 |
-| **거래 관리** | 거래 CRUD, 월 단위 저장 구조, 캘린더 보기 |
-| **자산 관리** | 자산 CRUD, 잔액 변경 이력 자동 기록 |
+| **거래 관리** | 거래 CRUD, 월 단위 저장 구조, 캘린더 보기, 작성자 필터 |
+| **거래 검색** | 가계부를 골라 설명 · 메모 등 텍스트로 거래 검색 (`/search`) |
+| **자산 관리** | 자산 CRUD, 자산 상세 화면, 잔액 변경 이력 자동 기록 |
 | **카테고리** | 가계부별 2단계 카테고리 |
 | **엑셀 연동** | 거래 업로드(`.xlsx`, `.xls`), 거래 · 자산 내보내기(`.xlsx`) |
 | **통계** | 대시보드 요약, 기간별 통계 차트 |
 | **암호화** | 금액 · 설명 · 메모를 AES-256-GCM으로 암호화해 저장 |
+| **PC / 모바일 화면 분리** | 768px 기준으로 데스크톱 · 모바일 전용 화면을 따로 렌더링, 모바일은 좌우 스와이프로 날짜 · 월 이동 |
+| **PWA** | 홈 화면 설치(manifest), 앱 셸 캐싱 서비스 워커 |
 
 <br>
 
@@ -48,11 +51,13 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 |---|---|---|
 | UI | React 19, TypeScript, Vite 7 | 최신 React와 빠른 개발 서버 |
 | 라우팅 | React Router v7 | 보호 라우트, 중첩 레이아웃 |
-| 상태 | Zustand, TanStack Query | 클라이언트 상태와 서버 상태를 분리해 관리 |
-| 폼 | React Hook Form, Zod | 스키마 기반 입력 검증 |
+| 상태 | Zustand | 도메인별 스토어(`entities/*/model/store.ts`)에서 Firestore 조회 · 캐시까지 관리 |
+| 폼 | React Hook Form (+ Zod: 가계부 폼) | 폼 상태 관리, 가계부 생성 폼은 Zod 스키마로 검증 |
 | 스타일 | Tailwind CSS | 일관된 디자인 토큰, 빠른 반응형 작업 |
 | 백엔드 | Firebase Auth, Firestore | 별도 서버 없이 인증 · 데이터 · 접근 규칙 처리 |
-| 기타 | Recharts, xlsx | 통계 차트, 엑셀 입출력 |
+| 기타 | Recharts, xlsx, react-swipeable | 통계 차트, 엑셀 입출력, 모바일 스와이프 |
+
+> `@tanstack/react-query`는 의존성에 설치돼 있지만 현재 코드에서는 쓰지 않습니다.
 
 <br>
 
@@ -66,9 +71,11 @@ src/
 ├── pages/      # 라우트 단위 화면 (대시보드, 거래, 자산, 통계, 멤버 ...)
 ├── widgets/    # 기능을 조합한 UI 블록 (대시보드 요약, 거래 캘린더, 레이아웃)
 ├── features/   # 사용자 행동 단위 (거래 생성, 멤버 초대, 엑셀 가져오기 · 내보내기 ...)
-├── entities/   # 도메인 모델 · API · 스토어 (ledger, transaction, asset, category, user)
-└── shared/     # 공통 UI, 훅, 암호화 유틸
+├── entities/   # 도메인 모델 · API · 스토어 (ledger, transaction, asset, category, invitation, user)
+└── shared/     # 공통 UI, 훅, 암호화 · import/export 유틸
 ```
+
+**PC / 모바일 분리 규칙**: 화면마다 `*.desktop.tsx` · `*.mobile.tsx`(기능 UI는 `ui/desktop` · `ui/mobile`)를 따로 두고, 진입 컴포넌트가 `shared/ui/adaptive`의 `Adaptive`로 768px 기준에 맞는 쪽을 렌더링합니다.
 
 **Firestore 데이터 모델**
 
@@ -89,21 +96,23 @@ invitations/{invitationId}
 ### 1. 권한은 화면과 서버에서 이중으로 검증
 - 화면: `useLedgerPermission` 훅으로 버튼과 메뉴 노출을 제어
 - 서버: `firestore.rules`에서 같은 권한을 다시 검증
-- → 화면을 조작해도 권한 밖의 데이터는 읽거나 쓸 수 없음 · [보안 규칙 설명](FIRESTORE_SECURITY_RULES.md)
+- → 거래 · 자산 · 카테고리는 화면을 조작해도 권한 밖으로 쓸 수 없음 · [보안 규칙 설명](FIRESTORE_SECURITY_RULES.md)
+- ⚠️ 알려진 취약점: 가계부 문서의 `members` · `memberIds` 수정이 멤버가 아닌 사용자에게도 열려 있어 수정 예정입니다 ([상세](FIRESTORE_SECURITY_RULES.md#4-알려진-보안-이슈-미해결))
 
 ### 2. 민감한 필드는 저장 전에 암호화
 - 가계부별 키로 아래 필드를 AES-256-GCM 암호화
   - 거래: `amount`, `description`, `memo`
   - 자산: `name`, `balance`, `memo`
   - 자산 이력: `previousBalance`, `newBalance`, `description`
-- → 데이터베이스가 노출되더라도 금액과 메모는 읽을 수 없음
+- → 저장된 문서만 봐서는 금액과 메모를 읽을 수 없음
+- 한계: 암호화 키가 같은 Firestore의 가계부 문서(`encryptionKey`)에 저장되므로, 데이터베이스 전체가 유출되는 상황까지 막지는 못함
 
 ### 3. 거래는 월 단위 서브컬렉션으로 저장
 - `transactions/{YYYY-MM}/items` 구조
 - → 가계부 조회의 대부분이 "이번 달" 기준이라는 사용 패턴에 맞춰 조회 범위와 비용을 줄임
 
 ### 4. 기존 엑셀 데이터 이관
-- 실제로 쓰던 엑셀 가계부를 분석하고 변환하는 마이그레이션 스크립트 작성 (`scripts/migragtion`)
+- 실제로 쓰던 엑셀 가계부를 분석 · 변환 · 검증하는 마이그레이션 스크립트 작성 (`scripts/migragtion/`, 업로드 샘플 생성은 `scripts/generateSampleFiles.ts`)
 - → 새 서비스로 옮겨도 과거 기록이 끊기지 않도록 함
 
 <br>
@@ -143,9 +152,12 @@ pnpm format       # 코드 포맷
 
 ## 📝 한계와 다음 계획
 
-- [ ] 자산 내보내기에 변경 이력 시트 포함
+- [ ] 가계부 멤버 수정 보안 규칙 보완 (멤버가 아닌 사용자의 `members` 수정 차단)
+- [ ] 자산 내보내기에 변경 이력 시트 포함 (현재는 "이력 포함"을 골라도 파일명만 바뀜)
 - [ ] 엑셀 업로드 시 카테고리 · 결제수단 검증 (현재는 이관 모드로 생략)
-- [ ] 오프라인 편집 지원
+- [ ] 모바일 우선 UX 리뉴얼 (PC / 모바일 화면 명확 분리)
+- [ ] 오프라인 편집 지원 (현재 서비스 워커는 앱 셸만 캐싱)
+- [ ] 자동화 테스트 도입
 
 <br>
 
@@ -158,3 +170,5 @@ pnpm format       # 코드 포맷
 | [FIRESTORE_SECURITY_RULES](FIRESTORE_SECURITY_RULES.md) | 보안 규칙 설명 |
 | [FSD_MIGRATION_COMPLETE](FSD_MIGRATION_COMPLETE.md) | FSD 전환 기록 |
 | [IMPORT_PLAN](IMPORT_PLAN.md) · [EXPORT_PLAN](EXPORT_PLAN.md) | 엑셀 입출력 설계 |
+| [FIREBASE_SETUP](FIREBASE_SETUP.md) | Firebase 설정 · 배포 |
+| [docs/archive](docs/archive/) | 작성 당시의 계획 · 분석 문서 (현재 코드와 다를 수 있음) |
