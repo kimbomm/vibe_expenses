@@ -11,10 +11,12 @@ import {
   orderBy,
   serverTimestamp,
   arrayUnion,
+  writeBatch,
   type Timestamp,
 } from 'firebase/firestore'
 import { db } from '@/shared/api/firebase/config'
-import type { Invitation, MemberRole, Member } from '../model/types'
+import type { Invitation, MemberRole } from '../model/types'
+import { MAX_LEDGER_MEMBERS } from '../model/memberLimit'
 
 // Firestore의 Timestamp를 Date로 변환
 function timestampToDate(timestamp: Timestamp | Date | null | undefined): Date {
@@ -121,6 +123,17 @@ export async function createInvitation(
   invitedByName: string
 ): Promise<string> {
   try {
+    // 인원 제한과 기존 멤버 여부 확인 (firestore.rules의 maxMembers와 같은 값)
+    const ledgerSnap = await getDoc(doc(db, 'ledgers', ledgerId))
+    if (!ledgerSnap.exists()) {
+      throw new Error('가계부를 찾을 수 없습니다.')
+    }
+    const members: Array<{ email?: string }> = ledgerSnap.data().members || []
+    const normalizedEmail = email.toLowerCase()
+    if (members.some((m) => m.email?.toLowerCase() === normalizedEmail)) {
+      throw new Error('이미 가계부 멤버인 이메일입니다.')
+    }
+
     // 이미 대기 중인 초대가 있는지 확인
     const existingInvitations = await getPendingInvitationsByLedger(ledgerId)
     const alreadyInvited = existingInvitations.find(
@@ -128,6 +141,11 @@ export async function createInvitation(
     )
     if (alreadyInvited) {
       throw new Error('이미 초대된 이메일입니다.')
+    }
+    if (members.length + existingInvitations.length >= MAX_LEDGER_MEMBERS) {
+      throw new Error(
+        `가계부 인원은 최대 ${MAX_LEDGER_MEMBERS}명입니다. (멤버와 대기 중인 초대 포함)`
+      )
     }
 
     const invitationsRef = collection(db, 'invitations')
@@ -172,26 +190,31 @@ export async function acceptInvitation(
       throw new Error('이미 처리된 초대입니다.')
     }
 
-    // 2. 가계부에 멤버 추가
+    // 2. 가계부 멤버 추가와 초대 상태 변경을 한 batch로 처리
+    // firestore.rules의 초대 수락 규칙이 추가되는 멤버 항목의 invitationId로
+    // pending 초대를 확인하고, accepted 변경은 같은 batch에서 멤버가 된 경우에만 허용한다
     const ledgerRef = doc(db, 'ledgers', invitation.ledgerId)
+    const batch = writeBatch(db)
 
-    await updateDoc(ledgerRef, {
+    batch.update(ledgerRef, {
       members: arrayUnion({
         userId,
         email: invitation.email,
         name: userName,
         role: invitation.role,
         joinedAt: new Date(),
+        invitationId,
       }),
       memberIds: arrayUnion(userId),
       updatedAt: serverTimestamp(),
     })
 
-    // 3. 초대 상태 업데이트
-    await updateDoc(invitationRef, {
+    batch.update(invitationRef, {
       status: 'accepted',
       respondedAt: serverTimestamp(),
     })
+
+    await batch.commit()
   } catch (error) {
     console.error('초대 수락 실패:', error)
     throw error

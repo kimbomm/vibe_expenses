@@ -1,41 +1,60 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper functions
+
+    // ------------------------------------------------------------------
+    // 공통 헬퍼
+    // ------------------------------------------------------------------
+
     function isAuthenticated() {
       return request.auth != null;
     }
-    
+
     function getUserId() {
       return request.auth.uid;
     }
-    
-    function ledgerDataHasMember(ledgerData) {
-      return ledgerData.memberIds != null &&
-             ledgerData.memberIds.hasAny([getUserId()]);
+
+    // 가계부 최대 인원 (owner 포함). isMemberEditorOrOwner가 members[0]~[9]만 검사하므로
+    // 이 값을 올리려면 역할 검사 방식부터 바꿔야 한다 (FIRESTORE_SECURITY_RULES.md 4.2)
+    function maxMembers() {
+      return 10;
     }
-    
+
+    // 로그인 토큰의 이메일이 검증되었고, 주어진(소문자) 이메일과 같은지
+    function isVerifiedEmail(email) {
+      return request.auth.token.email_verified == true &&
+             request.auth.token.email.lower() == email;
+    }
+
+    function getLedger(ledgerId) {
+      return get(/databases/$(database)/documents/ledgers/$(ledgerId));
+    }
+
+    function ledgerDataHasMember(ledgerData) {
+      return ledgerData.get('memberIds', []).hasAny([getUserId()]);
+    }
+
     function isLedgerOwner(ledgerId) {
-      return isAuthenticated() && 
+      return isAuthenticated() &&
              getLedger(ledgerId).data.ownerId == getUserId();
     }
-    
+
     function isLedgerMember(ledgerId) {
       return isAuthenticated() && (
         isLedgerOwner(ledgerId) ||
         ledgerDataHasMember(getLedger(ledgerId).data)
       );
     }
-    
+
     function isLedgerMemberResource() {
       return isAuthenticated() && (
         resource.data.ownerId == getUserId() ||
         ledgerDataHasMember(resource.data)
       );
     }
-    
-    // members 배열에서 현재 사용자가 editor 또는 owner 역할인지 확인 (최대 10개 멤버까지 지원)
+
+    // members 배열에서 현재 사용자가 editor 또는 owner 역할인지 확인
+    // 인덱스 0~9만 검사한다. 인원은 maxMembers()로 10명까지만 늘어나도록 막는다
     function isMemberEditorOrOwner(ledgerData) {
       return ledgerData.members != null && (
         (ledgerData.members.size() > 0 && ledgerData.members[0].userId == getUserId() && (ledgerData.members[0].role == 'editor' || ledgerData.members[0].role == 'owner')) ||
@@ -50,38 +69,129 @@ service cloud.firestore {
         (ledgerData.members.size() > 9 && ledgerData.members[9].userId == getUserId() && (ledgerData.members[9].role == 'editor' || ledgerData.members[9].role == 'owner'))
       );
     }
-    
+
     function canEdit(ledgerId) {
       return isAuthenticated() && (
         isLedgerOwner(ledgerId) ||
         isMemberEditorOrOwner(getLedger(ledgerId).data)
       );
     }
-    
-    function getLedger(ledgerId) {
-      return get(/databases/$(database)/documents/ledgers/$(ledgerId));
+
+    // ------------------------------------------------------------------
+    // ledgers 검증
+    // ------------------------------------------------------------------
+
+    // 새 가계부: 만든 사람만 owner이자 유일한 멤버
+    function isValidNewLedger() {
+      let d = request.resource.data;
+      return d.ownerId == getUserId() &&
+             d.memberIds == [getUserId()] &&
+             d.members.size() == 1 &&
+             d.members[0].userId == getUserId() &&
+             d.members[0].role == 'owner' &&
+             d.encryptionKey is string &&
+             d.encryptionKey.size() > 0;
     }
-    
+
+    // owner의 수정: ownerId·createdAt 변경 불가, encryptionKey는 없을 때만 추가 가능,
+    // 인원은 maxMembers()를 넘겨 늘릴 수 없음
+    function isOwnerUpdate() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return before.ownerId == getUserId() &&
+             !changed.hasAny(['ownerId', 'createdAt']) &&
+             (!changed.hasAny(['encryptionKey']) ||
+               (!('encryptionKey' in before) && after.encryptionKey is string)) &&
+             (after.get('members', []).size() <= maxMembers() ||
+               after.get('members', []).size() <= before.get('members', []).size());
+    }
+
+    // 초대 수락: 비멤버가 "자기 자신 한 명"을 초대받은 역할 그대로 끝에 추가하는 경우만 허용.
+    // 추가되는 members 항목의 invitationId로 pending 초대를 찾아 확인한다.
+    // 같은 batch에서 그 초대가 accepted로 바뀌어야 한다 (초대 재사용 방지:
+    // 초대를 pending으로 남긴 채 가입했다가 내보내진 뒤 다시 들어오는 것을 막음)
+    function isInvitationAcceptUpdate(ledgerId) {
+      let uid = getUserId();
+      let before = resource.data;
+      let after = request.resource.data;
+      let beforeMembers = before.get('members', []);
+      let beforeMemberIds = before.get('memberIds', []);
+      let n = beforeMembers.size();
+      let entry = after.members[n];
+      let invPath = /databases/$(database)/documents/invitations/$(entry.invitationId);
+      let inv = get(invPath).data;
+      return after.diff(before).affectedKeys().hasOnly(['members', 'memberIds', 'updatedAt']) &&
+             before.ownerId != uid &&
+             !beforeMemberIds.hasAny([uid]) &&
+             n + 1 <= maxMembers() &&
+             after.memberIds == beforeMemberIds.concat([uid]) &&
+             after.members == beforeMembers.concat([entry]) &&
+             entry.keys().hasOnly(['userId', 'email', 'name', 'role', 'joinedAt', 'invitationId']) &&
+             entry.userId == uid &&
+             entry.name is string &&
+             entry.name.size() <= 100 &&
+             entry.joinedAt is timestamp &&
+             after.updatedAt == request.time &&
+             inv.ledgerId == ledgerId &&
+             inv.status == 'pending' &&
+             inv.role in ['editor', 'viewer'] &&
+             isVerifiedEmail(inv.email) &&
+             entry.email == inv.email &&
+             entry.role == inv.role &&
+             getAfter(invPath).data.status == 'accepted';
+    }
+
+    // ------------------------------------------------------------------
+    // invitations 검증
+    // ------------------------------------------------------------------
+
+    function isValidNewInvitation() {
+      let d = request.resource.data;
+      return isLedgerOwner(d.ledgerId) &&
+             d.status == 'pending' &&
+             d.role in ['editor', 'viewer'] &&
+             d.invitedBy == getUserId() &&
+             d.email is string &&
+             d.email == d.email.lower();
+    }
+
+    // 초대받은 사람의 응답: pending에서 accepted/rejected로만, status·respondedAt만 변경.
+    // accepted는 같은 batch에서 가계부 memberIds에 본인이 들어간 경우에만 허용
+    function isInviteeResponse() {
+      let after = request.resource.data;
+      return isVerifiedEmail(resource.data.email) &&
+             resource.data.status == 'pending' &&
+             after.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt']) &&
+             (after.status == 'rejected' ||
+               (after.status == 'accepted' &&
+                 getAfter(/databases/$(database)/documents/ledgers/$(resource.data.ledgerId))
+                   .data.get('memberIds', []).hasAny([getUserId()])));
+    }
+
+    // ------------------------------------------------------------------
     // users
+    // ------------------------------------------------------------------
     match /users/{userId} {
       allow read, write: if isAuthenticated() && getUserId() == userId;
     }
-    
+
+    // ------------------------------------------------------------------
     // ledgers + 서브컬렉션 (transactions, assets, assetLogs)
+    // ------------------------------------------------------------------
     match /ledgers/{ledgerId} {
       allow read: if isLedgerMemberResource();
-      allow create: if isAuthenticated() && request.resource.data.ownerId == getUserId();
+      allow create: if isAuthenticated() && isValidNewLedger();
       allow update: if isAuthenticated() && (
-        isLedgerOwner(ledgerId) ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'updatedAt'])
+        isOwnerUpdate() ||
+        isInvitationAcceptUpdate(ledgerId)
       );
-      allow delete: if isAuthenticated() && isLedgerOwner(ledgerId);
-      
-      // transactions 서브컬렉션
+      allow delete: if isAuthenticated() && resource.data.ownerId == getUserId();
+
       // transactions/{monthKey} 문서 (월별 컬렉션 문서) - 목록 조회용
       match /transactions/{monthKey} {
         allow read: if isAuthenticated() && isLedgerMember(ledgerId);
-        
+
         // transactions/{monthKey}/items/{transactionId} - 실제 거래내역 문서
         match /items/{transactionId} {
           allow read: if isAuthenticated() && isLedgerMember(ledgerId);
@@ -90,7 +200,7 @@ service cloud.firestore {
           allow delete: if isAuthenticated() && isLedgerMember(ledgerId) && canEdit(ledgerId);
         }
       }
-      
+
       // assets 서브컬렉션
       match /assets/{assetId} {
         allow read: if isAuthenticated() && isLedgerMember(ledgerId);
@@ -98,32 +208,37 @@ service cloud.firestore {
         allow update: if isAuthenticated() && isLedgerMember(ledgerId) && canEdit(ledgerId);
         allow delete: if isAuthenticated() && isLedgerMember(ledgerId) && canEdit(ledgerId);
       }
-      
-      // assetLogs 서브컬렉션
+
+      // assetLogs 서브컬렉션 (생성만 가능)
       match /assetLogs/{logId} {
         allow read: if isAuthenticated() && isLedgerMember(ledgerId);
         allow create: if isAuthenticated() && isLedgerMember(ledgerId) && canEdit(ledgerId);
         allow update, delete: if false;
       }
     }
-    
+
+    // ------------------------------------------------------------------
     // categories
+    // ------------------------------------------------------------------
     match /categories/{ledgerId} {
       allow read: if isAuthenticated() && isLedgerMember(ledgerId);
       allow create, update: if isAuthenticated() && isLedgerMember(ledgerId) && canEdit(ledgerId);
       allow delete: if isAuthenticated() && isLedgerOwner(ledgerId);
     }
-    
+
+    // ------------------------------------------------------------------
     // invitations
+    // ------------------------------------------------------------------
     match /invitations/{invitationId} {
       allow read: if isAuthenticated() && (
-        isLedgerOwner(resource.data.ledgerId) || 
-        resource.data.email == request.auth.token.email
+        isLedgerOwner(resource.data.ledgerId) ||
+        isVerifiedEmail(resource.data.email)
       );
-      allow create: if isAuthenticated() && isLedgerOwner(request.resource.data.ledgerId);
+      allow create: if isAuthenticated() && isValidNewInvitation();
       allow update: if isAuthenticated() && (
-        isLedgerOwner(resource.data.ledgerId) || 
-        resource.data.email == request.auth.token.email
+        (isLedgerOwner(resource.data.ledgerId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])) ||
+        isInviteeResponse()
       );
       allow delete: if isAuthenticated() && isLedgerOwner(resource.data.ledgerId);
     }
