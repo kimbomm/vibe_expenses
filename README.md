@@ -165,6 +165,7 @@ pnpm format       # 코드 포맷
 
 | 문서 | 내용 |
 |---|---|
+| [TEAM](TEAM.md) | 팀 구성, 운영 원칙, 로드맵 · [의사결정 기록](docs/decisions/) · [주간 회의](docs/meetings/) |
 | [PROJECT_PLAN](PROJECT_PLAN.md) | 기획, 아키텍처, 백로그 |
 | [DEVELOPMENT_STATUS](DEVELOPMENT_STATUS.md) | 구현 현황 |
 | [FIRESTORE_SECURITY_RULES](FIRESTORE_SECURITY_RULES.md) | 보안 규칙 설명 |
