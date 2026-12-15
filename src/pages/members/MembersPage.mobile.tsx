@@ -7,6 +7,7 @@ import { UserPlus, Users, Mail, Crown, Trash2, X, Clock, Loader2 } from 'lucide-
 import { useLedgerStore } from '@/entities/ledger/model/store'
 import { useAuthStore } from '@/entities/user/model/store'
 import { useInvitationStore } from '@/entities/invitation/model/store'
+import { getInviteErrorMessage, getMemberUsage } from '@/entities/invitation/model/memberLimit'
 import { formatDateString } from '@/shared/lib/utils'
 import { InviteMemberModal } from '@/features/member-invite'
 import type { MemberRole } from '@/shared/types'
@@ -46,6 +47,7 @@ export function MembersPageMobile() {
   const isOwner = currentLedger.ownerId === user?.uid
   const members = currentLedger.members || []
   const ledgerPendingInvitations = pendingInvitations[ledgerId] || []
+  const usage = getMemberUsage(members.length, isOwner ? ledgerPendingInvitations.length : 0)
 
   const getRoleLabel = (role: MemberRole) => {
     switch (role) {
@@ -125,8 +127,8 @@ export function MembersPageMobile() {
         user.displayName || user.email || '알 수 없음'
       )
       setInviteModalOpen(false)
-    } catch (error: any) {
-      alert(error.message || '초대 전송에 실패했습니다.')
+    } catch (error) {
+      alert(getInviteErrorMessage(error))
     }
   }
 
@@ -143,12 +145,27 @@ export function MembersPageMobile() {
             size="lg"
             className="w-full"
             onClick={() => setInviteModalOpen(true)}
+            disabled={usage.isFull}
           >
             <UserPlus className="mr-2 h-5 w-5" />
             멤버 초대
           </Button>
         )}
       </div>
+
+      {/* 인원 안내 */}
+      <p
+        className={`text-sm ${usage.isFull ? 'font-medium text-red-500' : 'text-muted-foreground'}`}
+        role="status"
+      >
+        가계부는 최대 {usage.max}명까지 함께 쓸 수 있어요. 현재 {usage.used}/{usage.max}명
+        {isOwner
+          ? ` (멤버 ${members.length}명 + 대기 중인 초대 ${ledgerPendingInvitations.length}명)`
+          : ''}
+        {usage.isFull &&
+          isOwner &&
+          ' 인원이 가득 차서 초대할 수 없어요. 멤버를 내보내거나 대기 중인 초대를 취소해 주세요.'}
+      </p>
 
       {/* 현재 멤버 */}
       <Card>
@@ -160,10 +177,7 @@ export function MembersPageMobile() {
         </CardHeader>
         <CardContent className="space-y-3">
           {members.map((member) => (
-            <div
-              key={member.userId}
-              className="flex flex-col gap-3 rounded-lg border p-4"
-            >
+            <div key={member.userId} className="flex flex-col gap-3 rounded-lg border p-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                   {member.role === 'owner' ? (
