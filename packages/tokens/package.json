@@ -1,0 +1,10 @@
+{
+  "name": "@vibe/tokens",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "브랜드 토큰(색, 폰트, radius). 아직 비어 있음 - 1단계에서 tailwind.config.js와 index.css의 CSS 변수를 옮긴다",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
