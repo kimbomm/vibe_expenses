@@ -97,7 +97,7 @@ invitations/{invitationId}
 - 화면: `useLedgerPermission` 훅으로 버튼과 메뉴 노출을 제어
 - 서버: `firestore.rules`에서 같은 권한을 다시 검증
 - → 거래 · 자산 · 카테고리는 화면을 조작해도 권한 밖으로 쓸 수 없음 · [보안 규칙 설명](FIRESTORE_SECURITY_RULES.md)
-- ⚠️ 알려진 취약점: 가계부 문서의 `members` · `memberIds` 수정이 멤버가 아닌 사용자에게도 열려 있어 수정 예정입니다 ([상세](FIRESTORE_SECURITY_RULES.md#4-알려진-보안-이슈-미해결))
+- ⚠️ 가계부 문서의 `members` · `memberIds` 수정이 멤버가 아닌 사용자에게도 열려 있던 취약점은 규칙을 고쳤고(초대 수락만 허용, 10명 상한) 규칙 테스트도 있습니다. 운영 배포는 아직 전입니다 ([상세](FIRESTORE_SECURITY_RULES.md#6-알려진-이슈))
 
 ### 2. 민감한 필드는 저장 전에 암호화
 - 가계부별 키로 아래 필드를 AES-256-GCM 암호화
@@ -134,6 +134,8 @@ pnpm build        # 프로덕션 빌드
 pnpm build:check  # 타입 체크 + 빌드
 pnpm lint         # 린트
 pnpm format       # 코드 포맷
+pnpm test         # 단위 테스트 (Vitest)
+pnpm test:rules   # Firestore 규칙 테스트 (에뮬레이터, Java 필요)
 ```
 </details>
 
@@ -152,7 +154,8 @@ pnpm format       # 코드 포맷
 
 ## 📝 한계와 다음 계획
 
-- [ ] 가계부 멤버 수정 보안 규칙 보완 (멤버가 아닌 사용자의 `members` 수정 차단)
+- [ ] 가계부 멤버 수정 보안 규칙 운영 배포 (코드와 규칙 테스트는 완료)
+- [ ] 거래 월 이동의 원자성 보장 (현재 추가 후 삭제라 중간 실패 시 중복 가능)
 - [ ] 자산 내보내기에 변경 이력 시트 포함 (현재는 "이력 포함"을 골라도 파일명만 바뀜)
 - [ ] 엑셀 업로드 시 카테고리 · 결제수단 검증 (현재는 이관 모드로 생략)
 - [ ] 모바일 우선 UX 리뉴얼 (PC / 모바일 화면 명확 분리)

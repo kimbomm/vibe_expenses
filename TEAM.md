@@ -92,13 +92,13 @@ CEO 요청 → COO가 분류
 
 ## 7. 로드맵
 
-| 순서 | 과제 | 담당 | 이유 |
-|---|---|---|---|
-| 1 | 보안 규칙 취약점 수정 (비멤버의 `members` 수정 차단, 10명 제한) + 규칙 테스트 | firebase-security, qa | 실제 사용자 데이터와 직결 |
-| 2 | 테스트 기반: Vitest, 암호화 · 거래 · 자산 API 단위 테스트 | qa | 3번 구조 전환의 안전망 |
-| 3 | 모노레포 전환 (pnpm + Turborepo, ADR 0001 구조) + Storybook | frontend, qa | PC/모바일 독립 설계의 기반 |
-| 4 | 모바일 앱 같은 UX 리뉴얼: 모바일 셸, 하단 탭, 바텀시트, 디자인 시스템 | designer, frontend | 제품 핵심 경험 |
-| 5 | 웹 푸시: FCM + Functions, 예산 알림 | firebase-security, frontend | 공유 가계부 참여율 |
-| 6 | 광고 도입: 개인정보 처리방침, 광고 지면 | growth, designer, frontend | 수익 |
+| 순서 | 과제 | 담당 | 이유 | 상태 (2026-12-15, develop) |
+|---|---|---|---|---|
+| 1 | 보안 규칙 취약점 수정 (비멤버의 `members` 수정 차단, 10명 제한) + 규칙 테스트 | firebase-security, qa | 실제 사용자 데이터와 직결 | 코드·테스트 완료, **배포 대기** (CEO 배포: `docs/runbooks/2026-12-security-deploy.md`) |
+| 2 | 테스트 기반: Vitest, 암호화 · 거래 · 자산 API 단위 테스트 | qa | 3번 구조 전환의 안전망 | 완료 (`pnpm test`, `pnpm test:rules`). e2e와 UI 테스트는 범위 밖 |
+| 3 | 모노레포 전환 (pnpm + Turborepo, ADR 0001 구조) + Storybook | frontend, qa | PC/모바일 독립 설계의 기반 | 준비 단계: 계획서와 빈 패키지 골격만 있음. 파일 이동 미시작 |
+| 4 | 모바일 앱 같은 UX 리뉴얼: 모바일 셸, 하단 탭, 바텀시트, 디자인 시스템 | designer, frontend | 제품 핵심 경험 | 디자인 시스템 문서 작성 중 (메인 색 변경 중). 구현 미시작 |
+| 5 | 웹 푸시: FCM + Functions, 예산 알림 | firebase-security, frontend | 공유 가계부 참여율 | 미착수 |
+| 6 | 광고 도입: 개인정보 처리방침, 광고 지면 | growth, designer, frontend | 수익 | 미착수 (요구사항 문서 `docs/growth/design-system-requirements.md`만 있음) |
 
 남은 기능 부채(자산 내보내기 로그 시트, 엑셀 업로드 검증 등)는 `PROJECT_PLAN.md` 8절 백로그에서 관리합니다.

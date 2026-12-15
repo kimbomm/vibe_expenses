@@ -1,6 +1,6 @@
 # 개발 현황 (코드 기준)
 
-기준: `main` 50f25a8 (2026-12 문서-코드 대조 반영)
+기준: `develop` 브랜치 작업 트리 (2026-12-15). 아래 "배포 전" 표시는 develop에는 있지만 운영(Firebase)에는 아직 반영되지 않은 항목이다.
 
 ## 1. 플랫폼/기반
 
@@ -10,6 +10,7 @@
 - [x] FSD 구조 적용
 - [x] PC/모바일 화면 분리 (`Adaptive`, 768px 기준)
 - [x] PWA: manifest + 앱 셸 캐싱 서비스 워커
+- [x] `pnpm build:check`, `pnpm lint` 통과 (기존 TS·lint 오류 정리, `scripts/`는 lint 대상 제외)
 - [ ] 오프라인 데이터 편집
 
 ## 2. 인증
@@ -23,12 +24,13 @@
 - [x] 생성/수정/삭제
 - [x] 소유 가계부 + 공유 가계부 조회
 - [x] 가계부 생성 시 기본 카테고리 초기화
+- [ ] 삭제 시 하위 문서(거래·자산·자산 이력)와 `categories/{id}` 정리 (현재는 가계부 문서만 삭제)
 
 ## 4. 거래
 
 - [x] 생성/수정/삭제
 - [x] 월별 서브컬렉션 저장
-- [x] 날짜 변경 시 월 이동 처리
+- [x] 날짜 변경 시 월 이동 처리 (원자적이지 않음, 10절 참고)
 - [x] 캘린더/리스트 화면
 - [x] 작성자 필터
 - [x] 모바일 좌우 스와이프 (일별 목록: 날짜 이동, 캘린더: 월 이동)
@@ -45,6 +47,7 @@
 - [x] 자산 상세 화면 (`/ledgers/:ledgerId/assets/:assetId`)
 - [x] 자산 로그 생성/조회
 - [x] 순자산 계산 (부채 분리)
+- [x] 잔액 변경 이력 메모 암호화 저장, 평문 로그 삭제 (배포 전)
 
 ## 6. 카테고리
 
@@ -56,8 +59,11 @@
 
 - [x] 이메일 초대 생성
 - [x] 초대 수락/거절/취소
+- [x] 초대 수락을 가계부 멤버 추가 + 초대 상태 변경 batch로 처리 (`invitationApi.ts`, 새 규칙에 필요, 배포 전)
 - [x] 멤버 제거/권한 변경
 - [x] 권한 기반 UI 제어
+- [x] 가계부 인원 상한 10명 UI: 멤버+대기 초대 합산, 가득 차면 초대 버튼 비활성화와 안내, 규칙 거부 시 안내 문구 (`entities/invitation/model/memberLimit.ts`, `MembersPage`)
+- [ ] 멤버 본인 탈퇴 기능 없음 (owner의 제거만 가능)
 
 ## 8. import/export
 
@@ -69,26 +75,54 @@
 
 ## 9. 보안
 
-- [x] Firestore Rules 적용
+- [x] Firestore Rules 적용 (운영)
 - [x] 민감정보 AES-256-GCM 암호화
 - [x] 가계부별 암호화 키 생성/사용 (키는 ledger 문서에 저장)
-- [ ] 비멤버의 ledger `members` 수정 차단 (미해결 취약점)
-- [ ] 암호화 키 분리 보관/회전
+- [x] `firestore.rules` 보완 (develop, **배포 전**)
+  - 비멤버의 `members`/`memberIds` 수정 차단. 초대 수락 batch(본인 1명을 초대받은 역할 그대로 추가 + 초대 `accepted`)만 허용
+  - 멤버 10명 상한(`maxMembers()`), 새 가계부는 만든 사람만 owner·유일한 멤버
+  - owner 수정 시 `ownerId`·`createdAt` 변경 금지, `encryptionKey`는 없을 때만 추가
+  - 초대: editor/viewer만, 이메일 검증(`email_verified`), 초대받은 사람은 `status`·`respondedAt`만 변경
+- [x] 규칙 문서 `FIRESTORE_SECURITY_RULES.md` 갱신, 배포 안내서 `docs/runbooks/2026-12-security-deploy.md`, 점검·이전 스크립트 `scripts/security/*` (`audit-ledger-members.mjs`, `encrypt-asset-log-memos.mjs`)
+- [x] 거래·자산 생성 시 평문 `console.log`, 로그인 시 User 객체 로그 삭제
+- [ ] 암호화 키 분리 보관/회전 (ADR 0003 **제안** 상태, CEO 승인 대기)
 
-## 10. 알려진 갭
+## 10. 테스트
 
-1. **보안**: 로그인한 사용자라면 멤버가 아니어도 ledger의 `members`/`memberIds`를 수정 가능 → 스스로 멤버/owner로 추가 가능 (`firestore.rules` ledger update)
-2. 거래 import는 현재 검증 완화 모드(`skipCategoryValidation`)를 사용 중
-3. 자산 export의 "로그 포함"은 파일명에만 반영되고 로그 시트는 출력되지 않음 (`useExportAsset.ts`)
-4. 규칙의 편집 권한 검사가 멤버 10명까지만 동작 (UI 인원 제한 없음)
-5. 자동화 테스트 부재
-6. `@tanstack/react-query` 미사용 의존성, 오류 알림은 `alert()` 기반
+- [x] 단위 테스트 `pnpm test`: 72건 (`tests/unit/`: 암호화, 거래 API, 자산 API, Firestore 가짜 구현). 설정 `vitest.config.ts`
+- [x] 규칙 테스트 `pnpm test:rules`: 75건 (`tests/rules/`, Firestore 에뮬레이터 `demo-vibe`, Java 필요). 설정 `vitest.rules.config.ts`
+- [ ] e2e, UI 컴포넌트 테스트 없음
+- 건수는 작업 보고 기준이며 이번 문서 갱신에서 다시 실행하지는 않았다
+- 알려진 결함은 `it.fails`로 고정돼 있다 (거래 월 이동 후 새 ID 미반환)
 
-## 11. 다음 작업 권장
+## 11. 모노레포 준비 / 디자인
 
-0. ledger 보안 규칙 보완 (최우선)
-1. import 검증 정책 운영 모드/마이그레이션 모드 분리
-2. export 멀티포맷(CSV/XLSX) 및 자산 로그 시트 구현
-3. Rules/암호화 운영 가이드 보강
-4. 테스트 도입 (도메인 유닛 + 핵심 e2e)
-5. 모바일 우선 UX 리뉴얼 (PC/모바일 명확 분리, 별도 계획)
+- [x] 전환 계획서 `docs/specs/monorepo-migration.md` (상태: 초안, 파일 이동 미시작)
+- [x] `pnpm-workspace.yaml`(`packages/*`), `packages/tokens`, `packages/config` 골격 (`packages/config`는 `package.json`만 있는 빈 골격)
+- [ ] Turborepo, `apps/web` 분리, 셸 분리는 미착수
+- 진행 중: growth 요구사항 `docs/growth/design-system-requirements.md`, 디자인 시스템 `docs/design/design-system.md`·`.html` (designer 작업 중, 메인 색 변경 중)
+
+## 12. 알려진 갭
+
+1. **배포**: 보안 규칙·클라이언트 수정이 develop에만 있다. 운영에서는 비멤버의 `members` 수정 취약점이 아직 열려 있다 (배포 순서: 호스팅 → 규칙 → 점검 스크립트 → 며칠 뒤 메모 암호화 스크립트)
+2. **데이터 무결성**: 거래 월 이동이 원자적이지 않음 (`transactionApi.ts` `updateTransactionById`: `addDoc` 후 `deleteDoc`, 중간 실패 시 중복 생성되어 합계 2배)
+3. 거래 월 이동 후 새 `transactionId`를 반환하지 않음 (`it.fails` 테스트로 고정)
+4. 거래 수정 시 `...updates`에서 `id`·`ledgerId`를 제외하지 않음
+5. 자산 로그 `description`에 암호화된 `name`이 평문 문구와 섞여 UI에 암호문이 보일 수 있음 (`assetApi.ts`)
+6. 카테고리 화면 로딩 지연 (클라이언트 원인, 백로그 참고)
+7. `getTransactionMonthKeys`가 36개월을 개별 쿼리 (호출당 읽기 약 74회)
+8. 가계부 삭제 시 하위 문서·카테고리 잔존, 거래·카테고리 필드 검증 없음 (`FIRESTORE_SECURITY_RULES.md` 6.4 h, i, j)
+9. 거래 import는 검증 완화 모드(`skipCategoryValidation`) 사용 중
+10. 자산 export의 "로그 포함"은 파일명에만 반영 (`useExportAsset.ts`)
+11. `scripts/migragtion/` 폴더명 오타, 해당 스크립트에 lint 오류 약 25건 (lint 대상에서 제외돼 있음)
+12. `@tanstack/react-query` 미사용 의존성, 오류 알림은 `alert()` 기반
+
+## 13. 다음 작업 권장
+
+0. 보안 수정 배포 (CEO, 런북 순서대로) — 최우선
+1. 거래 월 이동 원자화 (데이터 무결성)
+2. 자산 로그 description 암호문 섞임 수정, 거래 수정 `id`·`ledgerId` 제외
+3. 카테고리 미리 불러오기 + 캐시 재사용, `getTransactionMonthKeys` 읽기 절감
+4. 가계부 삭제 시 하위 문서 정리 방식 결정 (CEO)
+5. import 검증 정책 운영 모드/마이그레이션 모드 분리, export 멀티포맷
+6. 모노레포 전환 → 모바일 우선 UX 리뉴얼 (TEAM.md 7절)
