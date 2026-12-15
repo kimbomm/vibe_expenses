@@ -2,7 +2,7 @@
 
 이 문서는 저장소의 현재 코드 기준으로 정리한 기획/아키텍처 문서입니다.
 
-기준: `develop` 브랜치 작업 트리 (2026-12-15). 보안 수정은 develop에만 있고 운영에는 배포 전이다.
+기준: `develop` 브랜치 (2026-12-15). 보안 수정은 PR #3으로 main에 머지해 2026-12-15 운영에 배포했다.
 
 ## 1. 제품 개요
 
@@ -109,7 +109,7 @@ app -> pages -> widgets -> features -> entities -> shared
 3. 거래 업로드는 현재 마이그레이션 모드로 카테고리/결제수단 검증을 스킵
 4. 테스트는 단위(암호화, 거래·자산 API)와 규칙 테스트만 있고 e2e·UI 테스트는 없음
 5. 암호화 키가 같은 Firestore의 ledger 문서(`encryptionKey`)에 저장됨. 문서 단위 평문 노출은 막지만 DB 전체 유출은 방어하지 못함. 보관·회전 방안은 ADR 0003(제안)
-6. 비멤버의 ledger `members`/`memberIds` 수정은 develop의 `firestore.rules`에서 막았다(초대 수락 batch만 허용). **운영에는 아직 배포 전**이라 운영에서는 취약점이 열려 있다 (`FIRESTORE_SECURITY_RULES.md` 6.1, `docs/runbooks/2026-12-security-deploy.md`)
+6. 비멤버의 ledger `members`/`memberIds` 수정은 `firestore.rules`에서 막았다(초대 수락 batch만 허용). 2026-12-15 운영 배포 완료. 배포 전에 이미 들어온 멤버가 있는지는 점검 스크립트로 확인해야 한다 (`FIRESTORE_SECURITY_RULES.md` 6.1, `docs/runbooks/2026-12-security-deploy.md`)
 7. 가계부 인원은 10명까지(규칙·UI 모두). 규칙의 편집 권한 검사가 멤버 인덱스 0~9만 보기 때문이며, 이 값을 올리려면 역할 검사 방식부터 바꿔야 한다
 8. 서비스 워커는 앱 셸만 캐싱하며 오프라인 데이터 편집은 미지원
 9. `@tanstack/react-query`는 설치돼 있지만 미사용. Zod는 가계부 폼에서만 사용
@@ -122,17 +122,20 @@ app -> pages -> widgets -> features -> entities -> shared
 
 우선순위 기준: 보안 > 데이터 무결성 > 사용자 체감 > 수익화 > 편의. 항목 앞 표시는 구분 기호다 (S 보안, D 데이터 무결성, U 사용자 체감, C 비용, E 편의).
 
-### 완료 (develop, 배포 전 표시 포함)
+### 완료
 
-- 보안 규칙 보완: 비멤버의 `members` 수정 차단, 10명 상한, ownerId·encryptionKey 변경 금지 등 (배포 전)
-- 규칙 테스트 75건, 단위 테스트 72건, 기존 TS·lint 오류 정리
-- 인원 상한 10명 UI
-- 자산 이력 메모 암호화 (신규분 배포 전, 기존분은 이전 스크립트 필요)
+- 운영 배포 완료 (2026-12-15, PR #3): 비멤버의 `members` 수정 차단, 10명 상한, ownerId·encryptionKey 변경 금지 등 보안 규칙, 초대 수락 batch, 인원 상한 10명 UI, 신규 자산 이력 메모 암호화, 민감 정보 로그 삭제
+- develop에만 있음: 규칙 테스트 75건, 단위 테스트 72건, 기존 TS·lint 오류 정리, 모노레포 준비 골격, 디자인 시스템 문서
 
-### 0. 보안 배포 (CEO, 최우선)
+### 0. 배포 후속 (최우선, 순서대로)
 
-- 런북 `docs/runbooks/2026-12-security-deploy.md` 순서: 호스팅 → 규칙 → 점검 스크립트 → 며칠 뒤 메모 암호화 스크립트
-- ADR 0003(암호화 키 보관·회전·복구) CEO 승인 여부 결정
+안내서: `docs/runbooks/2026-12-security-deploy.md`
+
+1. [ ] 배포 직후 확인 (안내서 3절) — CEO. 거래 추가·수정, 두 번째 계정으로 초대 수락, editor/viewer 권한, 콘솔 규칙 플레이그라운드에서 비멤버의 수정이 거부되는지
+2. [ ] 악용 흔적 점검 (안내서 4절) — CEO가 읽기 전용 서비스 계정 키를 `~/.config/vibe-admin/audit.json`에 두면 COO가 `scripts/security/audit-ledger-members.mjs --with-auth` 실행. high가 나오면 ADR 0003 키 회전을 앞당길지, 법적 통지 의무가 있는지 검토
+3. [ ] **2026-12-22 이후** 기존 평문 메모 암호화 (안내서 6절) — 데이터 수정용 키 필요. 미리 보기(dry-run) → 가계부 1개로 시험 → 전체 적용 → 다시 미리 보기로 0건 확인
+4. [ ] 서비스 계정 키 2개와 평문이 담긴 백업 파일 삭제 — CEO
+- 되돌리기 기준: 규칙은 `~/vibe-rollback/2026-12/firestore.rules.before`(머지 전 main 기준, 운영 콘솔에서 받은 것이 아님), 호스팅은 콘솔 출시 기록
 
 ### 1. 데이터 무결성 (qa·firebase-security 발견, 미수정)
 
@@ -155,14 +158,26 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 3. 구조·품질
 
-- 모노레포 전환: `docs/specs/monorepo-migration.md` 단계 진행 (0단계는 기준선 정리가 끝나 사실상 충족)
+- 모노레포 전환: `docs/specs/monorepo-migration.md` 단계 진행. 0단계 선행 조건(테스트, 기존 오류 정리)은 충족. 1단계 시작 전 `src/` 동결(약 하루) CEO 결정 필요
 - e2e 테스트, 핵심 사용자 플로우
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
 
 ### 4. UX 리뉴얼
 
-- 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템(`docs/design/design-system.*`)은 designer가 작성 중이라 확정 전
+- UX-0 메인 색 코발트 블루(#2954D4) 반영 — 2026-12-15 CEO 확정. `tailwind.config.js`, `src/index.css`를 디자인 시스템 토큰대로 변경 (frontend). 미결정: PWA `theme_color`와 앱 아이콘도 바꿀지
+- 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템: `docs/design/design-system.*` (메인 색 확정, 나머지 결정은 아래 목록)
+
+### CEO 결정 대기
+
+- PWA `theme_color`·앱 아이콘을 코발트 블루에 맞출지 (UX-0 시작 전)
+- 모노레포 1단계 동안 `src/` 동결(약 하루)
+- 모바일 하단 탭 4개(홈·내역·통계·자산) 구성, 항목 밀기(수정·삭제)와 날짜 넘기기 스와이프 충돌 처리
+- 서비스 대상 지역(한국만 / EU 포함): 동의 배너 수준과 광고 네트워크 선택 → growth 광고 준비
+- ADR 0003 키 관리 방식 승인
+- D5 가계부 삭제 시 하위 문서 정리 방식 (클라이언트 batch / Functions, Blaze 필요)
+- `scripts/migragtion` 폴더명 정정
+- develop push 시점
 
 ## 9. 비기능 요구
 
