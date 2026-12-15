@@ -24,20 +24,15 @@
 저장소 루트에서, 배포할 커밋이 체크아웃된 상태로 실행한다.
 
 ```bash
-git status                 # main, 의도치 않은 변경이 없는지
+git status                 # 배포할 커밋인지, 의도치 않은 변경이 없는지
 pnpm install --frozen-lockfile
-pnpm build                 # 빌드
+pnpm build:check           # 타입 체크 + 빌드
+pnpm lint
+pnpm test                  # 단위 테스트
+pnpm test:rules            # 규칙 테스트 (Firestore 에뮬레이터, demo-vibe 프로젝트, Java 필요)
 ```
 
-이번 배포(main)에는 기존 타입·린트 오류 정리와 테스트가 들어 있지 않다. 그래서 main에서는 `pnpm build:check`(기존 타입 오류)와 `pnpm lint`가 이전처럼 실패하고, `pnpm test`·`pnpm test:rules` 스크립트는 없다.
-규칙 테스트는 **develop 브랜치에서** `pnpm test:rules`로 돌린다. develop의 `firestore.rules`가 이번 배포의 규칙과 같은지 먼저 확인한다.
-
-```bash
-git diff main develop -- firestore.rules   # 출력이 없어야 한다
-git switch develop && pnpm install --frozen-lockfile && pnpm test:rules && git switch main
-```
-
-빌드와 규칙 테스트(75건)가 통과해야 진행한다. 규칙 테스트에는 비멤버의 members 수정 거부, 초대 수락 허용·거부, 11번째 멤버 거부 사례가 들어 있다 (`FIRESTORE_SECURITY_RULES.md` 5절).
+네 개 모두 통과해야 진행한다. `pnpm test:rules`에는 비멤버의 members 수정 거부, 초대 수락 허용·거부, 11번째 멤버 거부 사례가 들어 있어야 한다 (`FIRESTORE_SECURITY_RULES.md` 5절. qa 담당).
 
 ### 1.2 대상 프로젝트 확인
 
@@ -91,8 +86,8 @@ npm install --no-package-lock      # pnpm 워크스페이스와 섞이지 않게
 저장소 루트에서.
 
 ```bash
-# 2-1. 호스팅 (main 체크아웃 상태)
-pnpm build
+# 2-1. 호스팅
+pnpm build:check
 pnpm exec firebase deploy --only hosting --project kookbomm-expenses -m "2026-12 security: client"
 
 # 2-2. 규칙 (호스팅 직후 바로)
