@@ -43,6 +43,8 @@
     "@types/react-dom": "^19.2.3",
     "@vibe/config": "workspace:*",
     "@vibe/core": "workspace:*",
+    "@vibe/desktop": "workspace:*",
+    "@vibe/mobile": "workspace:*",
     "@vibe/ui-desktop": "workspace:*",
     "@vibe/ui-mobile": "workspace:*",
     "@vitejs/plugin-react-swc": "^4.2.2",

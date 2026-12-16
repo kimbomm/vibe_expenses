@@ -11,7 +11,8 @@
     "./dialog": "./src/dialog/index.ts",
     "./input": "./src/input/index.ts",
     "./label": "./src/label/index.ts",
-    "./select": "./src/select/index.ts"
+    "./select": "./src/select/index.ts",
+    "./shared-ui/*": "./src/shared-ui/*.tsx"
   },
   "dependencies": {
     "@vibe/core": "workspace:*"

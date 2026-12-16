@@ -78,6 +78,12 @@ importers:
       '@vibe/core':
         specifier: workspace:*
         version: link:packages/core
+      '@vibe/desktop':
+        specifier: workspace:*
+        version: link:packages/desktop
+      '@vibe/mobile':
+        specifier: workspace:*
+        version: link:packages/mobile
       '@vibe/ui-desktop':
         specifier: workspace:*
         version: link:packages/ui-desktop
@@ -138,6 +144,12 @@ importers:
       '@vibe/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@vibe/desktop':
+        specifier: workspace:*
+        version: link:../../packages/desktop
+      '@vibe/mobile':
+        specifier: workspace:*
+        version: link:../../packages/mobile
       '@vibe/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -155,6 +167,30 @@ importers:
   packages/config: {}
 
   packages/core: {}
+
+  packages/desktop:
+    dependencies:
+      '@vibe/core':
+        specifier: workspace:*
+        version: link:../core
+      '@vibe/ui-desktop':
+        specifier: workspace:*
+        version: link:../ui-desktop
+      '@vibe/ui-mobile':
+        specifier: workspace:*
+        version: link:../ui-mobile
+
+  packages/mobile:
+    dependencies:
+      '@vibe/core':
+        specifier: workspace:*
+        version: link:../core
+      '@vibe/ui-desktop':
+        specifier: workspace:*
+        version: link:../ui-desktop
+      '@vibe/ui-mobile':
+        specifier: workspace:*
+        version: link:../ui-mobile
 
   packages/tokens: {}
 
