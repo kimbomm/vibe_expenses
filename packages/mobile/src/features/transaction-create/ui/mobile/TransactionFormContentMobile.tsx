@@ -11,9 +11,7 @@ interface TransactionFormContentMobileProps {
   transaction?: Transaction
   defaultTransaction?: Transaction
   defaultDate?: Date | null
-  onSubmit: (
-    data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>
-  ) => void
+  onSubmit: (data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>) => void
   onCancel: () => void
   showButtons?: boolean
 }
@@ -54,11 +52,7 @@ export function TransactionFormContentMobile({
   })
 
   return (
-    <form
-      onSubmit={handleSubmit(onFormSubmit)}
-      className="space-y-4"
-      id="transaction-form"
-    >
+    <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4" id="transaction-form">
       <div className="space-y-2">
         <Label>타입</Label>
         <div className="flex gap-2">
@@ -93,17 +87,13 @@ export function TransactionFormContentMobile({
           className="text-right"
         />
         <input type="hidden" {...register('amount', { valueAsNumber: true })} />
-        {errors.amount ? (
-          <p className="text-sm text-red-500">{errors.amount.message}</p>
-        ) : null}
+        {errors.amount ? <p className="text-sm text-red-500">{errors.amount.message}</p> : null}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="date">날짜 *</Label>
         <Input id="date" type="date" {...register('date')} />
-        {errors.date ? (
-          <p className="text-sm text-red-500">{errors.date.message}</p>
-        ) : null}
+        {errors.date ? <p className="text-sm text-red-500">{errors.date.message}</p> : null}
       </div>
 
       <div className="space-y-2">
@@ -217,11 +207,7 @@ export function TransactionFormContentMobile({
 
       <div className="space-y-2">
         <Label htmlFor="description">내역 *</Label>
-        <Input
-          id="description"
-          {...register('description')}
-          placeholder="거래 내역을 입력하세요"
-        />
+        <Input id="description" {...register('description')} placeholder="거래 내역을 입력하세요" />
         {errors.description ? (
           <p className="text-sm text-red-500">{errors.description.message}</p>
         ) : null}
@@ -229,11 +215,7 @@ export function TransactionFormContentMobile({
 
       <div className="space-y-2">
         <Label htmlFor="memo">메모</Label>
-        <Input
-          id="memo"
-          {...register('memo')}
-          placeholder="메모를 입력하세요 (선택사항)"
-        />
+        <Input id="memo" {...register('memo')} placeholder="메모를 입력하세요 (선택사항)" />
       </div>
 
       {showButtons ? (
@@ -241,12 +223,7 @@ export function TransactionFormContentMobile({
           <Button type="submit" className="w-full">
             {editingTransaction ? '수정' : '추가'}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCancel}
-            className="w-full"
-          >
+          <Button type="button" variant="outline" onClick={onCancel} className="w-full">
             취소
           </Button>
         </div>

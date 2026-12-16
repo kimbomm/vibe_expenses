@@ -13,15 +13,8 @@ export function ExportTransactionContentMobile({
   ledgerId,
   onCancel,
 }: ExportTransactionContentMobileProps) {
-  const {
-    filter,
-    setFilter,
-    exporting,
-    progress,
-    error,
-    handleExport,
-    transactions,
-  } = useExportTransaction({ ledgerId, onCancel })
+  const { filter, setFilter, exporting, progress, error, handleExport, transactions } =
+    useExportTransaction({ ledgerId, onCancel })
 
   return (
     <div className="space-y-6">
@@ -62,21 +55,16 @@ export function ExportTransactionContentMobile({
           {exporting ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-             보내는 중...
+              보내는 중...
             </>
           ) : (
             <>
               <Download className="mr-2 h-4 w-4" />
-             보내기
+              보내기
             </>
           )}
         </Button>
-        <Button
-          variant="outline"
-          onClick={onCancel}
-          disabled={exporting}
-          className="w-full"
-        >
+        <Button variant="outline" onClick={onCancel} disabled={exporting} className="w-full">
           취소
         </Button>
       </div>

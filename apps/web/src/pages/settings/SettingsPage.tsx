@@ -3,10 +3,5 @@ import { SettingsPageDesktop } from '@vibe/desktop/pages/settings/SettingsPage.d
 import { SettingsPageMobile } from '@vibe/mobile/pages/settings/SettingsPage.mobile'
 
 export function SettingsPage() {
-  return (
-    <Adaptive
-      desktop={<SettingsPageDesktop />}
-      mobile={<SettingsPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<SettingsPageDesktop />} mobile={<SettingsPageMobile />} />
 }

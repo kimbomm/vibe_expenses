@@ -198,8 +198,10 @@ export function TransactionSearchPageDesktop() {
           if (typeFilter !== 'all' && transaction.type !== typeFilter) return false
           if (category1Filter !== 'all' && transaction.category1 !== category1Filter) return false
           if (category2Filter !== 'all' && transaction.category2 !== category2Filter) return false
-          if (payment1Filter !== 'all' && transaction.paymentMethod1 !== payment1Filter) return false
-          if (payment2Filter !== 'all' && transaction.paymentMethod2 !== payment2Filter) return false
+          if (payment1Filter !== 'all' && transaction.paymentMethod1 !== payment1Filter)
+            return false
+          if (payment2Filter !== 'all' && transaction.paymentMethod2 !== payment2Filter)
+            return false
 
           if (!normalizedQuery) return true
 
@@ -256,7 +258,10 @@ export function TransactionSearchPageDesktop() {
 
           <div className="space-y-1">
             <Label>기간</Label>
-            <Select value={periodType} onChange={(e) => setPeriodType(e.target.value as PeriodType)}>
+            <Select
+              value={periodType}
+              onChange={(e) => setPeriodType(e.target.value as PeriodType)}
+            >
               <option value="recent3">최근 3개월</option>
               <option value="recent12">최근 12개월</option>
               <option value="custom">직접 선택</option>
@@ -266,7 +271,7 @@ export function TransactionSearchPageDesktop() {
           <div className="col-span-2 space-y-1">
             <Label>검색어</Label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -320,7 +325,11 @@ export function TransactionSearchPageDesktop() {
                   </span>
                 )}
               </span>
-              {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {showAdvanced ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
             </button>
           </div>
 
@@ -340,7 +349,10 @@ export function TransactionSearchPageDesktop() {
 
               <div className="space-y-1">
                 <Label>카테고리(1단계)</Label>
-                <Select value={category1Filter} onChange={(e) => setCategory1Filter(e.target.value)}>
+                <Select
+                  value={category1Filter}
+                  onChange={(e) => setCategory1Filter(e.target.value)}
+                >
                   <option value="all">전체</option>
                   {category1Options.map((item) => (
                     <option key={item} value={item}>
@@ -352,7 +364,10 @@ export function TransactionSearchPageDesktop() {
 
               <div className="space-y-1">
                 <Label>카테고리(2단계)</Label>
-                <Select value={category2Filter} onChange={(e) => setCategory2Filter(e.target.value)}>
+                <Select
+                  value={category2Filter}
+                  onChange={(e) => setCategory2Filter(e.target.value)}
+                >
                   <option value="all">전체</option>
                   {category2Options.map((item) => (
                     <option key={item} value={item}>
@@ -436,7 +451,8 @@ export function TransactionSearchPageDesktop() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{transaction.description}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {formatDateString(transaction.date)} · {transaction.category1} &gt; {transaction.category2}
+                    {formatDateString(transaction.date)} · {transaction.category1} &gt;{' '}
+                    {transaction.category2}
                   </p>
                   {(transaction.paymentMethod1 || transaction.paymentMethod2) && (
                     <p className="mt-1 text-xs text-muted-foreground">

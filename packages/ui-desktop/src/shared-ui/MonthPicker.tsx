@@ -189,7 +189,7 @@ export function MonthPicker({
       </Button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[280px] rounded-lg border bg-background shadow-lg">
+        <div className="absolute top-full right-0 z-50 mt-2 w-[280px] rounded-lg border bg-background shadow-lg">
           <div className="p-3">
             {/* 년도 네비게이션 */}
             <div className="mb-3 flex items-center justify-between">

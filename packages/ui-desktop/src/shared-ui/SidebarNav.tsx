@@ -62,7 +62,7 @@ export function SidebarNav({ ledgerName, ledgerId, onNavigate }: SidebarNavProps
   const location = useLocation()
 
   return (
-    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+    <nav className="space-y-1 flex-1 overflow-y-auto px-3 py-4">
       <div className="space-y-1">
         {navigation.map((item) => {
           const Icon = item.icon

@@ -86,9 +86,7 @@ export function AssetFormContentDesktop({
           className="text-right"
         />
         <input type="hidden" {...register('balance', { valueAsNumber: true })} />
-        {errors.balance ? (
-          <p className="text-sm text-red-500">{errors.balance.message}</p>
-        ) : null}
+        {errors.balance ? <p className="text-sm text-red-500">{errors.balance.message}</p> : null}
       </div>
 
       <div className="space-y-2">

@@ -3,10 +3,5 @@ import { LedgerFormPageDesktop } from '@vibe/desktop/pages/ledgers/LedgerFormPag
 import { LedgerFormPageMobile } from '@vibe/mobile/pages/ledgers/LedgerFormPage.mobile'
 
 export function LedgerFormPage() {
-  return (
-    <Adaptive
-      desktop={<LedgerFormPageDesktop />}
-      mobile={<LedgerFormPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<LedgerFormPageDesktop />} mobile={<LedgerFormPageMobile />} />
 }

@@ -31,10 +31,7 @@ export function ExportAssetModalDesktop({
         <DialogClose onClose={() => onOpenChange(false)} />
       </DialogHeader>
       <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
-        <ExportAssetContentDesktop
-          ledgerId={ledgerId}
-          onCancel={() => onOpenChange(false)}
-        />
+        <ExportAssetContentDesktop ledgerId={ledgerId} onCancel={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )

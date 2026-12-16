@@ -3,10 +3,5 @@ import { TransactionsPageDesktop } from '@vibe/desktop/pages/transactions/Transa
 import { TransactionsPageMobile } from '@vibe/mobile/pages/transactions/TransactionsPage.mobile'
 
 export function TransactionsPage() {
-  return (
-    <Adaptive
-      desktop={<TransactionsPageDesktop />}
-      mobile={<TransactionsPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<TransactionsPageDesktop />} mobile={<TransactionsPageMobile />} />
 }

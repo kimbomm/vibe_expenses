@@ -1,13 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@vibe/ui-desktop/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@vibe/ui-desktop/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
 
 export function LoginPageMobile() {
@@ -43,12 +37,8 @@ export function LoginPageMobile() {
     >
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold text-primary">
-            Vibe
-          </CardTitle>
-          <CardDescription className="text-sm">
-            나만의 스마트한 가계부
-          </CardDescription>
+          <CardTitle className="text-2xl font-bold text-primary">Vibe</CardTitle>
+          <CardDescription className="text-sm">나만의 스마트한 가계부</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {error && (

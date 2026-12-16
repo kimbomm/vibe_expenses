@@ -33,10 +33,7 @@ export function ImportCategoryModalDesktop({
         <DialogClose onClose={() => onOpenChange(false)} />
       </DialogHeader>
       <DialogContent className="max-h-[80vh] max-w-4xl overflow-y-auto">
-        <ImportCategoryContentDesktop
-          ledgerId={ledgerId}
-          onCancel={() => onOpenChange(false)}
-        />
+        <ImportCategoryContentDesktop ledgerId={ledgerId} onCancel={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )

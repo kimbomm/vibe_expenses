@@ -53,4 +53,3 @@ export const getPaymentMethod2List = (method1: string) =>
 export const getAssetCategory1List = () => Object.keys(ASSET_CATEGORIES)
 export const getAssetCategory2List = (category1: string) =>
   ASSET_CATEGORIES[category1 as keyof typeof ASSET_CATEGORIES] || []
-

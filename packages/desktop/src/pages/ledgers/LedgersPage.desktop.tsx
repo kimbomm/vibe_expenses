@@ -129,7 +129,7 @@ export function LedgersPageDesktop() {
               </CardHeader>
               <CardContent className="flex flex-1 flex-col">
                 <div className="flex-1" />
-                <div className="mt-auto space-y-3">
+                <div className="space-y-3 mt-auto">
                   <div className="flex flex-col items-end gap-2 text-right">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Users className="h-4 w-4" />

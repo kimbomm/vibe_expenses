@@ -107,7 +107,7 @@ export function TransactionFormPageMobile() {
         />
       </div>
       {/* 하단 고정 버튼 */}
-      <div className="fixed bottom-0 left-0 right-0 border-t bg-background p-4">
+      <div className="fixed right-0 bottom-0 left-0 border-t bg-background p-4">
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={handleCancel} className="flex-1">
             취소

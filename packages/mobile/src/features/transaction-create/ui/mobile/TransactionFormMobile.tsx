@@ -10,9 +10,7 @@ interface TransactionFormMobileProps {
   transaction?: Transaction
   defaultTransaction?: Transaction
   defaultDate?: Date | null
-  onSubmit: (
-    data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>
-  ) => void
+  onSubmit: (data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>) => void
 }
 
 export function TransactionFormMobile({
@@ -44,9 +42,7 @@ export function TransactionFormMobile({
           <Button
             type="button"
             onClick={() => {
-              const form = document.getElementById(
-                'transaction-form'
-              ) as HTMLFormElement
+              const form = document.getElementById('transaction-form') as HTMLFormElement
               form?.requestSubmit()
             }}
             className="flex-1"

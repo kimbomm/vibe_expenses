@@ -201,7 +201,7 @@ export function CategoryManagerMobile({ ledgerId, type }: CategoryManagerProps) 
                 ) : (
                   <>
                     {/* 모바일: 수정/삭제 버튼 우상단 */}
-                    <div className="absolute right-2 top-2 flex items-center gap-1">
+                    <div className="absolute top-2 right-2 flex items-center gap-1">
                       {isLiability ? (
                         <div className="flex items-center gap-1 text-xs text-muted-foreground">
                           <Lock className="h-3 w-3" />
@@ -317,7 +317,7 @@ export function CategoryManagerMobile({ ledgerId, type }: CategoryManagerProps) 
               </div>
 
               {expandedCategories.has(category1) && (
-                <div className="ml-8 space-y-1">
+                <div className="space-y-1 ml-8">
                   {category2List.map((category2) => (
                     <div
                       key={category2}

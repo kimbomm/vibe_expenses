@@ -3,10 +3,5 @@ import { InvitationsPageDesktop } from '@vibe/desktop/pages/invitations/Invitati
 import { InvitationsPageMobile } from '@vibe/mobile/pages/invitations/InvitationsPage.mobile'
 
 export function InvitationsPage() {
-  return (
-    <Adaptive
-      desktop={<InvitationsPageDesktop />}
-      mobile={<InvitationsPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<InvitationsPageDesktop />} mobile={<InvitationsPageMobile />} />
 }

@@ -13,15 +13,8 @@ export function ExportTransactionModalMobile({
   ledgerId,
 }: ExportTransactionModalMobileProps) {
   return (
-    <MobileFullscreen
-      open={open}
-      title="거래내역보내기"
-      onClose={() => onOpenChange(false)}
-    >
-      <ExportTransactionContentMobile
-        ledgerId={ledgerId}
-        onCancel={() => onOpenChange(false)}
-      />
+    <MobileFullscreen open={open} title="거래내역보내기" onClose={() => onOpenChange(false)}>
+      <ExportTransactionContentMobile ledgerId={ledgerId} onCancel={() => onOpenChange(false)} />
     </MobileFullscreen>
   )
 }

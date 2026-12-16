@@ -3,10 +3,5 @@ import { AssetDetailPageDesktop } from '@vibe/desktop/pages/assets/AssetDetailPa
 import { AssetDetailPageMobile } from '@vibe/mobile/pages/assets/AssetDetailPage.mobile'
 
 export function AssetDetailPage() {
-  return (
-    <Adaptive
-      desktop={<AssetDetailPageDesktop />}
-      mobile={<AssetDetailPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<AssetDetailPageDesktop />} mobile={<AssetDetailPageMobile />} />
 }

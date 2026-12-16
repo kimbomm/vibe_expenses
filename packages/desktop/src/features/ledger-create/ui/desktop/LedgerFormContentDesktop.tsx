@@ -84,9 +84,7 @@ export function LedgerFormContentDesktop({
           <option value="JPY">JPY (엔)</option>
           <option value="EUR">EUR (유로)</option>
         </Select>
-        {errors.currency ? (
-          <p className="text-sm text-red-500">{errors.currency.message}</p>
-        ) : null}
+        {errors.currency ? <p className="text-sm text-red-500">{errors.currency.message}</p> : null}
       </div>
       {showButtons ? (
         <div className="flex gap-2 pt-4">

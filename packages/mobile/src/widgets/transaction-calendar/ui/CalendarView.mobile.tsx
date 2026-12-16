@@ -131,7 +131,7 @@ export function CalendarViewMobile({
                 key={day.toISOString()}
                 onClick={() => onDateClick?.(day)}
                 className={cn(
-                  'group relative flex aspect-[1/1.2] flex-col items-center justify-start border-b border-r border-gray-100 p-0.5 transition-colors',
+                  'group relative flex aspect-[1/1.2] flex-col items-center justify-start border-r border-b border-gray-100 p-0.5 transition-colors',
                   'hover:bg-gray-50',
                   !isCurrentMonth && 'bg-gray-50/50 text-gray-400',
                   isToday && 'bg-blue-50'

@@ -57,9 +57,7 @@ export function useExportAsset({ ledgerId, onCancel }: UseExportAssetOptions) {
       }, 500)
     } catch (err) {
       console.error('보내기 실패:', err)
-      setError(
-        err instanceof Error ? err.message : '보내기 중 오류가 발생했습니다.'
-      )
+      setError(err instanceof Error ? err.message : '보내기 중 오류가 발생했습니다.')
     } finally {
       setExporting(false)
     }

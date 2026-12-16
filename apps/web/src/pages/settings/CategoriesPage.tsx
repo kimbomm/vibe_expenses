@@ -3,10 +3,5 @@ import { CategoriesPageDesktop } from '@vibe/desktop/pages/settings/CategoriesPa
 import { CategoriesPageMobile } from '@vibe/mobile/pages/settings/CategoriesPage.mobile'
 
 export function CategoriesPage() {
-  return (
-    <Adaptive
-      desktop={<CategoriesPageDesktop />}
-      mobile={<CategoriesPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<CategoriesPageDesktop />} mobile={<CategoriesPageMobile />} />
 }

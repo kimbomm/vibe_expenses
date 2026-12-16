@@ -3,10 +3,5 @@ import { ImportCategoryPageDesktop } from '@vibe/desktop/pages/settings/ImportCa
 import { ImportCategoryPageMobile } from '@vibe/mobile/pages/settings/ImportCategoryPage.mobile'
 
 export function ImportCategoryPage() {
-  return (
-    <Adaptive
-      desktop={<ImportCategoryPageDesktop />}
-      mobile={<ImportCategoryPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<ImportCategoryPageDesktop />} mobile={<ImportCategoryPageMobile />} />
 }

@@ -170,4 +170,3 @@ export function isEncrypted(value: string): boolean {
 export async function preloadKey(keyBase64: string): Promise<void> {
   await importKey(keyBase64)
 }
-

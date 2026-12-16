@@ -13,15 +13,8 @@ export function ImportTransactionModalMobile({
   ledgerId,
 }: ImportTransactionModalMobileProps) {
   return (
-    <MobileFullscreen
-      open={open}
-      title="거래내역 일괄 업로드"
-      onClose={() => onOpenChange(false)}
-    >
-      <ImportTransactionContentMobile
-        ledgerId={ledgerId}
-        onCancel={() => onOpenChange(false)}
-      />
+    <MobileFullscreen open={open} title="거래내역 일괄 업로드" onClose={() => onOpenChange(false)}>
+      <ImportTransactionContentMobile ledgerId={ledgerId} onCancel={() => onOpenChange(false)} />
     </MobileFullscreen>
   )
 }

@@ -10,12 +10,7 @@ interface LedgerFormMobileProps {
   onSubmit: (data: Omit<Ledger, 'id' | 'createdAt' | 'updatedAt' | 'ownerId' | 'members'>) => void
 }
 
-export function LedgerFormMobile({
-  open,
-  onOpenChange,
-  ledger,
-  onSubmit,
-}: LedgerFormMobileProps) {
+export function LedgerFormMobile({ open, onOpenChange, ledger, onSubmit }: LedgerFormMobileProps) {
   const title = ledger ? '가계부 수정' : '가계부 추가'
 
   return (

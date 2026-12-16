@@ -3,10 +3,5 @@ import { AssetFormPageDesktop } from '@vibe/desktop/pages/assets/AssetFormPage.d
 import { AssetFormPageMobile } from '@vibe/mobile/pages/assets/AssetFormPage.mobile'
 
 export function AssetFormPage() {
-  return (
-    <Adaptive
-      desktop={<AssetFormPageDesktop />}
-      mobile={<AssetFormPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<AssetFormPageDesktop />} mobile={<AssetFormPageMobile />} />
 }

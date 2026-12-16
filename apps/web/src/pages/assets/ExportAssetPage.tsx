@@ -3,10 +3,5 @@ import { ExportAssetPageDesktop } from '@vibe/desktop/pages/assets/ExportAssetPa
 import { ExportAssetPageMobile } from '@vibe/mobile/pages/assets/ExportAssetPage.mobile'
 
 export function ExportAssetPage() {
-  return (
-    <Adaptive
-      desktop={<ExportAssetPageDesktop />}
-      mobile={<ExportAssetPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<ExportAssetPageDesktop />} mobile={<ExportAssetPageMobile />} />
 }

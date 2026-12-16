@@ -314,7 +314,7 @@ export function TransactionsPageMobile() {
             </div>
           </div>
           {/* 거래 목록 (좌우 스와이프로 날짜 변경) */}
-          <div {...dayListSwipeHandlers} className="touch-pan-y space-y-4">
+          <div {...dayListSwipeHandlers} className="space-y-4 touch-pan-y">
             {transactions.length === 0 ? (
               <Card className="p-8 text-center">
                 <p className="text-muted-foreground">선택한 조건에 맞는 거래 내역이 없습니다.</p>

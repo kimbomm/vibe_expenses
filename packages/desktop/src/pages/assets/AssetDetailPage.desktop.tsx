@@ -150,7 +150,7 @@ export function AssetDetailPageDesktop() {
             {asset.memo && (
               <div>
                 <div className="text-sm font-medium text-muted-foreground">메모</div>
-                <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
+                <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">
                   {asset.memo}
                 </p>
               </div>
@@ -162,7 +162,7 @@ export function AssetDetailPageDesktop() {
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-muted-foreground">변동 내역</span>
             </div>
-            <div className="max-h-[360px] space-y-2 overflow-y-auto">
+            <div className="space-y-2 max-h-[360px] overflow-y-auto">
               {logsForAsset.length === 0 ? (
                 <p className="py-4 text-center text-sm text-muted-foreground">
                   변동 내역이 없습니다.
@@ -171,7 +171,7 @@ export function AssetDetailPageDesktop() {
                 logsForAsset.map((log) => (
                   <div key={log.id} className="rounded-md bg-muted/60 p-3 text-sm">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         {getLogTypeLabel(log.type)}
                       </span>
                       <span className="text-xs text-muted-foreground">
@@ -214,7 +214,9 @@ export function AssetDetailPageDesktop() {
   )
 }
 
-function getLogTypeLabel(type: import('@vibe/core/entities/asset/model/types').AssetLogType): string {
+function getLogTypeLabel(
+  type: import('@vibe/core/entities/asset/model/types').AssetLogType
+): string {
   switch (type) {
     case 'created':
       return '생성'

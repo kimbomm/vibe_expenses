@@ -54,4 +54,3 @@ export function useLedgerPermission(ledgerId: string | undefined): LedgerPermiss
     canView: isOwner || isEditor || isViewer,
   }
 }
-

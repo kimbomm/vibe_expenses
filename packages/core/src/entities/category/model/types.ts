@@ -8,4 +8,3 @@ export interface LedgerCategories {
   payment: CategoryMap
   asset: CategoryMap
 }
-

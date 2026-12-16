@@ -4,9 +4,6 @@ import { TransactionSearchPageMobile } from '@vibe/mobile/pages/search/Transacti
 
 export function TransactionSearchPage() {
   return (
-    <Adaptive
-      desktop={<TransactionSearchPageDesktop />}
-      mobile={<TransactionSearchPageMobile />}
-    />
+    <Adaptive desktop={<TransactionSearchPageDesktop />} mobile={<TransactionSearchPageMobile />} />
   )
 }

@@ -7,7 +7,10 @@ import { UserPlus, Users, Mail, Crown, Trash2, X, Clock, Loader2 } from 'lucide-
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
 import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
-import { getInviteErrorMessage, getMemberUsage } from '@vibe/core/entities/invitation/model/memberLimit'
+import {
+  getInviteErrorMessage,
+  getMemberUsage,
+} from '@vibe/core/entities/invitation/model/memberLimit'
 import { formatDateString } from '@vibe/core/lib/utils'
 import { InviteMemberModal } from '@vibe/ui-desktop/shared-ui/InviteMemberModal'
 import type { MemberRole } from '@vibe/core/types'

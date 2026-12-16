@@ -85,7 +85,7 @@ export function StatisticsPageMobile() {
             <div className="text-2xl font-bold text-green-600">
               {formatCurrency(currentSummary.income)}
             </div>
-            <div className="mt-2 space-y-1 text-xs">
+            <div className="space-y-1 mt-2 text-xs">
               <div className="flex items-center gap-1">
                 {prevMonthSummary.income > 0 && (
                   <>
@@ -131,7 +131,7 @@ export function StatisticsPageMobile() {
             <div className="text-2xl font-bold text-red-600">
               {formatCurrency(currentSummary.expense)}
             </div>
-            <div className="mt-2 space-y-1 text-xs">
+            <div className="space-y-1 mt-2 text-xs">
               <div className="flex items-center gap-1">
                 {prevMonthSummary.expense > 0 && (
                   <>
@@ -175,7 +175,7 @@ export function StatisticsPageMobile() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(currentSummary.balance)}</div>
-            <div className="mt-2 space-y-1 text-xs">
+            <div className="space-y-1 mt-2 text-xs">
               <div className="flex items-center gap-1">
                 {prevMonthSummary.balance !== 0 && (
                   <>
@@ -737,7 +737,7 @@ export function StatisticsPageMobile() {
                         </span>
                         <span className="font-medium">{transaction.description}</span>
                       </div>
-                      <div className="ml-8 mt-1 text-xs text-muted-foreground">
+                      <div className="mt-1 ml-8 text-xs text-muted-foreground">
                         {transaction.category1} &gt; {transaction.category2}
                         {transaction.paymentMethod1 && <> · {transaction.paymentMethod1}</>}
                       </div>
@@ -780,7 +780,7 @@ export function StatisticsPageMobile() {
                         </span>
                         <span className="font-medium">{transaction.description}</span>
                       </div>
-                      <div className="ml-8 mt-1 text-xs text-muted-foreground">
+                      <div className="mt-1 ml-8 text-xs text-muted-foreground">
                         {transaction.category1} &gt; {transaction.category2}
                       </div>
                     </div>

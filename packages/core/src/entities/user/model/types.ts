@@ -8,4 +8,3 @@ export interface User {
   updatedAt?: Date
   lastLoginAt?: Date
 }
-

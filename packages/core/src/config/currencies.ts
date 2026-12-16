@@ -11,4 +11,3 @@ export const DEFAULT_CURRENCY = 'KRW'
 export const getCurrencySymbol = (code: string) => {
   return CURRENCIES.find((c) => c.code === code)?.symbol || '₩'
 }
-

@@ -16,9 +16,7 @@ interface TransactionFormDesktopProps {
   transaction?: Transaction
   defaultTransaction?: Transaction
   defaultDate?: Date | null
-  onSubmit: (
-    data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>
-  ) => void
+  onSubmit: (data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>) => void
 }
 
 export function TransactionFormDesktop({

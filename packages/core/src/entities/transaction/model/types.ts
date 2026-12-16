@@ -16,4 +16,3 @@ export interface Transaction {
   createdBy: string
   updatedBy?: string
 }
-

@@ -47,4 +47,3 @@ export function useCategories(ledgerId: string) {
     getAssetCategory2List,
   }
 }
-

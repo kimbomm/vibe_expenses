@@ -32,4 +32,3 @@ export interface Invitation {
   createdAt: Date
   respondedAt?: Date
 }
-

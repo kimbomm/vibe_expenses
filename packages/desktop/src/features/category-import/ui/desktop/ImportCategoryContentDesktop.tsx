@@ -53,12 +53,8 @@ export function ImportCategoryContentDesktop({
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-            <p className="mb-2 text-lg font-medium">
-              Excel 파일을 선택하거나 드래그하세요
-            </p>
-            <p className="mb-4 text-sm text-muted-foreground">
-              지원 형식: .xlsx, .xls
-            </p>
+            <p className="mb-2 text-lg font-medium">Excel 파일을 선택하거나 드래그하세요</p>
+            <p className="mb-4 text-sm text-muted-foreground">지원 형식: .xlsx, .xls</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -113,9 +109,7 @@ export function ImportCategoryContentDesktop({
         </Card>
       ) : null}
 
-      {parsedRows.length > 0 &&
-      validCategories.length === 0 &&
-      invalidRows.length === 0 ? (
+      {parsedRows.length > 0 && validCategories.length === 0 && invalidRows.length === 0 ? (
         <Card className="p-6">
           <div className="mb-4">
             <p className="mb-2 font-medium">파싱 완료: {parsedRows.length}개 행</p>
@@ -146,15 +140,11 @@ export function ImportCategoryContentDesktop({
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-muted-foreground">성공:</span>{' '}
-                <span className="font-medium text-green-600">
-                  {validCategories.length}개
-                </span>
+                <span className="font-medium text-green-600">{validCategories.length}개</span>
               </div>
               <div>
                 <span className="text-muted-foreground">실패:</span>{' '}
-                <span className="font-medium text-red-600">
-                  {invalidRows.length}개
-                </span>
+                <span className="font-medium text-red-600">{invalidRows.length}개</span>
               </div>
             </div>
           </div>
@@ -168,10 +158,10 @@ export function ImportCategoryContentDesktop({
                 </p>
               </div>
               <p className="mb-2 text-xs text-yellow-700 dark:text-yellow-300">
-                다음 카테고리가 기존 거래내역에서 사용 중입니다. 덮어쓰기하면
-                새 거래 추가 시 사용할 수 없게 됩니다.
+                다음 카테고리가 기존 거래내역에서 사용 중입니다. 덮어쓰기하면 새 거래 추가 시 사용할
+                수 없게 됩니다.
               </p>
-              <div className="max-h-40 space-y-1 overflow-y-auto text-xs">
+              <div className="space-y-1 max-h-40 overflow-y-auto text-xs">
                 {usedCategories.slice(0, 10).map((item, idx) => (
                   <div key={idx}>
                     <span className="font-medium">
@@ -187,15 +177,11 @@ export function ImportCategoryContentDesktop({
                     <span className="font-medium">{item.category1}</span>
                     {' > '}
                     <span className="font-medium">{item.category2}</span>{' '}
-                    <span className="text-muted-foreground">
-                      ({item.count}건 사용 중)
-                    </span>
+                    <span className="text-muted-foreground">({item.count}건 사용 중)</span>
                   </div>
                 ))}
                 {usedCategories.length > 10 ? (
-                  <p className="text-muted-foreground">
-                    ... 외 {usedCategories.length - 10}개
-                  </p>
+                  <p className="text-muted-foreground">... 외 {usedCategories.length - 10}개</p>
                 ) : null}
               </div>
             </div>
@@ -209,7 +195,7 @@ export function ImportCategoryContentDesktop({
                   실패한 행 ({invalidRows.length}개)
                 </p>
               </div>
-              <div className="max-h-40 space-y-2 overflow-y-auto">
+              <div className="space-y-2 max-h-40 overflow-y-auto">
                 {invalidRows.slice(0, 10).map((item) => (
                   <div key={item.row} className="text-xs">
                     <span className="font-medium">행 {item.row}:</span>{' '}

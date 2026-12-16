@@ -3,10 +3,5 @@ import { DashboardPageDesktop } from '@vibe/desktop/pages/dashboard/DashboardPag
 import { DashboardPageMobile } from '@vibe/mobile/pages/dashboard/DashboardPage.mobile'
 
 export function DashboardPage() {
-  return (
-    <Adaptive
-      desktop={<DashboardPageDesktop />}
-      mobile={<DashboardPageMobile />}
-    />
-  )
+  return <Adaptive desktop={<DashboardPageDesktop />} mobile={<DashboardPageMobile />} />
 }

@@ -92,7 +92,9 @@ export function DateFilterSelector({
           } else {
             console.warn('Store에 transactions가 없습니다. transactionStore에서 직접 조회 시도')
             // transactionStore에서 직접 조회 시도
-            const { useTransactionStore } = await import('@vibe/core/entities/transaction/model/store')
+            const { useTransactionStore } = await import(
+              '@vibe/core/entities/transaction/model/store'
+            )
 
             const storeTransactions = useTransactionStore.getState().transactions[ledgerId] || []
             if (storeTransactions.length > 0) {

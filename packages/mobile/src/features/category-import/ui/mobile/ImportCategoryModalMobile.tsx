@@ -13,15 +13,8 @@ export function ImportCategoryModalMobile({
   ledgerId,
 }: ImportCategoryModalMobileProps) {
   return (
-    <MobileFullscreen
-      open={open}
-      title="카테고리 업로드"
-      onClose={() => onOpenChange(false)}
-    >
-      <ImportCategoryContentMobile
-        ledgerId={ledgerId}
-        onCancel={() => onOpenChange(false)}
-      />
+    <MobileFullscreen open={open} title="카테고리 업로드" onClose={() => onOpenChange(false)}>
+      <ImportCategoryContentMobile ledgerId={ledgerId} onCancel={() => onOpenChange(false)} />
     </MobileFullscreen>
   )
 }

@@ -4,9 +4,6 @@ import { ImportTransactionPageMobile } from '@vibe/mobile/pages/transactions/Imp
 
 export function ImportTransactionPage() {
   return (
-    <Adaptive
-      desktop={<ImportTransactionPageDesktop />}
-      mobile={<ImportTransactionPageMobile />}
-    />
+    <Adaptive desktop={<ImportTransactionPageDesktop />} mobile={<ImportTransactionPageMobile />} />
   )
 }

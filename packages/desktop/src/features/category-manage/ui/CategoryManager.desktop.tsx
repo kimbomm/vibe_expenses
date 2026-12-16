@@ -317,7 +317,7 @@ export function CategoryManagerDesktop({ ledgerId, type }: CategoryManagerProps)
               </div>
 
               {expandedCategories.has(category1) && (
-                <div className="ml-8 space-y-1">
+                <div className="space-y-1 ml-8">
                   {category2List.map((category2) => (
                     <div
                       key={category2}

@@ -4,9 +4,6 @@ import { TransactionFormPageMobile } from '@vibe/mobile/pages/transactions/Trans
 
 export function TransactionFormPage() {
   return (
-    <Adaptive
-      desktop={<TransactionFormPageDesktop />}
-      mobile={<TransactionFormPageMobile />}
-    />
+    <Adaptive desktop={<TransactionFormPageDesktop />} mobile={<TransactionFormPageMobile />} />
   )
 }

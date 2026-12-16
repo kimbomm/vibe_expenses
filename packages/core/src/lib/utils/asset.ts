@@ -73,4 +73,3 @@ export function findLiabilityCategoryKey(assetCategories: CategoryMap): string |
 
   return null
 }
-

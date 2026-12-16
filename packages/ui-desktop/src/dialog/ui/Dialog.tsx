@@ -24,7 +24,7 @@ const Dialog = ({ open, onOpenChange, children }: DialogProps) => {
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn('flex flex-col space-y-1.5 p-6 pb-4 text-center sm:text-left', className)}
+    className={cn('space-y-1.5 flex flex-col p-6 pb-4 text-center sm:text-left', className)}
     {...props}
   />
 )
@@ -33,7 +33,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HT
   ({ className, ...props }, ref) => (
     <h2
       ref={ref}
-      className={cn('text-lg font-semibold leading-none tracking-tight', className)}
+      className={cn('text-lg leading-none font-semibold tracking-tight', className)}
       {...props}
     />
   )
@@ -59,7 +59,7 @@ const DialogContent = ({
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      'flex flex-col-reverse p-6 pt-0 sm:flex-row sm:justify-end sm:space-x-2',
+      'flex flex-col-reverse p-6 pt-0 sm:space-x-2 sm:flex-row sm:justify-end',
       className
     )}
     {...props}
@@ -70,7 +70,7 @@ const DialogClose = ({ onClose }: { onClose: () => void }) => (
   <Button
     variant="ghost"
     size="icon"
-    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2"
+    className="absolute top-4 right-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden"
     onClick={onClose}
   >
     <X className="h-4 w-4" />

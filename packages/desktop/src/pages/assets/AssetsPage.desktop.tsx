@@ -179,7 +179,7 @@ export function AssetsPageDesktop() {
                       </div>
                     </button>
                     <div className="flex items-center justify-end gap-2">
-                      <div className="shrink-0 min-w-[120px] text-right">
+                      <div className="min-w-[120px] shrink-0 text-right">
                         <div
                           className={cn(
                             'text-lg font-bold',

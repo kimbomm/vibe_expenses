@@ -35,7 +35,7 @@ export function SidebarMobile({ open, onClose }: SidebarMobileProps) {
       {open ? <div className="fixed inset-0 z-40 bg-black/50" onClick={onClose} /> : null}
       <aside
         className={cn(
-          'fixed left-0 top-16 z-40 h-[calc(100vh-4rem)] w-64 border-r bg-background transition-transform',
+          'fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-64 border-r bg-background transition-transform',
           open ? 'translate-x-0' : '-translate-x-full'
         )}
       >
