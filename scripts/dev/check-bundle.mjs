@@ -24,8 +24,13 @@ const FORBIDDEN = [
 ]
 // Firebase SDK 내부에 원래 들어 있는 문자열은 검사 전에 제거한다 (우리 코드만 잡기 위함)
 //  - 경고 문구 "...connectFirestoreEmulator(), emulator host will be used" (함수 호출이 아님)
-//  - SDK 기본값 "http://localhost" 상수
-const SDK_INTERNAL = [/connectFirestoreEmulator\(\)/g, /connectAuthEmulator\(\)/g, /http:\/\/localhost/g]
+//  - SDK 기본값 "http://localhost" 상수 (따옴표까지 일치하는 문자열 리터럴만 제거해
+//    "http://localhost:9099" 같은 포트 붙은 주소는 그대로 잡힌다)
+const SDK_INTERNAL = [
+  /connectFirestoreEmulator\(\)/g,
+  /connectAuthEmulator\(\)/g,
+  /(["'`])http:\/\/localhost\1/g,
+]
 const TEXT_EXT = /\.(js|mjs|css|html|map|json|webmanifest|txt)$/
 
 function* walk(dir) {

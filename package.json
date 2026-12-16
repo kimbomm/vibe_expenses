@@ -16,8 +16,8 @@
     "preview": "pnpm --filter @vibe/web preview",
     "format": "prettier --write \"{apps,packages}/*/src/**/*.{ts,tsx,css}\"",
     "type-check": "pnpm --filter @vibe/web type-check",
-    "deploy": "pnpm build && firebase deploy --only hosting",
-    "deploy:preview": "pnpm build && firebase hosting:channel:deploy preview",
+    "deploy": "pnpm build && pnpm check:bundle && firebase deploy --only hosting",
+    "deploy:preview": "pnpm build && pnpm check:bundle && firebase hosting:channel:deploy preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:rules": "firebase emulators:exec --only firestore --project demo-vibe \"vitest run --config vitest.rules.config.ts\""
