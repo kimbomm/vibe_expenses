@@ -142,13 +142,18 @@ export async function updateAssetById(
   assetId: string,
   updates: Partial<Omit<Asset, 'id' | 'createdAt' | 'createdBy'>>,
   userId: string,
-  options?: { memoPlain?: string }
+  options?: {
+    memoPlain?: string
+    /** 호출자가 이미 읽은 현재 문서(저장된 그대로의 값). 주면 다시 읽지 않는다 */
+    existing?: Asset | null
+  }
 ): Promise<void> {
   try {
     const assetRef = doc(db, 'ledgers', ledgerId, 'assets', assetId)
 
     // 기존 자산 조회 (로그용)
-    const existingAsset = await getAssetById(ledgerId, assetId)
+    const existingAsset =
+      options?.existing !== undefined ? options.existing : await getAssetById(ledgerId, assetId)
 
     const updateData: Record<string, unknown> = {
       ...updates,
