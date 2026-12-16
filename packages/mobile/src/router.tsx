@@ -1,56 +1,205 @@
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { HOME_REDIRECT, LOGIN_PATH, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LayoutMobile } from './widgets/layout/main-layout/ui/LayoutMobile'
+import { RouteError } from './shared/RouteError'
+import { ScreenLoading } from './shared/ScreenLoading'
 import { LoginPageMobile } from './pages/auth/LoginPage.mobile'
-import { LedgersPageMobile } from './pages/ledgers/LedgersPage.mobile'
-import { LedgerFormPageMobile } from './pages/ledgers/LedgerFormPage.mobile'
-import { DashboardPageMobile } from './pages/dashboard/DashboardPage.mobile'
-import { TransactionsPageMobile } from './pages/transactions/TransactionsPage.mobile'
-import { TransactionFormPageMobile } from './pages/transactions/TransactionFormPage.mobile'
-import { ImportTransactionPageMobile } from './pages/transactions/ImportTransactionPage.mobile'
-import { ExportTransactionPageMobile } from './pages/transactions/ExportTransactionPage.mobile'
-import { AssetsPageMobile } from './pages/assets/AssetsPage.mobile'
-import { AssetFormPageMobile } from './pages/assets/AssetFormPage.mobile'
-import { AssetDetailPageMobile } from './pages/assets/AssetDetailPage.mobile'
-import { ExportAssetPageMobile } from './pages/assets/ExportAssetPage.mobile'
-import { StatisticsPageMobile } from './pages/statistics/StatisticsPage.mobile'
-import { SettingsPageMobile } from './pages/settings/SettingsPage.mobile'
-import { CategoriesPageMobile } from './pages/settings/CategoriesPage.mobile'
-import { ImportCategoryPageMobile } from './pages/settings/ImportCategoryPage.mobile'
-import { MembersPageMobile } from './pages/members/MembersPage.mobile'
-import { InvitationsPageMobile } from './pages/invitations/InvitationsPage.mobile'
-import { TransactionSearchPageMobile } from './pages/search/TransactionSearchPage.mobile'
+
+// 첫 화면(로그인)과 레이아웃·인증 가드는 정적으로, 나머지 화면은 React.lazy로 나눈다(결정 12).
+// xlsx(가져오기·내보내기)와 recharts(대시보드·통계)는 해당 화면이 열릴 때 내려받는다
+const LedgersPageMobile = lazy(() =>
+  import('./pages/ledgers/LedgersPage.mobile').then((m) => ({ default: m.LedgersPageMobile }))
+)
+const LedgerFormPageMobile = lazy(() =>
+  import('./pages/ledgers/LedgerFormPage.mobile').then((m) => ({ default: m.LedgerFormPageMobile }))
+)
+const DashboardPageMobile = lazy(() =>
+  import('./pages/dashboard/DashboardPage.mobile').then((m) => ({ default: m.DashboardPageMobile }))
+)
+const TransactionsPageMobile = lazy(() =>
+  import('./pages/transactions/TransactionsPage.mobile').then((m) => ({
+    default: m.TransactionsPageMobile,
+  }))
+)
+const TransactionFormPageMobile = lazy(() =>
+  import('./pages/transactions/TransactionFormPage.mobile').then((m) => ({
+    default: m.TransactionFormPageMobile,
+  }))
+)
+const ImportTransactionPageMobile = lazy(() =>
+  import('./pages/transactions/ImportTransactionPage.mobile').then((m) => ({
+    default: m.ImportTransactionPageMobile,
+  }))
+)
+const ExportTransactionPageMobile = lazy(() =>
+  import('./pages/transactions/ExportTransactionPage.mobile').then((m) => ({
+    default: m.ExportTransactionPageMobile,
+  }))
+)
+const AssetsPageMobile = lazy(() =>
+  import('./pages/assets/AssetsPage.mobile').then((m) => ({ default: m.AssetsPageMobile }))
+)
+const AssetFormPageMobile = lazy(() =>
+  import('./pages/assets/AssetFormPage.mobile').then((m) => ({ default: m.AssetFormPageMobile }))
+)
+const AssetDetailPageMobile = lazy(() =>
+  import('./pages/assets/AssetDetailPage.mobile').then((m) => ({
+    default: m.AssetDetailPageMobile,
+  }))
+)
+const ExportAssetPageMobile = lazy(() =>
+  import('./pages/assets/ExportAssetPage.mobile').then((m) => ({
+    default: m.ExportAssetPageMobile,
+  }))
+)
+const StatisticsPageMobile = lazy(() =>
+  import('./pages/statistics/StatisticsPage.mobile').then((m) => ({
+    default: m.StatisticsPageMobile,
+  }))
+)
+const SettingsPageMobile = lazy(() =>
+  import('./pages/settings/SettingsPage.mobile').then((m) => ({ default: m.SettingsPageMobile }))
+)
+const CategoriesPageMobile = lazy(() =>
+  import('./pages/settings/CategoriesPage.mobile').then((m) => ({
+    default: m.CategoriesPageMobile,
+  }))
+)
+const ImportCategoryPageMobile = lazy(() =>
+  import('./pages/settings/ImportCategoryPage.mobile').then((m) => ({
+    default: m.ImportCategoryPageMobile,
+  }))
+)
+const MembersPageMobile = lazy(() =>
+  import('./pages/members/MembersPage.mobile').then((m) => ({ default: m.MembersPageMobile }))
+)
+const InvitationsPageMobile = lazy(() =>
+  import('./pages/invitations/InvitationsPage.mobile').then((m) => ({
+    default: m.InvitationsPageMobile,
+  }))
+)
+const TransactionSearchPageMobile = lazy(() =>
+  import('./pages/search/TransactionSearchPage.mobile').then((m) => ({
+    default: m.TransactionSearchPageMobile,
+  }))
+)
 
 // 경로는 @vibe/core의 ROUTE_PATHS를 두 셸이 공유한다. 키가 하나라도 빠지면 컴파일 오류가 난다
 const screens: Record<RouteKey, React.ReactElement> = {
-  ledgers: <LedgersPageMobile />,
-  ledgerNew: <LedgerFormPageMobile />,
-  ledgerEdit: <LedgerFormPageMobile />,
-  dashboard: <DashboardPageMobile />,
-  transactions: <TransactionsPageMobile />,
-  transactionNew: <TransactionFormPageMobile />,
-  transactionEdit: <TransactionFormPageMobile />,
-  transactionImport: <ImportTransactionPageMobile />,
-  transactionExport: <ExportTransactionPageMobile />,
-  assets: <AssetsPageMobile />,
-  assetNew: <AssetFormPageMobile />,
-  assetEdit: <AssetFormPageMobile />,
-  assetDetail: <AssetDetailPageMobile />,
-  assetExport: <ExportAssetPageMobile />,
-  statistics: <StatisticsPageMobile />,
-  settings: <SettingsPageMobile />,
-  categories: <CategoriesPageMobile />,
-  categoryImport: <ImportCategoryPageMobile />,
-  members: <MembersPageMobile />,
-  invitations: <InvitationsPageMobile />,
-  search: <TransactionSearchPageMobile />,
+  ledgers: (
+    <Suspense fallback={<ScreenLoading />}>
+      <LedgersPageMobile />
+    </Suspense>
+  ),
+  ledgerNew: (
+    <Suspense fallback={<ScreenLoading />}>
+      <LedgerFormPageMobile />
+    </Suspense>
+  ),
+  ledgerEdit: (
+    <Suspense fallback={<ScreenLoading />}>
+      <LedgerFormPageMobile />
+    </Suspense>
+  ),
+  dashboard: (
+    <Suspense fallback={<ScreenLoading />}>
+      <DashboardPageMobile />
+    </Suspense>
+  ),
+  transactions: (
+    <Suspense fallback={<ScreenLoading />}>
+      <TransactionsPageMobile />
+    </Suspense>
+  ),
+  transactionNew: (
+    <Suspense fallback={<ScreenLoading />}>
+      <TransactionFormPageMobile />
+    </Suspense>
+  ),
+  transactionEdit: (
+    <Suspense fallback={<ScreenLoading />}>
+      <TransactionFormPageMobile />
+    </Suspense>
+  ),
+  transactionImport: (
+    <Suspense fallback={<ScreenLoading />}>
+      <ImportTransactionPageMobile />
+    </Suspense>
+  ),
+  transactionExport: (
+    <Suspense fallback={<ScreenLoading />}>
+      <ExportTransactionPageMobile />
+    </Suspense>
+  ),
+  assets: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetsPageMobile />
+    </Suspense>
+  ),
+  assetNew: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetFormPageMobile />
+    </Suspense>
+  ),
+  assetEdit: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetFormPageMobile />
+    </Suspense>
+  ),
+  assetDetail: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetDetailPageMobile />
+    </Suspense>
+  ),
+  assetExport: (
+    <Suspense fallback={<ScreenLoading />}>
+      <ExportAssetPageMobile />
+    </Suspense>
+  ),
+  statistics: (
+    <Suspense fallback={<ScreenLoading />}>
+      <StatisticsPageMobile />
+    </Suspense>
+  ),
+  settings: (
+    <Suspense fallback={<ScreenLoading />}>
+      <SettingsPageMobile />
+    </Suspense>
+  ),
+  categories: (
+    <Suspense fallback={<ScreenLoading />}>
+      <CategoriesPageMobile />
+    </Suspense>
+  ),
+  categoryImport: (
+    <Suspense fallback={<ScreenLoading />}>
+      <ImportCategoryPageMobile />
+    </Suspense>
+  ),
+  members: (
+    <Suspense fallback={<ScreenLoading />}>
+      <MembersPageMobile />
+    </Suspense>
+  ),
+  invitations: (
+    <Suspense fallback={<ScreenLoading />}>
+      <InvitationsPageMobile />
+    </Suspense>
+  ),
+  search: (
+    <Suspense fallback={<ScreenLoading />}>
+      <TransactionSearchPageMobile />
+    </Suspense>
+  ),
 }
 
 export const router = createBrowserRouter([
-  { path: LOGIN_PATH, element: <LoginPageMobile /> },
+  { path: LOGIN_PATH, errorElement: <RouteError />, element: <LoginPageMobile /> },
   {
     path: '/',
+    errorElement: <RouteError />,
     element: (
       <ProtectedRoute>
         <LayoutMobile />

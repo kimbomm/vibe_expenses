@@ -1,4 +1,5 @@
-const CACHE_NAME = 'vibe-runtime-v2'
+// __BUILD_ID__는 빌드 때 vite.config.ts의 swBuildId 플러그인이 배포마다 다른 값으로 바꾼다(개발 서버에서는 그대로)
+const CACHE_NAME = 'vibe-runtime-__BUILD_ID__'
 const OFFLINE_ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +9,18 @@ const OFFLINE_ASSETS = [
   '/icons/apple-touch-icon.png',
   '/icons/icon-maskable-512.png',
 ]
+
+// 캐시해도 되는 응답인가. 호스팅 리라이트가 옛 청크 URL에 index.html(text/html)을 200으로 돌려주는 경우와,
+// /assets/ 아래인데 JS·CSS가 아닌 응답을 캐시하면 깨진 청크가 남아 계속 오류가 난다
+function isCacheable(request, response) {
+  if (!response || response.status !== 200 || response.type !== 'basic') return false
+  const type = response.headers.get('content-type') || ''
+  if (type.includes('text/html')) return false
+  if (new URL(request.url).pathname.startsWith('/assets/')) {
+    return type.includes('javascript') || type.includes('text/css')
+  }
+  return true
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -41,8 +54,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+          if (response && response.status === 200) {
+            const copy = response.clone()
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+          }
           return response
         })
         .catch(async () => (await caches.match('/index.html')) || Response.error())
@@ -55,7 +70,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
         .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
+          if (isCacheable(request, response)) {
             const copy = response.clone()
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
           }
@@ -67,4 +82,3 @@ self.addEventListener('fetch', (event) => {
     })
   )
 })
-

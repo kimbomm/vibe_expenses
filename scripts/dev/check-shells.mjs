@@ -93,5 +93,48 @@ if (!depFiles) {
     }
   }
 }
+
+// lazy 화면 청크 검사: 셸 안에서 React.lazy로 나눈 화면(packages/desktop|mobile/src/pages/*)이
+// 정적으로 반대 셸의 파일을 끌어오지 않는지, 그리고 대시보드 화면이 첫 진입 때 추가로 받는 크기를 본다
+const srcOf = (k) => manifest[k].src ?? k
+const shellOf = (k) =>
+  srcOf(k).includes('packages/desktop/')
+    ? 'desktop'
+    : srcOf(k).includes('packages/mobile/')
+      ? 'mobile'
+      : null
+for (const k of Object.keys(manifest)) {
+  const side = shellOf(k)
+  if (!side) continue
+  for (const dep of staticClosure(k)) {
+    const depSide = shellOf(dep)
+    if (depSide && depSide !== side) {
+      console.error(
+        `[check-shells] 실패: ${srcOf(k)} 가 반대 셸 파일 ${srcOf(dep)} 를 정적으로 가져옵니다`
+      )
+      failed = true
+    }
+  }
+}
+for (const name of ['mobile', 'desktop']) {
+  const dash = Object.keys(manifest).find((k) => k.endsWith(`DashboardPage.${name}.tsx`))
+  if (!dash) continue
+  const loaded = staticClosure(shells[name][0], new Set(base))
+  const extra = files(staticClosure(dash)).filter((f) => !files(loaded).includes(f))
+  const total = extra.reduce((sum, f) => sum + size(f), 0)
+  console.log(`[check-shells] ${name} 대시보드 진입 시 추가 JS: ${extra.length}개, ${kb(total)}`)
+}
+
+// xlsx 검사: 목록·대시보드 등 일반 화면이 xlsx 청크를 정적으로 받으면 안 된다(내보내기·가져오기 동작 때 동적으로 받는다)
+const xlsxKey = Object.keys(manifest).find((k) => manifest[k].file.includes('/xlsx-'))
+if (xlsxKey) {
+  for (const k of Object.keys(manifest)) {
+    if (!/pages\/.*Page\.(desktop|mobile)\.tsx$/.test(k)) continue
+    if (staticClosure(k).has(xlsxKey)) {
+      console.error(`[check-shells] 실패: ${srcOf(k)} 가 xlsx 청크를 정적으로 가져옵니다`)
+      failed = true
+    }
+  }
+}
 if (failed) process.exit(1)
 console.log('[check-shells] 통과: 두 셸 청크는 서로의 정적 의존에 없습니다')

@@ -22,6 +22,22 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 224.9 67.6% 49.6%;
     --radius: 0.5rem;
+
+    /* 3-0 신규 토큰 (docs/design/design-system.md 토큰 표). 색은 hex 그대로, 알파는 유틸리티의 /50 으로 준다 */
+    --primary-bright: #6b90f4; /* 어두운 면 위 강조 (브랜드 400) */
+    --hero: #101c4a; /* 요약 카드 바탕 (브랜드 900), 라이트·다크 동일 */
+    --income: #15803d; /* 수입 + */
+    --expense: #dc2626; /* 초과·오류 글자 */
+    --warning: #b45309; /* 조회 전용·예산 80% */
+    --warning-soft: #fffbeb;
+    --ad-bg: #f8fafc; /* 광고 지면 */
+    --scrim: rgb(2 8 23 / 0.45);
+    --chart-1: #4170e6;
+    --chart-2: #0ea5e9;
+    --chart-3: #f59e0b;
+    --chart-4: #8b5cf6;
+    --chart-5: #f43f5e;
+    --chart-6: #94a3b8;
   }
 
   .dark {
@@ -45,6 +61,12 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 223.8 86.2% 68.8%;
+
+    --income: #4ade80;
+    --expense: #f87171;
+    --warning: #fbbf24;
+    --warning-soft: #3a2a0a; /* 어두운 황갈, 디자인 HTML의 36 60% 15% */
+    --ad-bg: #0f1a2e;
   }
 }
 
@@ -84,11 +106,75 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+
+  /* 3-0 신규 색: bg-income, text-expense, bg-hero, bg-scrim, fill-chart-1 ... */
+  --color-primary-bright: var(--primary-bright);
+  --color-hero: var(--hero);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ad-bg: var(--ad-bg);
+  --color-scrim: var(--scrim);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  /* 타이포 스케일(크기/줄 높이): text-amount-xl, text-title-lg ... 기존 text-xs~text-xl 은 건드리지 않는다.
+     금액에는 tabular-nums(`tabular-nums` 유틸리티)를 함께 쓴다 */
+  --text-amount-xl: 32px;
+  --text-amount-xl--line-height: 40px;
+  --text-title-lg: 22px;
+  --text-title-lg--line-height: 30px;
+  --text-title: 17px;
+  --text-title--line-height: 24px;
+  --text-body-m: 15px;
+  --text-body-m--line-height: 22px;
+  --text-body-d: 14px;
+  --text-body-d--line-height: 20px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+
+  /* 크기: h-touch-min, h-tabbar, h-appbar, w-sidebar, px-gutter, pb-fab-clearance 처럼 spacing 유틸리티로 쓴다.
+     tabbar·appbar는 하단·상단 safe-area를 포함한다 */
+  --spacing-touch-min: 44px;
+  --spacing-tabbar: calc(56px + env(safe-area-inset-bottom, 0px));
+  --spacing-appbar: calc(52px + env(safe-area-inset-top, 0px));
+  --spacing-sidebar: 240px;
+  --spacing-sidebar-collapsed: 64px;
+  --spacing-gutter: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-fab-clearance: 72px;
+
+  /* 라운드: rounded-xl 은 v4 기본값(12px)과 같아 그대로 두고, rounded-t-sheet 만 추가 */
+  --radius-sheet: 20px;
+
+  /* 그림자: shadow-pop, shadow-sheet, shadow-fab */
+  --shadow-pop: 0 10px 30px -6px rgb(2 8 23 / 0.22);
+  --shadow-sheet: 0 -8px 32px -4px rgb(2 8 23 / 0.18);
+  --shadow-fab: 0 6px 16px -2px hsl(var(--primary) / 0.45);
+
+  /* 모션: duration-(--motion-fast) 처럼 쓴다. 기존 transition 기본값은 바꾸지 않는다 */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+
+  /* 레이어: z-tabbar, z-fab, z-scrim, z-sheet(시트·모달·드로어), z-toast. 기존 z-10/z-40/z-50 과 숫자가 겹치지 않는 이름 */
+  --z-index-tabbar: 30;
+  --z-index-fab: 40;
+  --z-index-scrim: 50;
+  --z-index-sheet: 60;
+  --z-index-toast: 70;
 }
 
 /* Tailwind v3 기본 팔레트 값 유지. v4 기본 팔레트(oklch)는 v3 rgb보다 선명해 수입·지출 금액, 증감 표시,
    삭제 아이콘, 경고 배경 색이 달라지므로 쓰는 계열을 v3 hex로 되돌린다.
-   디자인 시스템의 income/expense 토큰은 지출을 기본 글자색으로 바꾸는 화면 변경이 따라와 이번 범위에 넣지 않았다 */
+   income/expense 토큰은 위 @theme inline 에 추가했고, 기존 화면의 red/green 클래스를 바꾸는 일은 화면별 PR에서 한다 */
 @theme {
   --color-gray-50: #f9fafb;
   --color-gray-100: #f3f4f6;

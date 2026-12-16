@@ -6,7 +6,6 @@ import {
   getExportHeaders,
   type DateFilterState,
 } from '../../../lib/export/transactionExporter'
-import { generateExcel, downloadExcel } from '../../../lib/export/excelGenerator'
 import { useTransactionStore } from '../../../entities/transaction/model/store'
 import type { Transaction } from '../../../types'
 
@@ -57,6 +56,8 @@ export function useExportTransaction({ ledgerId, onCancel }: UseExportTransactio
 
       const headers = getExportHeaders(useEnglishHeaders)
       const filename = generateExportFilename(filter)
+      // xlsx는 내보내기를 누를 때만 내려받는다
+      const { generateExcel, downloadExcel } = await import('../../../lib/export/excelGenerator')
       const blob = generateExcel(formattedData, headers, '거래내역')
       downloadExcel(blob, filename)
 
