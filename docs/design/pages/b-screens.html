@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B등급 보충 시안(카테고리 편집, 멤버·권한, 받은 초대) - Vibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>B등급 보충 시안</b><span class="meta">패턴만으로 설명이 부족한 부분만 그림 · 모바일 390 · PC 1280 · 예시 데이터는 가짜 값</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+<main class="doc-wrap">
+
+<section class="doc-sec">
+  <h2>카테고리 (모바일)</h2>
+  <p>설정 &gt; 카테고리. 종류 4개(지출·수입·자산·부채)는 상단 세그먼트, 대분류는 펼치는 목록, 소분류는 대분류 안의 행입니다. 색은 이름으로 자동 배정이라 고르는 화면이 없습니다. 입력은 시트입니다.</p>
+  <div class="gallery">
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn" aria-label="뒤로"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">카테고리</div></div>
+    <div class="body notab" style="bottom:104px">
+      <div class="px-4 pb-2"><div class="seg" style="grid-template-columns:repeat(4,1fr)" role="radiogroup" aria-label="종류"><span role="radio" aria-checked="true">지출</span><span role="radio" aria-checked="false">수입</span><span role="radio" aria-checked="false">자산</span><span role="radio" aria-checked="false">부채</span></div></div>
+      <div class="gh"><span>대분류 4개</span><span>소분류 14개</span></div>
+      <div class="row sepr tap"><i class="w-3 h-3 rounded-full flex-none" style="background:var(--c3)"></i><div class="m"><div class="d">식비</div><div class="s">소분류 3개</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-chevD"/></svg></div>
+      <div style="background:hsl(var(--secondary) / .4)">
+        <div class="row tap sepr" style="padding-left:40px;min-height:52px"><div class="m"><div class="d">외식</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-edit"/></svg></div>
+        <div class="row tap sepr" style="padding-left:40px;min-height:52px"><div class="m"><div class="d">카페</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-edit"/></svg></div>
+        <div class="row tap sepr" style="padding-left:40px;min-height:52px"><div class="m"><div class="d">장보기</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-edit"/></svg></div>
+        <button class="row tap sepr w-full text-left" style="padding-left:40px;min-height:52px;color:rgb(var(--primary-ink));font-weight:700;font-size:14px"><svg class="ic ic-s"><use href="#i-plus"/></svg>소분류 추가</button>
+      </div>
+      <div class="row sepr tap"><i class="w-3 h-3 rounded-full flex-none" style="background:var(--c2)"></i><div class="m"><div class="d">교통</div><div class="s">소분류 3개</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-chevR"/></svg></div>
+      <div class="row sepr tap"><i class="w-3 h-3 rounded-full flex-none" style="background:var(--c4)"></i><div class="m"><div class="d">주거·공과금</div><div class="s">소분류 4개</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-chevR"/></svg></div>
+      <div class="row sepr tap"><i class="w-3 h-3 rounded-full flex-none" style="background:var(--c6)"></i><div class="m"><div class="d">기타</div><div class="s">소분류 2개</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-chevR"/></svg></div>
+    </div>
+    <div class="absolute left-0 right-0 bottom-0 px-4 pt-3 border-t border-border bg-background" style="padding-bottom:34px"><button class="mbtn pri block"><svg class="ic ic-s"><use href="#i-plus"/></svg>대분류 추가</button></div>
+    <div class="hi"></div>
+  </div><figcaption>카테고리 목록(패턴 P1). 행을 누르면 소분류가 펼쳐지고 소분류 행의 연필을 누르면 편집 시트. 점 색은 이름 기준 자동 배정(고르는 화면 없음). 대분류 편집·삭제는 행을 길게 누르거나 펼친 머리글의 더보기에서(구현 때 정함)</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">카테고리</div></div>
+    <div class="body notab"><div class="gh"><span>대분류 4개</span></div><div class="row sepr tap"><div class="m"><div class="d">식비</div></div></div></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="소분류 수정" style="padding-bottom:34px">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-2 h-12"><button class="xbtn !m-0" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button><b class="text-[17px]">소분류 수정</b><span class="w-11"></span></div>
+      <div class="px-4"><div class="flabel">이름</div><div class="field">외식</div></div>
+      <div class="px-4 mt-3"><div class="flabel">대분류</div><button class="field justify-between"><span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full" style="background:var(--c3)"></i>식비</span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevD"/></svg></button></div>
+      <div class="px-4 mt-3"><div class="notice !p-3 flex items-start gap-2"><svg class="ic ic-s text-muted-foreground mt-0.5"><use href="#i-info"/></svg><div class="text-[13px]">이름을 바꾸거나 지워도 이미 기록한 거래에는 이전 이름이 그대로 남아요.</div></div></div>
+      <div class="px-4 pt-3 grid grid-cols-2 gap-2"><button class="mbtn out text-expense"><svg class="ic ic-s"><use href="#i-trash"/></svg>삭제</button><button class="mbtn pri">저장</button></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>소분류 수정 시트(패턴 P2). 안내 문구는 현재 동작(과거 거래는 건드리지 않음)을 그대로 말함. 이 동작을 유지할지는 질문 Q-B1. 삭제 버튼은 확인 시트를 거침</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">카테고리</div></div>
+    <div class="body notab" style="bottom:104px">
+      <div class="px-4 pb-2"><div class="seg" style="grid-template-columns:repeat(4,1fr)"><span>지출</span><span>수입</span><span>자산</span><span aria-checked="true" role="radio">부채</span></div></div>
+      <div class="px-4 pb-2"><div class="notice !p-3 flex items-start gap-2"><svg class="ic ic-s text-muted-foreground mt-0.5"><use href="#i-lock"/></svg><div class="text-[13px]">부채 카테고리는 자산 화면과 연결돼 있어서 지울 수 없어요.</div></div></div>
+      <div class="gh"><span>대분류 2개</span></div>
+      <div class="row sepr" style="min-height:56px"><i class="w-3 h-3 rounded-full flex-none" style="background:var(--c6)"></i><div class="m"><div class="d">대출</div><div class="s">소분류 3개</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-lock"/></svg></div>
+      <div class="row sepr" style="min-height:56px"><i class="w-3 h-3 rounded-full flex-none" style="background:var(--c5)"></i><div class="m"><div class="d">카드 대금</div><div class="s">소분류 1개</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-lock"/></svg></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>부채 종류: 삭제 잠금. 현재도 부채 카테고리는 삭제할 수 없음(이름·추가 가능 여부는 구현 때 현재 동작 유지). viewer는 모든 종류에서 추가·편집 컨트롤이 숨겨지고 보기 전용 띠가 붙음</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>멤버·초대 (모바일)</h2>
+  <p>설정 &gt; 멤버. 멤버 목록 + 대기 중인 초대 + 이메일 초대. 인원 한도는 멤버와 대기 중인 초대를 합쳐 10명입니다(코드 기준). 링크 초대는 자리만 있고 눌리지 않습니다(firebase-security 검토 뒤 결정). 멤버를 누르면 권한 변경 시트가 열립니다.</p>
+  <div class="gallery">
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">멤버</div><button class="ibtn" aria-label="멤버 초대"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+    <div class="body notab">
+      <div class="gh"><span>멤버 3명 · 초대 대기 1건</span><span>최대 10명</span></div>
+      <div class="row sepr tap" style="min-height:68px"><span class="avatar">지</span><div class="m"><div class="d">지은 (나)</div><div class="s">jieun@example.com</div></div><span class="badge own">소유자</span></div>
+      <div class="row sepr tap" style="min-height:68px"><span class="avatar">민</span><div class="m"><div class="d">민수</div><div class="s">minsu@example.com</div></div><span class="badge">편집 가능</span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevR"/></svg></div>
+      <div class="row sepr tap" style="min-height:68px"><span class="avatar">하</span><div class="m"><div class="d">하나</div><div class="s">hana@example.com</div></div><span class="badge view">보기 전용</span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevR"/></svg></div>
+      <div class="gh mt-3"><span>대기 중인 초대 1건</span></div>
+      <div class="row sepr" style="min-height:68px"><span class="avatar" style="background:hsl(var(--muted));color:hsl(var(--muted-foreground))"><svg class="ic ic-s"><use href="#i-mail"/></svg></span><div class="m"><div class="d">dongho@example.com</div><div class="s">편집 가능 · 12월 14일에 보냄</div></div><button class="mbtn sm gho !px-2">취소</button></div>
+      <div class="px-4 mt-4"><div class="notice flex items-center gap-3" style="opacity:.6"><svg class="ic text-muted-foreground"><use href="#i-link"/></svg><div class="flex-1"><b class="text-[15px]">링크로 초대하기</b><div class="meta">준비 중이에요</div></div><span class="badge">준비 중</span></div></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>멤버 목록. 소유자 행은 눌러도 변경 없음(화살표 없음). 대기 중 초대는 [취소]. 링크 초대는 비활성 자리표시(aria-disabled). viewer는 + 와 [취소], 화살표 없음</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">멤버</div></div>
+    <div class="body notab"><div class="gh"><span>멤버 3명 · 초대 대기 1건</span></div><div class="row sepr"><span class="avatar">민</span><div class="m"><div class="d">민수</div></div></div></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="민수의 권한" style="padding-bottom:34px">
+      <div class="grab"></div>
+      <div class="flex items-center gap-3 px-4 h-16"><span class="avatar">민</span><div class="flex-1"><b class="text-[17px]">민수</b><div class="meta">minsu@example.com</div></div><button class="xbtn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="px-4 flex flex-col gap-2" role="radiogroup" aria-label="권한">
+        <button class="notice !p-3 flex items-start gap-3 text-left" role="radio" aria-checked="true" style="border-color:rgb(var(--primary-ink));background:rgb(var(--primary) / .08)"><svg class="ic text-primary-ink mt-0.5"><use href="#i-check"/></svg><div><b class="text-[15px]">편집 가능</b><div class="meta">거래·자산·카테고리를 추가하고 고칠 수 있어요</div></div></button>
+        <button class="notice !p-3 flex items-start gap-3 text-left" role="radio" aria-checked="false"><span class="w-6 h-6 flex-none"></span><div><b class="text-[15px]">보기 전용</b><div class="meta">볼 수만 있고 고칠 수 없어요</div></div></button>
+      </div>
+      <div class="px-4 pt-3 grid gap-2"><button class="mbtn pri block">저장</button><button class="mbtn out block text-expense"><svg class="ic ic-s"><use href="#i-logout"/></svg>멤버 내보내기</button></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>권한 변경 시트. 라디오 카드 2개(편집 가능·보기 전용), 소유자만 열 수 있음. [멤버 내보내기]는 바로 실행하지 않고 확인 시트 → "민수를 내보낼까요?"</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">멤버</div></div>
+    <div class="body notab"><div class="gh"><span>멤버 3명 · 초대 대기 1건</span></div></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="멤버 초대" style="padding-bottom:34px">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-2 h-12"><button class="xbtn !m-0" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button><b class="text-[17px]">멤버 초대</b><span class="w-11"></span></div>
+      <div class="px-4"><div class="flabel">이메일</div><div class="field err">minsu@example</div><div class="ferr">이메일 형식이 맞지 않아요</div></div>
+      <div class="px-4 mt-3"><div class="flabel">권한</div><div class="seg" style="grid-template-columns:1fr 1fr" role="radiogroup"><span role="radio" aria-checked="true">편집 가능</span><span role="radio" aria-checked="false">보기 전용</span></div></div>
+      <div class="px-4 pt-4"><button class="mbtn pri block" disabled>초대 보내기</button></div>
+      <div class="px-4 pt-3 meta text-center">받는 사람이 같은 이메일의 Google 계정으로 로그인하면 수락할 수 있어요.</div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>이메일 초대 시트(패턴 P2). 이메일 + 권한 2칸 세그먼트(기본 편집 가능). 오류 문구는 칸 아래. 인원이 가득 차면(멤버 + 대기 초대 10명) 버튼 대신 "인원이 가득 찼어요" 안내. 초대 유효 기간 정책은 현재 코드에 없음(질문 Q-B3)</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">받은 초대</div></div>
+    <div class="body notab">
+      <div class="gh"><span>대기 중 2건</span></div>
+      <div class="px-4 pt-3 flex flex-col gap-3">
+        <div class="notice"><div class="flex items-center gap-3"><span class="avatar" style="border-radius:10px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><div class="flex-1 min-w-0"><b class="text-[16px] block truncate">여행 적립</b><div class="meta">민수가 초대했어요 · 편집 가능</div></div></div><div class="grid grid-cols-2 gap-2 mt-3"><button class="mbtn out">거절</button><button class="mbtn pri">수락</button></div></div>
+        <div class="notice"><div class="flex items-center gap-3"><span class="avatar" style="border-radius:10px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><div class="flex-1 min-w-0"><b class="text-[16px] block truncate">동아리 회비</b><div class="meta">하나가 초대했어요 · 보기 전용</div></div></div><div class="grid grid-cols-2 gap-2 mt-3"><button class="mbtn out">거절</button><button class="mbtn pri">수락</button></div></div>
+      </div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>받은 초대. 카드 하나에 가계부 이름·초대한 사람·권한 + [거절][수락]. 거절은 확인 없음(다시 초대받으면 됨). 수락하면 토스트 "여행 적립에 참여했어요" 후 그 가계부 홈. 빈 상태는 아래 조각</figcaption></figure>
+  </div>
+
+  <h2 class="mt-10" style="font-size:16px;font-weight:700">상태 (조각)</h2>
+  <div class="gallery mt-3">
+    <figure class="fig" style="width:390px"><div class="notice text-center"><div class="mx-auto mb-2 grid place-items-center w-12 h-12 rounded-full bg-secondary"><svg class="ic text-muted-foreground"><use href="#i-mail"/></svg></div><b>받은 초대가 없어요</b><div class="meta">누군가 초대하면 여기에 나타나요.</div></div><figcaption>받은 초대 빈 상태: 버튼 없음(할 일이 없음)</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><div class="flex items-center gap-3"><svg class="ic text-expense"><use href="#i-alert"/></svg><div class="flex-1"><b class="text-[15px]">초대를 수락하지 못했어요</b><div class="meta">이미 취소됐거나 처리된 초대일 수 있어요.</div></div></div><button class="mbtn out block mt-3">목록 새로고침</button></div><figcaption>초대 수락 오류(상태가 대기 중이 아닐 때). 인원 한도 초과면 "가계부 인원이 가득 찼어요. 소유자에게 문의해 주세요"</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice text-center"><div class="mx-auto mb-2 grid place-items-center w-12 h-12 rounded-full bg-secondary"><svg class="ic text-muted-foreground"><use href="#i-users"/></svg></div><b>혼자 쓰는 가계부예요</b><div class="meta mb-3">가족이나 친구를 초대하면 함께 기록할 수 있어요.</div><button class="mbtn pri sm">멤버 초대</button></div><figcaption>멤버가 소유자 한 명뿐일 때의 안내(멤버 목록 아래 카드). viewer·editor에게는 버튼 없이 문구만</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>PC 멤버와 카테고리</h2>
+  <p>멤버는 표 + 권한 드롭다운 + 초대 다이얼로그, 카테고리는 2열(대분류 | 소분류 표)입니다. 표 셀은 한 줄 + 말줄임, 작성자 열처럼 짧은 값은 아바타를 씁니다.</p>
+  <div class="deskwrap"><div class="desk">
+    <aside class="side">
+      <button class="flex items-center gap-3 rounded-md border border-border bg-background p-2 text-left mb-2"><span class="avatar" style="border-radius:8px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><span class="flex-1 min-w-0"><b class="block text-[14px] truncate">우리집 가계부</b><span class="meta text-[12px]">공유 · 3명</span></span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevUD"/></svg></button>
+      <a class="nav"><svg class="ic"><use href="#i-home"/></svg>대시보드</a><a class="nav"><svg class="ic"><use href="#i-list"/></svg>거래 내역</a><a class="nav"><svg class="ic"><use href="#i-chart"/></svg>통계</a><a class="nav"><svg class="ic"><use href="#i-wallet"/></svg>자산</a>
+      <hr class="hr my-3" /><a class="nav" aria-current="page"><svg class="ic"><use href="#i-users"/></svg>멤버</a><a class="nav"><svg class="ic"><use href="#i-tag"/></svg>카테고리</a>
+      <span class="flex-1"></span><a class="nav"><svg class="ic"><use href="#i-book"/></svg>가계부 관리</a><a class="nav"><svg class="ic"><use href="#i-gear"/></svg>설정</a>
+    </aside>
+    <div class="main">
+      <div class="top"><div class="in ph" style="max-width:360px"><svg class="ic ic-s"><use href="#i-search"/></svg>거래 검색<kbd class="ml-auto">/</kbd></div><span class="flex-1"></span><button class="btn gho !px-2"><svg class="ic"><use href="#i-mail"/></svg></button><button class="flex items-center gap-2"><span class="avatar">지</span><span class="text-[14px] font-medium">김지은</span></button></div>
+      <div class="content">
+        <div class="flex items-center gap-3"><h1 class="text-[24px] font-bold m-0">멤버</h1><span class="meta">멤버 3명 + 초대 대기 1건 · 최대 10명</span><span class="flex-1"></span><button class="btn pri"><svg class="ic ic-s"><use href="#i-plus"/></svg>멤버 초대<kbd class="!bg-transparent !text-primary-on !border-white/40">N</kbd></button></div>
+        <div class="card overflow-visible relative" style="min-height:260px">
+          <table class="tbl"><thead><tr><th class="av"><span class="sr-only">프로필</span></th><th>이름</th><th>이메일</th><th>권한</th><th>참여일</th><th class="act" style="width:64px"><span class="sr-only">동작</span></th></tr></thead><tbody>
+            <tr><td class="av"><span class="avatar sm">지</span></td><td>지은 (나)</td><td>jieun@example.com</td><td><span class="badge own">소유자</span></td><td>10월 2일</td><td class="act"></td></tr>
+            <tr class="sel"><td class="av"><span class="avatar sm">민</span></td><td>민수</td><td>minsu@example.com</td><td class="act"><button class="in !w-[140px] !h-8" aria-haspopup="listbox" aria-expanded="true">편집 가능<svg class="ic ic-s ml-auto"><use href="#i-chevD"/></svg></button></td><td>10월 9일</td><td class="act"><button class="btn gho sm !px-2" aria-label="멤버 내보내기"><svg class="ic ic-s"><use href="#i-logout"/></svg></button></td></tr>
+            <tr><td class="av"><span class="avatar sm">하</span></td><td>하나</td><td>hana@example.com</td><td><span class="badge view">보기 전용</span></td><td>11월 3일</td><td class="act"></td></tr>
+            <tr><td colspan="6" class="!bg-secondary/40 !h-8 font-medium text-[13px] text-muted-foreground">대기 중인 초대 1건</td></tr>
+            <tr><td class="av"><span class="avatar sm" style="background:hsl(var(--muted));color:hsl(var(--muted-foreground))"><svg class="ic ic-s"><use href="#i-mail"/></svg></span></td><td>-</td><td>dongho@example.com</td><td>편집 가능</td><td>12월 14일 보냄</td><td class="act"><button class="btn gho sm !px-2" aria-label="초대 취소"><svg class="ic ic-s"><use href="#i-close"/></svg></button></td></tr>
+          </tbody></table>
+          <div class="pop" style="left:476px;top:130px;width:160px;padding:4px" role="listbox"><div class="it on"><svg class="ic ic-s"><use href="#i-check"/></svg>편집 가능</div><div class="it" style="padding-left:38px">보기 전용</div></div>
+        </div>
+        <div class="card"><div class="card-b flex items-center gap-3"><svg class="ic text-muted-foreground"><use href="#i-link"/></svg><div class="flex-1"><b class="text-[14px]">링크로 초대하기</b><div class="meta">준비 중이에요</div></div><button class="btn out sm" disabled>링크 만들기</button></div></div>
+      </div>
+    </div>
+  </div></div>
+  <p class="mt-2 meta">멤버 표. 권한 셀은 클릭하면 드롭다운(편집 가능·보기 전용)이 열리고 선택 즉시 저장 + 토스트. 소유자 행은 드롭다운 없음. 멤버 내보내기 아이콘은 확인 다이얼로그를 거침.</p>
+
+  <div class="deskwrap mt-6"><div class="desk" style="height:620px">
+    <aside class="side">
+      <button class="flex items-center gap-3 rounded-md border border-border bg-background p-2 text-left mb-2"><span class="avatar" style="border-radius:8px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><span class="flex-1 min-w-0"><b class="block text-[14px] truncate">우리집 가계부</b><span class="meta text-[12px]">공유 · 3명</span></span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevUD"/></svg></button>
+      <a class="nav"><svg class="ic"><use href="#i-home"/></svg>대시보드</a><a class="nav"><svg class="ic"><use href="#i-list"/></svg>거래 내역</a><a class="nav"><svg class="ic"><use href="#i-chart"/></svg>통계</a><a class="nav"><svg class="ic"><use href="#i-wallet"/></svg>자산</a>
+      <hr class="hr my-3" /><a class="nav"><svg class="ic"><use href="#i-users"/></svg>멤버</a><a class="nav" aria-current="page"><svg class="ic"><use href="#i-tag"/></svg>카테고리</a>
+      <span class="flex-1"></span><a class="nav"><svg class="ic"><use href="#i-book"/></svg>가계부 관리</a><a class="nav"><svg class="ic"><use href="#i-gear"/></svg>설정</a>
+    </aside>
+    <div class="main">
+      <div class="top"><div class="in ph" style="max-width:360px"><svg class="ic ic-s"><use href="#i-search"/></svg>거래 검색<kbd class="ml-auto">/</kbd></div><span class="flex-1"></span><button class="btn gho !px-2"><svg class="ic"><use href="#i-mail"/></svg></button><button class="flex items-center gap-2"><span class="avatar">지</span><span class="text-[14px] font-medium">김지은</span></button></div>
+      <div class="content">
+        <div class="flex items-center gap-3"><h1 class="text-[24px] font-bold m-0">카테고리</h1><div class="seg" style="grid-template-columns:repeat(4,72px);margin-left:8px"><span role="radio" aria-checked="true">지출</span><span>수입</span><span>자산</span><span>부채</span></div><span class="flex-1"></span><button class="btn out"><svg class="ic ic-s"><use href="#i-upload"/></svg>가져오기</button><button class="btn pri"><svg class="ic ic-s"><use href="#i-plus"/></svg>대분류 추가</button></div>
+        <div class="flex gap-4 min-h-0 flex-1">
+          <div class="card" style="width:300px;flex:none;padding:8px">
+            <div class="nav" style="height:44px;background:hsl(var(--accent));color:hsl(var(--foreground));font-weight:700"><i class="w-2.5 h-2.5 rounded-full" style="background:var(--c3)"></i>식비<span class="cnt meta">3</span></div>
+            <div class="nav" style="height:44px"><i class="w-2.5 h-2.5 rounded-full" style="background:var(--c2)"></i>교통<span class="cnt meta">3</span></div>
+            <div class="nav" style="height:44px"><i class="w-2.5 h-2.5 rounded-full" style="background:var(--c4)"></i>주거·공과금<span class="cnt meta">4</span></div>
+            <div class="nav" style="height:44px"><i class="w-2.5 h-2.5 rounded-full" style="background:var(--c6)"></i>기타<span class="cnt meta">2</span></div>
+          </div>
+          <div class="card flex-1 min-w-0 overflow-hidden">
+            <div class="card-h pb-3">식비 <span class="flex gap-1"><button class="btn gho sm"><svg class="ic ic-s"><use href="#i-edit"/></svg>이름 변경</button><button class="btn out sm"><svg class="ic ic-s"><use href="#i-plus"/></svg>소분류 추가</button></span></div>
+            <table class="tbl"><thead><tr><th>소분류</th><th class="act" style="width:112px"><span class="sr-only">동작</span></th></tr></thead><tbody>
+              <tr class="sel"><td class="act"><div class="in focus !h-8" style="max-width:280px">외식</div></td><td class="act"><div class="flex gap-1 justify-end"><button class="btn pri sm">저장</button><button class="btn gho sm !px-2" aria-label="취소"><svg class="ic ic-s"><use href="#i-close"/></svg></button></div></td></tr>
+              <tr><td>카페</td><td class="act"><div class="flex gap-1 justify-end"><button class="btn gho sm !px-2" aria-label="수정"><svg class="ic ic-s"><use href="#i-edit"/></svg></button><button class="btn gho sm !px-2 text-expense" aria-label="삭제"><svg class="ic ic-s"><use href="#i-trash"/></svg></button></div></td></tr>
+              <tr><td>장보기</td><td class="act"></td></tr>
+            </tbody></table>
+            <div class="px-4 py-3 meta">소분류를 누르면 그 자리에서 이름을 고쳐요(Enter 저장, Esc 취소). 행에 마우스를 올리면 수정·삭제가 나타나요. 이름을 바꾸거나 지워도 이미 기록한 거래에는 이전 이름이 남아요.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+</body>
+</html>
