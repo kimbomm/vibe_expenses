@@ -140,6 +140,8 @@ pnpm lint         # 린트
 pnpm format       # 코드 포맷
 pnpm test         # 단위 테스트 (Vitest)
 pnpm test:rules   # Firestore 규칙 테스트 (에뮬레이터, Java 필요)
+pnpm dev:emulator # 운영과 분리된 개발용 에뮬레이터로 실행 (docs/runbooks/dev-emulator.md)
+pnpm check:bundle # 운영 빌드에 에뮬레이터 코드가 없는지 검사 (build:check에 포함)
 ```
 </details>
 
