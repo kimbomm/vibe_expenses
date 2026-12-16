@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { shellPromise } from './shell'
 import { ShellLoading } from './shared/ui/ShellLoading'
+import { reloadOnPreloadError } from './shared/lib/reloadOnPreloadError'
+
+reloadOnPreloadError()
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
