@@ -11,8 +11,8 @@ skills:
 
 ## 먼저 읽을 것
 - `TEAM.md`, `docs/decisions/0001-monorepo-shell-split.md`, `docs/decisions/0002-pwa-first.md`
-- 현재 UI 구조: `packages/ui-desktop/src/`(공통 컴포넌트), `apps/web/src/shared/ui/adaptive/`(768px 기준 PC/모바일 전환), `*.mobile.tsx`·`*.desktop.tsx` 화면 파일, `packages/tokens/src/theme.css`(토큰, Tailwind v4 `@theme`)
-- 모바일 제스처: `packages/core/src/config/swipeNavigation.ts`
+- 현재 UI 구조: `packages/ui-desktop/src/`(공통 컴포넌트), `packages/desktop`·`packages/mobile`(PC·모바일 셸, 접속 시 768px 기준으로 한 번 판별해 고정), `*.mobile.tsx`·`*.desktop.tsx` 화면 파일, `packages/tokens/src/theme.css`(토큰, Tailwind v4 `@theme`)
+- 모바일 제스처: `packages/mobile/src/config/swipeNavigation.ts`
 - PWA 설정: `apps/web/public/manifest.webmanifest`
 
 ## 설계 원칙

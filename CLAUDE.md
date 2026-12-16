@@ -18,17 +18,17 @@ pnpm format       # Prettier
 pnpm workspace + Turborepo. 내부 패키지는 Just-in-Time(소스 직접 노출, `apps/web`의 Vite가 컴파일)이라 패키지 안에서 `@/` 별칭을 쓰지 않고 상대경로를 쓴다. 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md), 계획은 `docs/specs/monorepo-migration.md`.
 
 ```text
-apps/web            # 앱 엔트리, 라우터, 페이지 진입(Adaptive), index.html, public(PWA), vite 설정
+apps/web            # 엔트리(기기 판별 후 셸 하나만 import()), index.html, public(PWA), vite 설정
 packages/core       # entities, crypto, firebase, hooks, lib(export/import/utils), config, features/*/model
-packages/desktop    # PC 화면·기능·위젯 UI (*.desktop.tsx, ui/desktop)
-packages/mobile     # 모바일 화면·기능·위젯 UI (*.mobile.tsx, ui/mobile)
+packages/desktop    # PC 셸: 자체 router, 화면·기능·위젯 UI (*.desktop.tsx, ui/desktop)
+packages/mobile     # 모바일 셸: 자체 router, 화면·기능·위젯 UI (*.mobile.tsx, ui/mobile)
 packages/ui-desktop # 공통 컴포넌트 button, card, dialog, input, label, select (+ shared-ui). 모바일도 임시 사용
 packages/ui-mobile  # 모바일 전용 컴포넌트 (MobileFullscreen)
 packages/tokens     # 색·폰트·radius 토큰 (theme.css: CSS 변수와 `@theme`)
 packages/config     # tsconfig 베이스, ESLint 베이스
 ```
 
-- 패키지 의존: `apps/web → desktop, mobile → core, ui-*, tokens`. desktop과 mobile, ui-desktop과 ui-mobile은 서로 가져다 쓰지 않는다(ESLint `no-restricted-imports`로 강제. 예외: ui-mobile이 ui-desktop의 Button을 3단계까지 임시 사용)
+- 패키지 의존: `apps/web → desktop, mobile → core, ui-*, tokens`. desktop과 mobile, ui-desktop과 ui-mobile은 서로 가져다 쓰지 않는다(ESLint `no-restricted-imports`로 강제. 예외: ui-mobile이 ui-desktop의 Button을 3단계까지 임시 사용). apps/web은 셸을 `apps/web/src/shell.ts`의 `import()`로만 가져오고(정적 import 금지, ESLint 강제), 패키지는 apps/web을 가져오지 않는다
 - Tailwind v4: 설정 파일 없이 CSS로 설정한다. 토큰(CSS 변수, `@theme`)은 `packages/tokens/src/theme.css`, 앱 CSS는 `apps/web/src/index.css`. 패키지 소스는 이 파일의 `@source`에 경로가 있어야 클래스가 CSS에 들어간다(새 패키지에 클래스를 쓰면 추가)
 - 환경변수 `.env`는 저장소 루트에 둔다(`apps/web/vite.config.ts`의 `envDir`)
 - 빌드는 `pnpm build`(`turbo run build`), 산출물은 `apps/web/dist`. `firebase.json`의 `hosting.public`도 같은 경로
@@ -37,9 +37,10 @@ packages/config     # tsconfig 베이스, ESLint 베이스
 
 - **FSD 레이어**: `app → pages → widgets → features → entities → shared`. 아래 레이어만 가져다 쓴다
 - **PC/모바일 분리** (기준 768px, `apps/web/src/shared/config/breakpoints.ts`)
-  - 페이지: `XxxPage.tsx`(진입) + `XxxPage.desktop.tsx` + `XxxPage.mobile.tsx`
-  - 기능·위젯 UI: `ui/desktop/*`, `ui/mobile/*`
-  - 진입 컴포넌트는 `apps/web/src/shared/ui/adaptive`의 `Adaptive`로 한쪽만 렌더링, 공통 로직은 `model/use*.ts` 훅
+  - 접속할 때 한 번 판별해 셸을 고정한다. 창 크기·회전으로 바꾸지 않고, 새로고침하면 다시 판별한다
+  - 각 셸은 자체 `router.tsx`를 갖는다. `XxxPage.tsx` 진입 파일과 `Adaptive`는 없고, 화면은 셸 안의 `XxxPage.desktop.tsx`·`XxxPage.mobile.tsx`다. 기능·위젯 UI는 `ui/desktop/*`, `ui/mobile/*`
+  - URL 규칙은 `packages/core/src/config/routePaths.ts`의 `ROUTE_PATHS`를 두 셸이 공유한다. 경로를 바꾸거나 추가하면 두 셸 router를 함께 고친다(타입으로 강제)
+  - 공통 로직은 core의 `model/use*.ts` 훅에 둔다
 - **상태**: 도메인 데이터는 `packages/core/src/entities/*/model/store.ts`에서 Firestore 조회와 캐시
 - **권한**: UI는 `packages/core/src/hooks/useLedgerPermission.ts`, 서버는 `firestore.rules`
 - **암호화**: 거래 `amount`·`description`·`memo`, 자산 `name`·`balance`·`memo`, 자산 이력 금액·설명은 `packages/core/src/crypto/encryption.ts`로 암호화해 저장. 복호화한 값을 로그·분석·광고·푸시 문구로 보내지 않는다
