@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>앱 아이콘 · 파비콘 방향 비교</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+<style>
+  .auto { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(var(--m, 300px), 100%), 1fr)); }
+  .tile { position: relative; overflow: hidden; flex: none; }
+  .tile > svg { display: block; }
+  .safe { position: absolute; left: 10%; top: 10%; width: 80%; height: 80%; border-radius: 9999px; border: 1.5px dashed rgb(255 255 255 / .9); box-shadow: 0 0 0 1px rgb(2 8 23 / .35); pointer-events: none; }
+  .wall-l { background: linear-gradient(160deg, #dbe7ff, #f4f7ff 60%, #e7eefc); color: #0f172a; }
+  .wall-d { background: linear-gradient(160deg, #0b1220, #1a2a4d); color: #f1f5f9; }
+  .home { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 20px; border-radius: 16px; font-size: 11px; font-weight: 500; }
+  .grid-home { display: flex; gap: 18px; padding: 20px 18px 16px; border-radius: 20px; align-items: flex-start; font-size: 12px; font-weight: 500; flex: 1; min-width: 250px; justify-content: center; }
+  .grid-home .app { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; }
+  .ph-app { width: 64px; height: 64px; border-radius: 22.37%; background: rgb(100 116 139 / .28); }
+  .cmp { min-width: 1180px; }
+  .cmp .r { display: grid; grid-template-columns: 150px 200px 220px 120px 120px 150px 120px; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid hsl(var(--border)); }
+  .cmp .r.h { font-size: 12px; color: hsl(var(--muted-foreground)); padding: 8px 0; font-weight: 500; }
+  .zoom { image-rendering: pixelated; border: 1px solid hsl(var(--border)); background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  .tabs { display: flex; align-items: flex-end; gap: 2px; padding: 8px 8px 0; width: 100%; max-width: 440px; }
+  .tabs .t { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 8px 8px 0 0; font-size: 12px; min-width: 150px; }
+  .tabs.l { background: #dee1e6; border-radius: 10px 10px 0 0; } .tabs.l .t { background: #fff; color: #1f1f1f; }
+  .tabs.d { background: #202124; } .tabs.d .t { background: #35363a; color: #e8eaed; }
+  .code { font-size: 11px; line-height: 1.5; background: hsl(var(--secondary)); border-radius: 8px; padding: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  .rec { display: inline-flex; align-items: center; border-radius: 9999px; background: rgb(var(--primary) / .14); color: rgb(var(--primary-ink)); font-size: 11px; font-weight: 700; padding: 2px 8px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>앱 아이콘 · 파비콘</b><span class="chip-new">제안</span><span class="meta hidden md:inline">1차 이름과 무관한 상징 5안 + 기존 V, 2차 한집·곳간·한지갑 짝지음 · 메인 색 #2954D4 고정</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+<main class="doc-wrap">
+
+<section class="doc-sec" style="margin-top:8px">
+  <h2>1차. 이름과 무관한 다섯 방향, 글자 없이</h2>
+  <p>모든 방향은 흰색과 브랜드 300(#9DB4FA) 두 톤(필요하면 700 하나)만 쓰고, 핵심 모양이 지름 80% 안전 영역(512 기준 반지름 205) 안에 들어가게 그렸습니다. 같은 그림이 any, maskable, iOS에 모두 쓰입니다. 맨 끝은 비교용 기존 V입니다.</p>
+  <div id="cards" class="auto" style="--m:280px"></div>
+</section>
+
+<section class="doc-sec">
+  <h2>실제 크기 비교</h2>
+  <p>왼쪽부터 iOS 180(OS가 둥글게 자름), Android any 192(모서리 투명), maskable 192(점선이 중앙 80% 안전 영역, 오른쪽은 원형·둥근 사각 마스크 결과), 홈 화면 실사 60px(라이트·다크 배경), 파비콘 32·16(단순화 버전). 좁은 화면에서는 가로로 스크롤합니다.</p>
+  <div class="deskwrap"><div class="cmp" id="cmp1"></div></div>
+</section>
+
+<section class="doc-sec">
+  <h2>파비콘 확대 비교</h2>
+  <p>16px로 실제 래스터화한 결과를 8배 확대했습니다(픽셀 단위로 어떻게 뭉개지는지 확인). 왼쪽은 앱 아이콘 그림을 그대로 줄인 것, 가운데는 작은 크기 전용으로 단순화(도형을 키우고 선을 굵게)한 것입니다.</p>
+  <div id="fav1" class="auto" style="--m:400px"></div>
+</section>
+
+<section class="doc-sec">
+  <h2>탭 위의 모습 (라이트·다크 브라우저)</h2>
+  <p>탭 문구는 임시로 "가계부"입니다. 단순화 파비콘을 썼습니다. 파란 타일 배경이라 라이트·다크 탭 모두에서 윤곽이 남습니다.</p>
+  <div id="tabs1" class="auto" style="--m:300px"></div>
+</section>
+
+<section class="doc-sec" style="margin-top:72px">
+  <h2>2차. 이름 후보와 짝지은 아이콘</h2>
+  <p>growth 추천 세 이름(한집, 곳간, 한지갑)마다 1~2안을 그렸습니다. 한집은 1차 C(우리집)도 짝으로 올렸습니다. 홈 화면 모형은 아이콘 아래에 short_name을 표시하고, 주변 앱은 회색 자리표시입니다. "추천" 표시는 디자이너 의견입니다.</p>
+  <div id="pairs" class="auto" style="--m:540px"></div>
+</section>
+
+<section class="doc-sec">
+  <h2>2차 실제 크기 비교</h2>
+  <p>1차와 같은 조건입니다(180, 192, maskable 안전 영역과 마스크, 홈 화면 라이트·다크 60px, 파비콘 32·16).</p>
+  <div class="deskwrap"><div class="cmp" id="cmp2"></div></div>
+</section>
+
+<section class="doc-sec">
+  <h2>2차 파비콘 확대 비교와 탭</h2>
+  <div id="fav2" class="auto" style="--m:400px"></div>
+</section>
+
+<section class="doc-sec">
+  <h2>SVG 원본 (앱 아이콘 512 / 파비콘)</h2>
+  <p>frontend가 PNG로 뽑을 때 쓰는 소스입니다. 추천안은 <code>docs/design/pages/app-icon/</code>에도 파일로 있습니다.</p>
+  <div id="src" class="auto" style="--m:400px"></div>
+</section>
+
+</main>
+
+<script>
+;(function () {
+  var BG = '#2954D4', W = '#fff', L = '#9DB4FA', D = '#2243B0', B4 = '#6B90F4'
+  var uid = 0
+  function nid(p) { uid += 1; return p + uid }
+
+  // 1차 방향: app(512 그림, 안전 영역 안), small(파비콘 전용 단순화)
+  var DIRS = [
+    { k: 'A', rec: true, name: 'A. 겹침', nm: '가계부', line: '두 사람의 원이 겹친 자리가 우리 돈',
+      app: function () {
+        return '<circle cx="200" cy="256" r="104" fill="' + W + '"/><circle cx="312" cy="256" r="104" fill="' + L + '"/>' +
+          '<path d="M256 168.36 A104 104 0 0 1 256 343.64 A104 104 0 0 1 256 168.36 Z" fill="' + D + '"/>'
+      },
+      small: function () {
+        return '<circle cx="180" cy="256" r="124" fill="' + W + '"/><circle cx="332" cy="256" r="124" fill="' + L + '"/>' +
+          '<path d="M256 158.02 A124 124 0 0 1 256 353.98 A124 124 0 0 1 256 158.02 Z" fill="' + D + '"/>'
+      } },
+    { k: 'B', rec: true, name: 'B. 나눈 동전', nm: '가계부', line: '동전 하나를 둘이 반씩, 사이에 틈',
+      app: function () {
+        return '<g transform="rotate(-30 256 256)"><path transform="translate(-14 0)" d="M256 106 A150 150 0 0 0 256 406 Z" fill="' + W + '"/>' +
+          '<path transform="translate(14 0)" d="M256 106 A150 150 0 0 1 256 406 Z" fill="' + L + '"/></g>'
+      },
+      small: function () {
+        return '<g transform="rotate(-30 256 256)"><path transform="translate(-16 0)" d="M256 62 A194 194 0 0 0 256 450 Z" fill="' + W + '"/>' +
+          '<path transform="translate(16 0)" d="M256 62 A194 194 0 0 1 256 450 Z" fill="' + L + '"/></g>'
+      } },
+    { k: 'C', name: 'C. 우리집', nm: '한집', line: '한 지붕 아래 동전 하나',
+      app: function () {
+        return '<path d="M256 112 L384 230 V384 H128 V230 Z" fill="' + W + '" stroke="' + W + '" stroke-width="28" stroke-linejoin="round"/>' +
+          '<circle cx="256" cy="300" r="54" fill="' + BG + '"/>'
+      },
+      small: function () {
+        return '<path d="M256 76 L404 208 V420 H108 V208 Z" fill="' + W + '" stroke="' + W + '" stroke-width="36" stroke-linejoin="round"/>' +
+          '<circle cx="256" cy="316" r="72" fill="' + BG + '"/>'
+      } },
+    { k: 'D', name: 'D. 칸 장부', nm: '가계부', line: '장부의 칸을 함께 채움, 한 칸은 동전',
+      app: function () {
+        return '<rect x="116" y="116" width="128" height="128" rx="30" fill="' + W + '"/><rect x="268" y="116" width="128" height="128" rx="30" fill="' + L + '"/>' +
+          '<rect x="116" y="268" width="128" height="128" rx="30" fill="' + L + '"/><circle cx="332" cy="332" r="64" fill="' + W + '"/>'
+      },
+      small: function () {
+        return '<rect x="74" y="74" width="168" height="168" rx="38" fill="' + W + '"/><rect x="270" y="74" width="168" height="168" rx="38" fill="' + L + '"/>' +
+          '<rect x="74" y="270" width="168" height="168" rx="38" fill="' + L + '"/><circle cx="354" cy="354" r="84" fill="' + W + '"/>'
+      } },
+    { k: 'E', name: 'E. 맞물린 고리', nm: '가계부', line: '두 고리가 서로 끼워져 연결',
+      app: function () {
+        var c = nid('ce')
+        return '<rect x="100" y="190" width="180" height="132" rx="66" fill="none" stroke="' + W + '" stroke-width="34"/>' +
+          '<rect x="232" y="190" width="180" height="132" rx="66" fill="none" stroke="' + L + '" stroke-width="34"/>' +
+          '<clipPath id="' + c + '"><rect x="190" y="256" width="132" height="120"/></clipPath>' +
+          '<rect clip-path="url(#' + c + ')" x="100" y="190" width="180" height="132" rx="66" fill="none" stroke="' + W + '" stroke-width="34"/>'
+      },
+      small: function () {
+        var c = nid('ce')
+        return '<rect x="72" y="160" width="240" height="192" rx="96" fill="none" stroke="' + W + '" stroke-width="56"/>' +
+          '<rect x="200" y="160" width="240" height="192" rx="96" fill="none" stroke="' + L + '" stroke-width="56"/>' +
+          '<clipPath id="' + c + '"><rect x="170" y="256" width="172" height="140"/></clipPath>' +
+          '<rect clip-path="url(#' + c + ')" x="72" y="160" width="240" height="192" rx="96" fill="none" stroke="' + W + '" stroke-width="56"/>'
+      } },
+    { k: 'V', name: '기존 V (비교용)', nm: 'vibe', line: '현재 아이콘. 글자 V와 점',
+      app: function () {
+        return '<g transform="scale(2.6667)"><path d="M52 62 L96 134 L140 62" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="62" r="11" fill="' + B4 + '"/></g>'
+      },
+      small: function () {
+        return '<path d="M120 160 L256 372 L392 160" fill="none" stroke="#fff" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><circle cx="392" cy="160" r="32" fill="' + B4 + '"/>'
+      } }
+  ]
+
+  // 2차: 이름과 짝지은 안
+  var NEW = [
+    { k: 'H1', rec: true, name: '한집 1. 지붕과 문', nm: '한집', line: '지붕 하나, 문 하나. 지붕과 몸체를 갈라 두 톤',
+      app: function () {
+        return '<path d="M120 244 L256 124 L392 244" fill="none" stroke="' + L + '" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="156" y="276" width="200" height="118" rx="24" fill="' + W + '"/>' +
+          '<path d="M230 394 V342 a26 26 0 0 1 52 0 V394 Z" fill="' + BG + '"/>'
+      },
+      small: function () {
+        return '<path d="M84 250 L256 92 L428 250" fill="none" stroke="' + L + '" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="126" y="290" width="260" height="140" rx="30" fill="' + W + '"/>' +
+          '<path d="M216 430 V372 a40 40 0 0 1 80 0 V430 Z" fill="' + BG + '"/>'
+      } },
+    { k: 'H2', name: '한집 2. 지붕과 체크 문', nm: '한집', line: '문 자리에 체크. 정산이 끝난 집',
+      app: function () {
+        return '<path d="M120 244 L256 124 L392 244" fill="none" stroke="' + L + '" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="156" y="276" width="200" height="118" rx="24" fill="' + W + '"/>' +
+          '<circle cx="256" cy="335" r="40" fill="' + BG + '"/><path d="M238 336 L251 349 L276 322" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'
+      },
+      small: function () {
+        return '<path d="M84 250 L256 92 L428 250" fill="none" stroke="' + L + '" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="126" y="290" width="260" height="140" rx="30" fill="' + W + '"/>' +
+          '<circle cx="256" cy="360" r="52" fill="' + BG + '"/><path d="M233 361 L250 378 L282 342" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>'
+      } },
+    { k: 'G1', name: '곳간 1. 열쇠 구멍 문', nm: '곳간', line: '박공지붕 창고, 둥근 문에 열쇠 구멍',
+      app: function () {
+        return '<path d="M256 112 L412 230 H100 Z" fill="' + W + '" stroke="' + W + '" stroke-width="20" stroke-linejoin="round"/>' +
+          '<rect x="132" y="258" width="248" height="148" rx="20" fill="' + L + '"/>' +
+          '<path d="M200 406 V338 a56 56 0 0 1 112 0 V406 Z" fill="' + BG + '"/>' +
+          '<circle cx="256" cy="340" r="15" fill="#fff"/><path d="M248 350 H264 L269 380 H243 Z" fill="#fff"/>'
+      },
+      small: function () {
+        return '<path d="M256 84 L444 226 H68 Z" fill="' + W + '" stroke="' + W + '" stroke-width="28" stroke-linejoin="round"/>' +
+          '<rect x="100" y="256" width="312" height="184" rx="26" fill="' + L + '"/>' +
+          '<path d="M186 440 V350 a70 70 0 0 1 140 0 V440 Z" fill="' + BG + '"/>' +
+          '<circle cx="256" cy="352" r="20" fill="#fff"/><path d="M245 364 H267 L274 404 H238 Z" fill="#fff"/>'
+      } },
+    { k: 'G2', name: '곳간 2. 큰 문', nm: '곳간', line: '문을 키운 안. 위에 지붕, 아래 한 짝 문',
+      app: function () {
+        return '<path d="M256 108 L412 206 H100 Z" fill="' + L + '" stroke="' + L + '" stroke-width="20" stroke-linejoin="round"/>' +
+          '<path d="M160 408 V328 a96 96 0 0 1 192 0 V408 Z" fill="' + W + '"/>' +
+          '<circle cx="256" cy="326" r="22" fill="' + BG + '"/><path d="M243 338 H269 L277 380 H235 Z" fill="' + BG + '"/>'
+      },
+      small: function () {
+        return '<path d="M256 70 L446 190 H66 Z" fill="' + L + '" stroke="' + L + '" stroke-width="26" stroke-linejoin="round"/>' +
+          '<path d="M140 450 V334 a116 116 0 0 1 232 0 V450 Z" fill="' + W + '"/>' +
+          '<circle cx="256" cy="334" r="28" fill="' + BG + '"/><path d="M240 348 H272 L282 400 H230 Z" fill="' + BG + '"/>'
+      } },
+    { k: 'W1', name: '한지갑 1. 열린 지갑과 두 점', nm: '한지갑', line: '덮개가 열린 지갑, 안에 점 두 개',
+      app: function () {
+        return '<path d="M136 214 L168 126 Q174 108 194 108 H318 Q338 108 344 126 L376 214 Z" fill="' + L + '"/>' +
+          '<circle cx="216" cy="200" r="34" fill="' + W + '"/><circle cx="296" cy="200" r="34" fill="' + D + '"/>' +
+          '<rect x="104" y="214" width="304" height="190" rx="44" fill="' + W + '"/>' +
+          '<rect x="330" y="278" width="96" height="68" rx="24" fill="' + L + '"/><circle cx="364" cy="312" r="13" fill="#fff"/>'
+      },
+      small: function () {
+        return '<path d="M104 232 L142 118 Q148 92 176 92 H336 Q364 92 370 118 L408 232 Z" fill="' + L + '"/>' +
+          '<circle cx="204" cy="200" r="46" fill="' + W + '"/><circle cx="312" cy="200" r="46" fill="' + D + '"/>' +
+          '<rect x="64" y="228" width="344" height="216" rx="56" fill="' + W + '"/>' +
+          '<rect x="340" y="298" width="112" height="80" rx="30" fill="' + L + '"/><circle cx="386" cy="338" r="16" fill="#fff"/>'
+      } },
+    { k: 'W2', rec: true, name: '한지갑 2. 지갑과 겹친 점', nm: '한지갑', line: '지갑 한 개, 겹친 두 점이 함께 쓰는 사람',
+      app: function () {
+        return '<rect x="104" y="164" width="304" height="232" rx="48" fill="' + W + '"/>' +
+          '<path d="M104 212 A48 48 0 0 1 152 164 H360 A48 48 0 0 1 408 212 V252 H104 Z" fill="' + L + '"/>' +
+          '<circle cx="232" cy="326" r="38" fill="' + BG + '"/><circle cx="280" cy="326" r="38" fill="' + B4 + '"/>' +
+          '<path d="M256 296.54 A38 38 0 0 1 256 355.46 A38 38 0 0 1 256 296.54 Z" fill="' + D + '"/>'
+      },
+      small: function () {
+        return '<rect x="64" y="140" width="384" height="300" rx="64" fill="' + W + '"/>' +
+          '<path d="M64 204 A64 64 0 0 1 128 140 H384 A64 64 0 0 1 448 204 V262 H64 Z" fill="' + L + '"/>' +
+          '<circle cx="220" cy="352" r="52" fill="' + BG + '"/><circle cx="292" cy="352" r="52" fill="' + B4 + '"/>' +
+          '<path d="M256 314.5 A52 52 0 0 1 256 389.5 A52 52 0 0 1 256 314.5 Z" fill="' + D + '"/>'
+      } }
+  ]
+
+  var RAD = { ios: '22.37%', any: '22%', circle: '50%', squircle: '30%', none: '0' }
+  function appSvg(d, px) {
+    return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 512 512" role="img" aria-label="' + d.name + '"><rect width="512" height="512" fill="' + BG + '"/>' + d.app() + '</svg>'
+  }
+  function favSvg(d, px, simple) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="' + BG + '"/>' + (simple ? d.small() : d.app()) + '</svg>'
+  }
+  function tile(d, px, mode, safe) {
+    return '<div class="tile" style="width:' + px + 'px;height:' + px + 'px;border-radius:' + RAD[mode] + '">' + appSvg(d, px) + (safe ? '<div class="safe"></div>' : '') + '</div>'
+  }
+  function favTile(d, px, simple) {
+    return '<span style="display:inline-block;width:' + px + 'px;height:' + px + 'px;flex:none">' + favSvg(d, px, simple) + '</span>'
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;') }
+  function recChip(d) { return d.rec ? '<span class="rec">추천</span>' : '' }
+
+  var INFO = {
+    A: { why: '두 원의 겹침이 곧 "함께". 이름이 무엇이든 어울리는 가장 중립적인 상징.', pro: '가장 단순하고 16px에서도 두 원이 읽힘. 가족, 커플, 룸메이트 어디에도 중립', con: '벤 다이어그램과 카드 결제 로고를 닮아 개성이 약함. 돈이라는 단서가 없음' },
+    B: { why: '동전 하나를 둘이 나눠 가진 모양. 돈과 함께 쓰기를 한 형태에 담음.', pro: '한 덩어리 실루엣이라 작게 줄여도 안정적. 돈 단서가 있고 흔하지 않음', con: '"쪼개짐"으로 읽혀 함께보다 정산, 분리 인상이 날 수 있음' },
+    C: { why: '한 지붕 아래 동전. 같이 사는 사람들의 가계부를 가장 직접 말함.', pro: '누구나 바로 이해. 홈 화면에서 눈에 잘 띄는 큰 면', con: '부동산, 스마트홈 앱과 혼동. 커플·룸메이트 일부에게는 "집"이 범위를 좁힘. 흔한 상징' },
+    D: { why: '장부의 칸을 여럿이 채워 가는 모양. 한 칸은 동전.', pro: '장부, 표 정체성이 분명하고 구조가 단단함. 멤버별 색 확장이 쉬움', con: '대시보드, 업무 앱 느낌이 나고 따뜻함이 부족. 함께라는 의미가 간접적' },
+    E: { why: '두 고리가 맞물려 연결된 모양. "함께"를 가장 직접 상징.', pro: '연결, 유대 의미가 가장 강하고 개성이 있음', con: '작은 크기에서 고리 구멍이 뭉개져 단순화 필수. 링크, 체인 아이콘 연상. 돈 단서 없음' },
+    V: { why: '기존 안. 글자 V에 점 하나.', pro: '단순하고 빠르게 그려짐', con: '이름 Vibe에 묶여 이름을 바꾸면 쓸 수 없음. 함께 쓰는 가계부라는 의미 없음' }
+  }
+
+  // 1차 카드
+  var cards = ''
+  DIRS.forEach(function (d) {
+    var i = INFO[d.k]
+    cards += '<figure class="card" style="margin:0"><div class="card-b flex flex-col gap-3">' +
+      '<div class="flex items-center gap-4">' + tile(d, 96, 'ios') + '<div><b class="text-[15px]">' + d.name + '</b>' + recChip(d) + '<div class="meta">' + d.line + '</div></div></div>' +
+      '<div class="text-[13px]"><b>의도</b> ' + i.why + '</div>' +
+      '<div class="text-[13px]"><b class="text-income">장점</b> ' + i.pro + '</div>' +
+      '<div class="text-[13px]"><b class="text-expense">단점</b> ' + i.con + '</div></div></figure>'
+  })
+  document.getElementById('cards').innerHTML = cards
+
+  // 크기 비교 표
+  function cmpTable(list) {
+    var h = '<div class="r h"><div>방향</div><div>iOS 180 (OS가 모서리 자름)</div><div>Android any 192</div><div>maskable 192 + 안전 영역</div><div>마스크 결과</div><div>홈 화면 실사 60px</div><div>파비콘 32 · 16</div></div>'
+    list.forEach(function (d) {
+      h += '<div class="r">' +
+        '<div><b class="text-[14px]">' + d.name + '</b>' + recChip(d) + '</div>' +
+        '<div>' + tile(d, 180, 'ios') + '</div>' +
+        '<div>' + tile(d, 192, 'any') + '</div>' +
+        '<div>' + tile(d, 192, 'none', true) + '</div>' +
+        '<div class="flex flex-col gap-2">' + tile(d, 56, 'circle') + tile(d, 56, 'squircle') + '</div>' +
+        '<div class="flex flex-col gap-2"><div class="home wall-l" style="padding:12px">' + tile(d, 60, 'ios') + '<span>' + d.nm + '</span></div><div class="home wall-d" style="padding:12px">' + tile(d, 60, 'ios') + '<span>' + d.nm + '</span></div></div>' +
+        '<div class="flex flex-col gap-3 items-start">' + favTile(d, 32, true) + favTile(d, 16, true) + '</div>' +
+        '</div>'
+    })
+    return h
+  }
+  document.getElementById('cmp1').innerHTML = cmpTable(DIRS)
+  document.getElementById('cmp2').innerHTML = cmpTable(NEW)
+
+  // 파비콘 확대 (실제 16px 래스터를 8배 확대)
+  var all = DIRS.concat(NEW)
+  function favCards(list, withTab) {
+    var h = ''
+    list.forEach(function (d) {
+      h += '<figure class="card" style="margin:0"><div class="card-b"><b class="text-[14px]">' + d.name + '</b>' + recChip(d) +
+        '<div class="flex gap-5 mt-3 items-start flex-wrap">' +
+        '<div><canvas class="zoom" width="16" height="16" style="width:128px;height:128px" data-k="' + d.k + '" data-s="0"></canvas><div class="meta mt-1">그대로 축소 16px</div></div>' +
+        '<div><canvas class="zoom" width="16" height="16" style="width:128px;height:128px" data-k="' + d.k + '" data-s="1"></canvas><div class="meta mt-1">단순화 16px</div></div>' +
+        '<div class="flex flex-col gap-2"><div class="flex items-center gap-2">' + favTile(d, 32, false) + favTile(d, 32, true) + '</div><div class="meta">32px 그대로 / 단순화</div></div>' +
+        '</div>' +
+        (withTab ? '<div class="mt-4"><div class="tabs l"><div class="t">' + favTile(d, 16, true) + '<span>' + d.nm + '</span></div></div><div class="tabs d" style="border-radius:0 0 10px 10px"><div class="t">' + favTile(d, 16, true) + '<span>' + d.nm + '</span></div></div></div>' : '') +
+        '</div></figure>'
+    })
+    return h
+  }
+  document.getElementById('fav1').innerHTML = favCards(DIRS, false)
+  document.getElementById('fav2').innerHTML = favCards(NEW, true)
+  Array.prototype.forEach.call(document.querySelectorAll('canvas.zoom'), function (cv) {
+    var d = all.filter(function (x) { return x.k === cv.dataset.k })[0]
+    var img = new Image()
+    img.onload = function () { var c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.drawImage(img, 0, 0, 16, 16) }
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(favSvg(d, 16, cv.dataset.s === '1'))
+  })
+
+  // 탭 모형 (1차)
+  var tabs = ''
+  DIRS.forEach(function (d) {
+    tabs += '<div><div class="meta mb-1">' + d.name + '</div>' +
+      '<div class="tabs l"><div class="t">' + favTile(d, 16, true) + '<span>' + d.nm + '</span></div></div>' +
+      '<div class="tabs d" style="border-radius:0 0 10px 10px"><div class="t">' + favTile(d, 16, true) + '<span>' + d.nm + '</span></div></div></div>'
+  })
+  document.getElementById('tabs1').innerHTML = tabs
+
+  // 2차 짝 카드: 이름과 아이콘을 홈 화면 모형으로
+  function homeGrid(d, cls) {
+    return '<div class="grid-home ' + cls + '">' +
+      '<div class="app"><div class="ph-app"></div><span style="opacity:.6">메모</span></div>' +
+      '<div class="app">' + tile(d, 64, 'ios') + '<span>' + d.nm + '</span></div>' +
+      '<div class="app"><div class="ph-app"></div><span style="opacity:.6">지도</span></div></div>'
+  }
+  var pairs = ''
+  NEW.concat([DIRS[2]]).forEach(function (d) {
+    pairs += '<figure class="card" style="margin:0"><div class="card-b flex flex-col gap-3">' +
+      '<div class="flex items-center justify-between gap-3"><div><b class="text-[15px]">' + d.nm + ' x ' + d.name + '</b>' + recChip(d) + '<div class="meta">' + d.line + '</div></div>' +
+      '<div class="flex items-center gap-2">' + favTile(d, 32, true) + favTile(d, 16, true) + '</div></div>' +
+      '<div class="flex gap-3 flex-wrap">' + homeGrid(d, 'wall-l') + homeGrid(d, 'wall-d') + '</div></div></figure>'
+  })
+  document.getElementById('pairs').innerHTML = pairs
+
+  // SVG 원본
+  var src = ''
+  all.forEach(function (d) {
+    var a = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="' + BG + '"/>' + d.app() + '</svg>'
+    src += '<div><b class="text-[14px]">' + d.name + '</b><div class="meta mb-1">앱 아이콘 (정사각, 모서리는 OS가 자름)</div><div class="code">' + esc(a) + '</div>' +
+      '<div class="meta mt-2 mb-1">파비콘 (단순화, 모서리 포함)</div><div class="code">' + esc(favSvg(d, 32, true).replace(' width="32" height="32"', '')) + '</div></div>'
+  })
+  document.getElementById('src').innerHTML = src
+})()
+</script>
+</body>
+</html>
