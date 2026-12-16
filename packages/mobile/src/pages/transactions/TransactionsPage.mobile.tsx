@@ -389,7 +389,7 @@ export function TransactionsPageMobile() {
                           {formatDateString(transaction.date)}
                         </div>
                       </div>
-                      {canEdit && transaction.createdBy === user?.uid && (
+                      {canEdit && (
                         <div className="flex items-center gap-1">
                           <Button
                             variant="ghost"

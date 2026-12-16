@@ -74,7 +74,10 @@ async function seed(extraMembers = 0) {
       updatedAt: Timestamp.now(),
     })
     await setDoc(doc(db, 'categories/L1'), { income: {}, expense: {}, payment: {}, asset: {} })
-    await setDoc(doc(db, 'ledgers/L1/transactions/2026-12/items/t1'), { amount: 'enc' })
+    await setDoc(doc(db, 'ledgers/L1/transactions/2026-12/items/t1'), {
+      amount: 'enc',
+      createdBy: 'owner',
+    })
     await setDoc(doc(db, 'ledgers/L1/assetLogs/a1'), { description: 'enc' })
     await setDoc(doc(db, 'invitations/INV'), {
       ledgerId: 'L1',
@@ -567,6 +570,43 @@ describe('하위 컬렉션·카테고리·사용자 문서', () => {
   })
   it('T-7 stranger creates tx', async () => {
     await assertFails(addDoc(collection(ctx('stranger'), tx), { amount: 'enc' }))
+  })
+  // 3단계 C-2: editor는 다른 멤버(owner)가 쓴 거래도 수정·삭제할 수 있다(규칙 변경 없음 확인)
+  it('T-8 editor updates tx created by owner', async () => {
+    await assertSucceeds(updateDoc(doc(ctx('editor'), `${tx}/t1`), { amount: 'enc2' }))
+  })
+  it('T-9 editor deletes tx created by owner', async () => {
+    await assertSucceeds(deleteDoc(doc(ctx('editor'), `${tx}/t1`)))
+  })
+  it('T-10 editor moves owner tx to another month (batch set + delete)', async () => {
+    const db = ctx('editor')
+    const b = writeBatch(db)
+    b.set(doc(collection(db, 'ledgers/L1/transactions/2027-01/items')), {
+      amount: 'enc',
+      createdBy: 'owner',
+      updatedBy: 'editor',
+    })
+    b.delete(doc(db, `${tx}/t1`))
+    await assertSucceeds(b.commit())
+  })
+  it('T-11 viewer updates tx', async () => {
+    await assertFails(updateDoc(doc(ctx('viewer'), `${tx}/t1`), { amount: 'enc2' }))
+  })
+  it('T-12 viewer deletes tx', async () => {
+    await assertFails(deleteDoc(doc(ctx('viewer'), `${tx}/t1`)))
+  })
+  it('T-13 stranger updates tx', async () => {
+    await assertFails(updateDoc(doc(ctx('stranger'), `${tx}/t1`), { amount: 'enc2' }))
+  })
+  it('T-14 unauth deletes tx', async () => {
+    await assertFails(deleteDoc(doc(ctx(null), `${tx}/t1`)))
+  })
+  it('T-15 viewer moves tx (batch)', async () => {
+    const db = ctx('viewer')
+    const b = writeBatch(db)
+    b.set(doc(collection(db, 'ledgers/L1/transactions/2027-01/items')), { amount: 'enc' })
+    b.delete(doc(db, `${tx}/t1`))
+    await assertFails(b.commit())
   })
   it('A-1 editor creates assetLog', async () => {
     await assertSucceeds(addDoc(collection(ctx('editor'), 'ledgers/L1/assetLogs'), { d: 1 }))
