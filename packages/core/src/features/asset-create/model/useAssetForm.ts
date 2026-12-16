@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -13,6 +13,14 @@ const assetSchema = z.object({
   balance: z.number(),
   memo: z.string().optional(),
 })
+
+/**
+ * 대분류가 바뀌었을 때만 소분류를 초기화한다.
+ * 수정 모드에서 초기값(reset)으로 대분류가 채워지는 경우에는 소분류를 유지해야 한다.
+ */
+export function shouldResetCategory2(prevCategory1: string, nextCategory1: string): boolean {
+  return prevCategory1 !== nextCategory1
+}
 
 export type AssetFormData = z.infer<typeof assetSchema>
 
@@ -49,6 +57,8 @@ export function useAssetForm({ ledgerId, asset, onSubmit, onCancel }: UseAssetFo
   } = form
 
   const category1 = watch('category1')
+  // 초기값/reset으로 채워진 대분류. 이 값과 같으면 사용자가 바꾼 것이 아니다
+  const syncedCategory1Ref = useRef<string>(asset?.category1 || '')
   const [balanceDisplay, setBalanceDisplay] = useState<string>(
     asset?.balance ? formatNumber(Math.abs(asset.balance)) : ''
   )
@@ -70,6 +80,7 @@ export function useAssetForm({ ledgerId, asset, onSubmit, onCancel }: UseAssetFo
   }
 
   useEffect(() => {
+    syncedCategory1Ref.current = asset?.category1 || ''
     if (asset) {
       reset({
         name: asset.name,
@@ -92,6 +103,8 @@ export function useAssetForm({ ledgerId, asset, onSubmit, onCancel }: UseAssetFo
   }, [asset, reset])
 
   useEffect(() => {
+    if (!shouldResetCategory2(syncedCategory1Ref.current, category1)) return
+    syncedCategory1Ref.current = category1
     setValue('category2', '')
   }, [category1, setValue])
 
