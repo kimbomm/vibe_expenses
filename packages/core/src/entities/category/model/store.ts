@@ -10,7 +10,14 @@ interface CategoryState {
   loading: Record<string, boolean>
   error: string | null
   lastFetched: Record<string, number> // ledgerId -> timestamp
-  fetchCategories: (ledgerId: string) => Promise<void>
+  /**
+   * 카테고리 조회. 같은 가계부를 CATEGORY_CACHE_TTL_MS 안에 다시 부르면 읽지 않는다.
+   * 이 기기에서 바꾼 카테고리는 저장과 함께 캐시에 반영되므로 다시 읽을 필요가 없다.
+   * 가져오기처럼 서버 값을 꼭 다시 읽어야 하면 force를 쓴다
+   */
+  fetchCategories: (ledgerId: string, options?: { force?: boolean }) => Promise<void>
+  /** 가계부를 고르면 미리 불러온다(캐시가 살아 있으면 읽지 않음) */
+  prefetchCategories: (ledgerId: string) => void
   addCategory1: (ledgerId: string, type: CategoryType, name: string) => Promise<void>
   updateCategory1: (
     ledgerId: string,
@@ -45,6 +52,9 @@ interface CategoryState {
   ) => Promise<void>
 }
 
+/** 카테고리 캐시 유지 시간. 다른 멤버가 바꾼 카테고리는 이 시간이 지나야 보인다 */
+export const CATEGORY_CACHE_TTL_MS = 10 * 60 * 1000
+
 function getInitialLedgerCategories(): LedgerCategories {
   return {
     income: {},
@@ -68,12 +78,23 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
   error: null,
   lastFetched: {},
 
-  fetchCategories: async (ledgerId: string) => {
+  fetchCategories: async (ledgerId: string, options?: { force?: boolean }) => {
     if (!ledgerId) return
 
     // 이미 로딩 중이면 스킵
-    const { loading } = get()
+    const { loading, categories, lastFetched } = get()
     if (loading[ledgerId]) return
+
+    // 캐시가 살아 있으면 다시 읽지 않는다
+    const fetchedAt = lastFetched[ledgerId]
+    if (
+      !options?.force &&
+      categories[ledgerId] &&
+      fetchedAt !== undefined &&
+      Date.now() - fetchedAt < CATEGORY_CACHE_TTL_MS
+    ) {
+      return
+    }
 
     set((state) => ({
       loading: { ...state.loading, [ledgerId]: true },
@@ -107,6 +128,11 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
         error: error instanceof Error ? error.message : '카테고리 조회 실패',
       }))
     }
+  },
+
+  prefetchCategories: (ledgerId: string) => {
+    if (!ledgerId) return
+    void get().fetchCategories(ledgerId)
   },
 
   addCategory1: async (ledgerId, type, name) => {

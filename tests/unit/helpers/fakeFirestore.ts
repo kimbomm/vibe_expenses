@@ -121,6 +121,23 @@ export async function deleteDoc(ref: any) {
   fakeDb.docs.delete(ref.path)
 }
 
+const DELETE_FIELD = { __deleteField: true }
+
+export function deleteField() {
+  return DELETE_FIELD
+}
+
+/** setDoc: merge면 최상위 필드만 합친다. deleteField()는 그 필드를 지운다 */
+export async function setDoc(ref: any, data: Record<string, any>, options?: { merge?: boolean }) {
+  fakeDb.writes++
+  const base = options?.merge ? { ...(fakeDb.docs.get(ref.path) ?? {}) } : {}
+  for (const [k, v] of Object.entries(resolveData(data))) {
+    if (v === DELETE_FIELD) delete base[k]
+    else base[k] = v
+  }
+  fakeDb.docs.set(ref.path, base)
+}
+
 /** writeBatch: 모아 둔 쓰기를 commit 때 한꺼번에 반영한다(원자성 흉내) */
 export function writeBatch() {
   const ops: Array<() => void> = []
@@ -163,6 +180,8 @@ export function writeBatch() {
 
 export const fakeFirestoreModule = {
   writeBatch,
+  setDoc,
+  deleteField,
   collection,
   doc,
   query,
