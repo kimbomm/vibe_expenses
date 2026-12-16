@@ -72,6 +72,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.3
         version: 19.2.3(@types/react@19.2.7)
+      '@vibe/config':
+        specifier: workspace:*
+        version: link:packages/config
       '@vitejs/plugin-react-swc':
         specifier: ^4.2.2
         version: 4.2.2(vite@7.2.4(@types/node@24.10.1)(jiti@1.21.7)(tsx@4.20.6)(yaml@2.8.1))
@@ -121,7 +124,15 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.0)(@types/node@24.10.1)(vite@7.2.4(@types/node@24.10.1)(jiti@1.21.7)(tsx@4.20.6)(yaml@2.8.1))
 
-  apps/web: {}
+  apps/web:
+    dependencies:
+      '@vibe/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+    devDependencies:
+      '@vibe/config':
+        specifier: workspace:*
+        version: link:../../packages/config
 
   packages/config: {}
 

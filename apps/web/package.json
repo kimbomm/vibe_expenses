@@ -9,5 +9,11 @@
     "build:check": "tsc -b && vite build",
     "preview": "vite preview",
     "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vibe/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@vibe/config": "workspace:*"
   }
 }

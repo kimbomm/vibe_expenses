@@ -3,5 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "공유 설정(tsconfig, eslint, tailwind 프리셋). 아직 비어 있음 - 1단계에서 채운다"
+  "description": "공유 설정: tsconfig 베이스, Tailwind 프리셋, ESLint 베이스",
+  "exports": {
+    "./tailwind": "./tailwind.preset.js",
+    "./eslint": "./eslint.base.js",
+    "./tsconfig.base.json": "./tsconfig.base.json"
+  }
 }
