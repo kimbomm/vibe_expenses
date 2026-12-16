@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { HOME_REDIRECT, LOGIN_PATH, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LayoutDesktop } from './widgets/layout/main-layout/ui/LayoutDesktop'
+import { RouteError } from './shared/RouteError'
 import { ScreenLoading } from './shared/ScreenLoading'
 import { LoginPageDesktop } from './pages/auth/LoginPage.desktop'
 
@@ -199,9 +200,10 @@ const screens: Record<RouteKey, React.ReactElement> = {
 }
 
 export const router = createBrowserRouter([
-  { path: LOGIN_PATH, element: <LoginPageDesktop /> },
+  { path: LOGIN_PATH, errorElement: <RouteError />, element: <LoginPageDesktop /> },
   {
     path: '/',
+    errorElement: <RouteError />,
     element: (
       <ProtectedRoute>
         <LayoutDesktop />

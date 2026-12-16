@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { HOME_REDIRECT, LOGIN_PATH, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LayoutMobile } from './widgets/layout/main-layout/ui/LayoutMobile'
+import { RouteError } from './shared/RouteError'
 import { ScreenLoading } from './shared/ScreenLoading'
 import { LoginPageMobile } from './pages/auth/LoginPage.mobile'
 
@@ -195,9 +196,10 @@ const screens: Record<RouteKey, React.ReactElement> = {
 }
 
 export const router = createBrowserRouter([
-  { path: LOGIN_PATH, element: <LoginPageMobile /> },
+  { path: LOGIN_PATH, errorElement: <RouteError />, element: <LoginPageMobile /> },
   {
     path: '/',
+    errorElement: <RouteError />,
     element: (
       <ProtectedRoute>
         <LayoutMobile />
