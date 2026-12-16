@@ -28,13 +28,15 @@ export function MembersPageDesktop() {
   const [inviteModalOpen, setInviteModalOpen] = useState(false)
 
   const currentLedger = ledgers.find((l) => l.id === ledgerId)
+  const isOwner = !!currentLedger && currentLedger.ownerId === user?.uid
 
-  // 대기 초대 목록 조회
+  // 대기 초대 목록 조회. 규칙상 가계부 초대 목록은 owner만 읽을 수 있어서
+  // editor·viewer가 조회하면 거부된다 (FIRESTORE_SECURITY_RULES.md 4.5)
   useEffect(() => {
-    if (ledgerId) {
+    if (ledgerId && isOwner) {
       fetchPendingInvitations(ledgerId)
     }
-  }, [ledgerId, fetchPendingInvitations])
+  }, [ledgerId, isOwner, fetchPendingInvitations])
 
   if (!ledgerId || !currentLedger) {
     return (
@@ -44,7 +46,6 @@ export function MembersPageDesktop() {
     )
   }
 
-  const isOwner = currentLedger.ownerId === user?.uid
   const members = currentLedger.members || []
   const ledgerPendingInvitations = pendingInvitations[ledgerId] || []
   const usage = getMemberUsage(members.length, isOwner ? ledgerPendingInvitations.length : 0)
