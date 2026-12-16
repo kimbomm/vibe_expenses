@@ -7,8 +7,9 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 174 62% 47%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 224.9 67.6% 49.6%; /* #2954D4 코발트 블루 (브랜드 600) */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF, 대비 6.3:1 */
+    --primary-ink: 226.1 67.6% 41.2%; /* #2243B0 흰 배경 위 브랜드색 글자 (브랜드 700) */
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
@@ -19,7 +20,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 174 62% 47%;
+    --ring: 224.9 67.6% 49.6%;
     --radius: 0.5rem;
   }
 
@@ -30,8 +31,9 @@
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 174 62% 47%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 223.8 86.2% 68.8%; /* #6B90F4 (브랜드 400) */
+    --primary-foreground: 222.2 84% 4.9%; /* #020817, 대비 6.6:1 */
+    --primary-ink: 225.2 90.3% 79.8%; /* #9DB4FA 어두운 면 위 글자 (브랜드 300) */
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
@@ -42,7 +44,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 174 62% 47%;
+    --ring: 223.8 86.2% 68.8%;
   }
 }
 
@@ -59,6 +61,7 @@
 
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-ink: hsl(var(--primary-ink));
 
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
@@ -81,6 +84,74 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* Tailwind v3 기본 팔레트 값 유지. v4 기본 팔레트(oklch)는 v3 rgb보다 선명해 수입·지출 금액, 증감 표시,
+   삭제 아이콘, 경고 배경 색이 달라지므로 쓰는 계열을 v3 hex로 되돌린다.
+   디자인 시스템의 income/expense 토큰은 지출을 기본 글자색으로 바꾸는 화면 변경이 따라와 이번 범위에 넣지 않았다 */
+@theme {
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-red-950: #450a0a;
+
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-200: #bbf7d0;
+  --color-green-300: #86efac;
+  --color-green-400: #4ade80;
+  --color-green-500: #22c55e;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-green-800: #166534;
+  --color-green-900: #14532d;
+  --color-green-950: #052e16;
+
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+  --color-blue-950: #172554;
+
+  --color-yellow-50: #fefce8;
+  --color-yellow-100: #fef9c3;
+  --color-yellow-200: #fef08a;
+  --color-yellow-300: #fde047;
+  --color-yellow-400: #facc15;
+  --color-yellow-500: #eab308;
+  --color-yellow-600: #ca8a04;
+  --color-yellow-700: #a16207;
+  --color-yellow-800: #854d0e;
+  --color-yellow-900: #713f12;
+  --color-yellow-950: #422006;
+
+  --color-emerald-50: #ecfdf5;
+  --color-cyan-50: #ecfeff;
 }
 
 /* v3의 darkMode: ['class'] 와 같은 동작 */

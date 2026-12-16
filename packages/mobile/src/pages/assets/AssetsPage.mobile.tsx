@@ -140,7 +140,7 @@ export function AssetsPageMobile() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">순자산</CardTitle>
-            <Wallet className="h-4 w-4 shrink-0 text-primary" />
+            <Wallet className="h-4 w-4 shrink-0 text-primary-ink" />
           </CardHeader>
           <CardContent>
             <div className="text-right text-2xl font-bold">{formatCurrency(netWorth)}</div>
@@ -171,7 +171,7 @@ export function AssetsPageMobile() {
                       }}
                     >
                       <div className="shrink-0 rounded-lg bg-primary/10 p-2">
-                        <Wallet className="h-5 w-5 text-primary" />
+                        <Wallet className="h-5 w-5 text-primary-ink" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <h4 className="truncate font-semibold">{asset.name}</h4>

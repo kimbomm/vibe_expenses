@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vibe-runtime-v1'
+const CACHE_NAME = 'vibe-runtime-v2'
 const OFFLINE_ASSETS = [
   '/',
   '/index.html',
@@ -6,6 +6,7 @@ const OFFLINE_ASSETS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
+  '/icons/icon-maskable-512.png',
 ]
 
 self.addEventListener('install', (event) => {

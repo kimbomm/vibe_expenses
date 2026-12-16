@@ -4,8 +4,8 @@
   "description": "vibe 재무 관리 PWA",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#111827",
+  "background_color": "#EEF3FF",
+  "theme_color": "#2954D4",
   "orientation": "any",
   "icons": [
     {
@@ -19,10 +19,10 @@
       "type": "image/png"
     },
     {
-      "src": "/icons/apple-touch-icon.png",
-      "sizes": "180x180",
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable any"
+      "purpose": "maskable"
     }
   ]
 }
