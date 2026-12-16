@@ -255,7 +255,7 @@ qa가 에뮬레이터로 develop(Tailwind 3.4)과 브랜치를 비교해 찾은 
 ### 7.1 결정과 이유
 
 - **경로(URL)는 공유한다**: `routePaths.ts`를 core에 둔다. 두 셸 router가 같은 표의 모든 키에 화면을 연결해야 컴파일되므로 딥링크가 깨지지 않는다. 셸별로 나누면 3단계 재설계 중 한쪽만 바뀌어 같은 링크가 기기에 따라 404가 되는 위험이 있다. 3단계에서 모바일이 새 URL이 필요하면 표에 키를 추가해 두 셸이 모두 처리하게 한다(한 셸은 리다이렉트)
-- **`ROUTES` 헬퍼는 그대로**: `core/config/routes.ts`의 `ROUTES`(navigate용 URL 생성)는 변경 없이 유지. 일부 항목(`LEDGER_DETAIL`, `TRANSACTION_DETAIL` 등)은 실제 라우트와 맞지 않지만 쓰이지 않는다. 3단계에서 `ROUTE_PATHS` 기반으로 정리 필요
+- **`ROUTES` 헬퍼는 그대로**: `core/config/routes.ts`의 `ROUTES`(navigate용 URL 생성)는 변경 없이 유지. 일부 항목(`LEDGER_DETAIL`, `TRANSACTION_DETAIL` 등)은 실제 라우트와 맞지 않지만 쓰이지 않는다. 3단계에서 `ROUTE_PATHS` 기반으로 정리 필요 → **3단계 C-1에서 정리 완료**(`ROUTES.<키>(params)`와 `buildPath`, 키는 `ROUTE_PATHS`와 같음)
 - **`swipeNavigation`은 mobile로**: 모바일만 쓰는 제스처 설정이고, 3단계 설계에서 날짜 스와이프는 폐기 예정이다
 - **`ProtectedRoute`와 로그인 화면은 셸마다**: 로딩·로그인 UI가 셸마다 달라질 수 있고, `apps/web`에 두면 셸이 apps/web을 가져오는 순환이 된다. 로그인 상태 자체(`useAuthStore`)는 core 하나. 현재 두 `ProtectedRoute`는 동일하다(약 25줄 중복)
 - **404**: 현재도 catch-all 라우트가 없어 React Router 기본 오류 화면이 나온다. 동작을 바꾸지 않기 위해 그대로 두었다. 3단계에서 셸별 404를 설계해야 한다
