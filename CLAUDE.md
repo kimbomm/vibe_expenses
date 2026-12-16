@@ -29,7 +29,7 @@ packages/config     # tsconfig 베이스, Tailwind 프리셋, ESLint 베이스
 ```
 
 - 패키지 의존: `apps/web → desktop, mobile → core, ui-*, tokens`. desktop과 mobile, ui-desktop과 ui-mobile은 서로 가져다 쓰지 않는다(ESLint `no-restricted-imports`로 강제. 예외: ui-mobile이 ui-desktop의 Button을 3단계까지 임시 사용)
-- 패키지 소스를 쓰는 곳은 `apps/web/tailwind.config.js`의 `content`에 경로가 있어야 클래스가 CSS에 들어간다
+- Tailwind v4: 설정 파일 없이 CSS로 설정한다. 토큰(CSS 변수, `@theme`)은 `packages/tokens/src/theme.css`, 앱 CSS는 `apps/web/src/index.css`. 패키지 소스는 이 파일의 `@source`에 경로가 있어야 클래스가 CSS에 들어간다(새 패키지에 클래스를 쓰면 추가)
 - 환경변수 `.env`는 저장소 루트에 둔다(`apps/web/vite.config.ts`의 `envDir`)
 - 빌드는 `pnpm build`(`turbo run build`), 산출물은 `apps/web/dist`. `firebase.json`의 `hosting.public`도 같은 경로
 

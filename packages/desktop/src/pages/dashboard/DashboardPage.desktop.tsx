@@ -193,7 +193,7 @@ export function DashboardPageDesktop() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">총 수입</CardTitle>
-            <ArrowUpRight className="h-4 w-4 flex-shrink-0 text-green-500" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
@@ -206,7 +206,7 @@ export function DashboardPageDesktop() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">총 지출</CardTitle>
-            <ArrowDownRight className="h-4 w-4 flex-shrink-0 text-red-500" />
+            <ArrowDownRight className="h-4 w-4 shrink-0 text-red-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-600">{formatCurrency(summary.expense)}</div>
@@ -217,7 +217,7 @@ export function DashboardPageDesktop() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">순 수입</CardTitle>
-            <Wallet className="h-4 w-4 flex-shrink-0 text-primary" />
+            <Wallet className="h-4 w-4 shrink-0 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(summary.balance)}</div>

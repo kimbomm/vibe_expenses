@@ -116,7 +116,7 @@ export function AssetsPageDesktop() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">총 자산</CardTitle>
-            <TrendingUp className="h-4 w-4 flex-shrink-0 text-green-500" />
+            <TrendingUp className="h-4 w-4 shrink-0 text-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-right text-2xl font-bold text-green-600">
@@ -128,7 +128,7 @@ export function AssetsPageDesktop() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">총 부채</CardTitle>
-            <TrendingDown className="h-4 w-4 flex-shrink-0 text-red-500" />
+            <TrendingDown className="h-4 w-4 shrink-0 text-red-500" />
           </CardHeader>
           <CardContent>
             <div className="text-right text-2xl font-bold text-red-600">
@@ -140,7 +140,7 @@ export function AssetsPageDesktop() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">순자산</CardTitle>
-            <Wallet className="h-4 w-4 flex-shrink-0 text-primary" />
+            <Wallet className="h-4 w-4 shrink-0 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-right text-2xl font-bold">{formatCurrency(netWorth)}</div>
@@ -170,7 +170,7 @@ export function AssetsPageDesktop() {
                         navigate(ROUTES.ASSET_DETAIL(ledgerId, asset.id))
                       }}
                     >
-                      <div className="flex-shrink-0 rounded-lg bg-primary/10 p-2">
+                      <div className="shrink-0 rounded-lg bg-primary/10 p-2">
                         <Wallet className="h-5 w-5 text-primary" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -179,7 +179,7 @@ export function AssetsPageDesktop() {
                       </div>
                     </button>
                     <div className="flex items-center justify-end gap-2">
-                      <div className="flex-shrink-0 min-w-[120px] text-right">
+                      <div className="shrink-0 min-w-[120px] text-right">
                         <div
                           className={cn(
                             'text-lg font-bold',

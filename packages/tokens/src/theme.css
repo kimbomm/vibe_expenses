@@ -1,6 +1,4 @@
-/* 브랜드 토큰: CSS 변수(라이트/다크). Tailwind 색은 tailwind-theme.js가 이 변수를 참조한다 */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
-
+/* 브랜드 토큰: CSS 변수(라이트/다크)와 Tailwind v4 @theme. 앱 CSS가 tailwindcss 다음에 가져온다 */
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -47,3 +45,43 @@
     --ring: 174 62% 47%;
   }
 }
+
+/* Tailwind v4 토큰: 유틸리티 이름(bg-primary, rounded-lg, font-sans ...)을 위 CSS 변수에 연결한다.
+   inline: 유틸리티가 변수를 직접 참조해야 .dark 전환이 반영된다 */
+@theme inline {
+  --font-sans: 'Noto Sans KR', sans-serif;
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* v3의 darkMode: ['class'] 와 같은 동작 */
+@custom-variant dark (&:is(.dark *));

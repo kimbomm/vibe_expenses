@@ -53,7 +53,7 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 | 라우팅 | React Router v7 | 보호 라우트, 중첩 레이아웃 |
 | 상태 | Zustand | 도메인별 스토어(`entities/*/model/store.ts`)에서 Firestore 조회 · 캐시까지 관리 |
 | 폼 | React Hook Form (+ Zod: 가계부 폼) | 폼 상태 관리, 가계부 생성 폼은 Zod 스키마로 검증 |
-| 스타일 | Tailwind CSS | 일관된 디자인 토큰, 빠른 반응형 작업 |
+| 스타일 | Tailwind CSS v4 | 일관된 디자인 토큰, 빠른 반응형 작업 |
 | 백엔드 | Firebase Auth, Firestore | 별도 서버 없이 인증 · 데이터 · 접근 규칙 처리 |
 | 기타 | Recharts, xlsx, react-swipeable | 통계 차트, 엑셀 입출력, 모바일 스와이프 |
 

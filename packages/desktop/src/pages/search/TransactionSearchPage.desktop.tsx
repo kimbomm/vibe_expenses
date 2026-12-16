@@ -234,14 +234,14 @@ export function TransactionSearchPageDesktop() {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border bg-gradient-to-r from-emerald-50 via-background to-cyan-50 p-5">
+      <div className="rounded-2xl border bg-linear-to-r from-emerald-50 via-background to-cyan-50 p-5">
         <h1 className="text-3xl font-bold">거래 검색</h1>
         <p className="mt-1 text-base text-muted-foreground">
           키워드와 기간으로 빠르게 찾고, 필요할 때만 상세 필터를 여세요.
         </p>
       </div>
 
-      <div className="rounded-2xl border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border bg-card p-6 shadow-xs">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label>가계부</Label>
@@ -431,7 +431,7 @@ export function TransactionSearchPageDesktop() {
           )}
 
           {results.map((transaction) => (
-            <article key={transaction.id} className="rounded-xl border bg-card p-4 shadow-sm">
+            <article key={transaction.id} className="rounded-xl border bg-card p-4 shadow-xs">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{transaction.description}</p>

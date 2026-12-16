@@ -326,7 +326,7 @@ export function TransactionsPageMobile() {
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <div
                         className={cn(
-                          'flex-shrink-0 rounded-lg p-2',
+                          'shrink-0 rounded-lg p-2',
                           transaction.type === 'income'
                             ? 'bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400'
                             : 'bg-red-100 text-red-600 dark:bg-red-900/20 dark:text-red-400'
@@ -375,7 +375,7 @@ export function TransactionsPageMobile() {
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-2">
-                      <div className="flex-shrink-0 text-right">
+                      <div className="shrink-0 text-right">
                         <div
                           className={cn(
                             'text-lg font-bold',

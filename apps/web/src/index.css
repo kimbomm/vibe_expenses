@@ -1,10 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+@import 'tailwindcss';
 @import '@vibe/tokens/theme.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* 워크스페이스 패키지 소스. 누락되면 그 안의 클래스가 CSS에서 빠진다 (v4는 앱 밖 경로를 자동 탐색하지 않음) */
+@source '../../../packages/core/src';
+@source '../../../packages/desktop/src';
+@source '../../../packages/mobile/src';
+@source '../../../packages/ui-desktop/src';
+@source '../../../packages/ui-mobile/src';
 
 @layer base {
+  /* v3 기본값 유지: 테두리 기본색(v4는 currentcolor), 버튼 커서(v4는 default) */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
   * {
     @apply border-border;
   }

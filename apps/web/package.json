@@ -19,6 +19,7 @@
     "@vibe/ui-mobile": "workspace:*"
   },
   "devDependencies": {
-    "@vibe/config": "workspace:*"
+    "@vibe/config": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5"
   }
 }
