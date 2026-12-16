@@ -24,7 +24,10 @@ export async function encryptTransaction(
   return {
     ...transaction,
     amount: (await encryptNumber(transaction.amount, encryptionKey)) as unknown as number,
-    description: await encrypt(transaction.description, encryptionKey),
+    // 내역이 비어 있으면 암호화하지 않고 빈 문자열로 저장한다(encryption.ts의 encrypt('')와 같은 결과)
+    description: transaction.description
+      ? await encrypt(transaction.description, encryptionKey)
+      : '',
     memo: transaction.memo ? await encrypt(transaction.memo, encryptionKey) : undefined,
   }
 }
@@ -41,7 +44,8 @@ export async function decryptTransaction(
   // amount가 문자열(암호화됨)인지 숫자인지 확인
   const amountIsEncrypted =
     typeof transaction.amount === 'string' && isEncrypted(transaction.amount as unknown as string)
-  const descriptionIsEncrypted = isEncrypted(transaction.description)
+  const description = transaction.description ?? ''
+  const descriptionIsEncrypted = isEncrypted(description)
   const memoIsEncrypted = transaction.memo && isEncrypted(transaction.memo)
 
   return {
@@ -49,9 +53,7 @@ export async function decryptTransaction(
     amount: amountIsEncrypted
       ? await decryptNumber(transaction.amount as unknown as string, encryptionKey)
       : transaction.amount,
-    description: descriptionIsEncrypted
-      ? await decrypt(transaction.description, encryptionKey)
-      : transaction.description,
+    description: descriptionIsEncrypted ? await decrypt(description, encryptionKey) : description,
     memo: memoIsEncrypted ? await decrypt(transaction.memo!, encryptionKey) : transaction.memo,
   }
 }
@@ -87,7 +89,9 @@ export async function encryptTransactionUpdate(
     encrypted.amount = (await encryptNumber(updates.amount, encryptionKey)) as unknown as number
   }
   if (updates.description !== undefined) {
-    encrypted.description = await encrypt(updates.description, encryptionKey)
+    encrypted.description = updates.description
+      ? await encrypt(updates.description, encryptionKey)
+      : ''
   }
   if (updates.memo !== undefined) {
     encrypted.memo = await encrypt(updates.memo, encryptionKey)

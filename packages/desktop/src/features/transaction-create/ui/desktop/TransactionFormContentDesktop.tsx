@@ -208,7 +208,7 @@ export function TransactionFormContentDesktop({
       ) : null}
 
       <div className="space-y-2">
-        <Label htmlFor="description">내역 *</Label>
+        <Label htmlFor="description">내역</Label>
         <Input id="description" {...register('description')} placeholder="거래 내역을 입력하세요" />
         {errors.description ? (
           <p className="text-sm text-red-500">{errors.description.message}</p>
