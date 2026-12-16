@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 
 interface MobileFullscreenProps {
   open: boolean

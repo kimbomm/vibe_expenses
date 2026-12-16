@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@vibe/core": "workspace:*",
-    "@vibe/tokens": "workspace:*"
+    "@vibe/tokens": "workspace:*",
+    "@vibe/ui-desktop": "workspace:*",
+    "@vibe/ui-mobile": "workspace:*"
   },
   "devDependencies": {
     "@vibe/config": "workspace:*"

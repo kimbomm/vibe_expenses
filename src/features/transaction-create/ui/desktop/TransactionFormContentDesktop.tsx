@@ -1,8 +1,8 @@
 import { Controller } from 'react-hook-form'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
-import { Select } from '@/shared/ui/select'
+import { Button } from '@vibe/ui-desktop/button'
+import { Input } from '@vibe/ui-desktop/input'
+import { Label } from '@vibe/ui-desktop/label'
+import { Select } from '@vibe/ui-desktop/select'
 import { useTransactionForm } from '@vibe/core/features/transaction-create/model/useTransactionForm'
 import type { Transaction } from '@vibe/core/types'
 

@@ -1,6 +1,6 @@
-import { Button } from '@/shared/ui/button'
-import { Card } from '@/shared/ui/card'
-import { Label } from '@/shared/ui/label'
+import { Button } from '@vibe/ui-desktop/button'
+import { Card } from '@vibe/ui-desktop/card'
+import { Label } from '@vibe/ui-desktop/label'
 import { Download, Loader2 } from 'lucide-react'
 import { useExportAsset } from '@vibe/core/features/asset-export/model/useExportAsset'
 

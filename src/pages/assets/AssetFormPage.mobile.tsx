@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { ArrowLeft } from 'lucide-react'
 import { AssetFormContent } from '@/features/asset-create'
 import { useAssetStore } from '@vibe/core/entities/asset/model/store'

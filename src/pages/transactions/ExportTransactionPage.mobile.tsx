@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { ArrowLeft } from 'lucide-react'
 import { ExportTransactionContent } from '@/features/transaction-export'
 

@@ -6,11 +6,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/shared/ui/dialog'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
-import { Select } from '@/shared/ui/select'
+} from '@vibe/ui-desktop/dialog'
+import { Button } from '@vibe/ui-desktop/button'
+import { Input } from '@vibe/ui-desktop/input'
+import { Label } from '@vibe/ui-desktop/label'
+import { Select } from '@vibe/ui-desktop/select'
 import { Mail, UserPlus } from 'lucide-react'
 import type { MemberRole } from '@vibe/core/types'
 

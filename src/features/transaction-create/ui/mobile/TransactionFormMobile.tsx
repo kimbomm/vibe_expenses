@@ -1,5 +1,5 @@
-import { Button } from '@/shared/ui/button'
-import { MobileFullscreen } from '@/shared/ui/adaptive'
+import { Button } from '@vibe/ui-desktop/button'
+import { MobileFullscreen } from '@vibe/ui-mobile/MobileFullscreen'
 import { TransactionFormContentMobile } from './TransactionFormContentMobile'
 import type { Transaction } from '@vibe/core/types'
 

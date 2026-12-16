@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { LogOut, Mail, Search } from 'lucide-react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
 import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { ArrowLeft } from 'lucide-react'
 import { LedgerFormContent } from '@/features/ledger-create'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'

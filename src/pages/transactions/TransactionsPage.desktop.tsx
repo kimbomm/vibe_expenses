@@ -1,9 +1,9 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { Card } from '@/shared/ui/card'
-import { Button } from '@/shared/ui/button'
-import { Select } from '@/shared/ui/select'
-import { Label } from '@/shared/ui/label'
+import { Card } from '@vibe/ui-desktop/card'
+import { Button } from '@vibe/ui-desktop/button'
+import { Select } from '@vibe/ui-desktop/select'
+import { Label } from '@vibe/ui-desktop/label'
 import {
   Plus,
   ArrowUpRight,

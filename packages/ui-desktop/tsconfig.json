@@ -1,0 +1,7 @@
+{
+  "extends": "@vibe/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": ["src"]
+}

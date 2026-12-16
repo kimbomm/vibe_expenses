@@ -13,7 +13,7 @@ import {
   subMonths,
 } from 'date-fns'
 import { ko } from 'date-fns/locale'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn, formatCurrency } from '@vibe/core/lib/utils'
 import { monthSwipeDelta } from '@vibe/core/config/swipeNavigation'

@@ -1,5 +1,5 @@
 import { useStatisticsPage } from './useStatisticsPage'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
 import { formatCurrency, formatPercent } from '@vibe/core/lib/utils'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Button } from '@/shared/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
+import { Button } from '@vibe/ui-desktop/button'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
 import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
 import { formatDateString } from '@vibe/core/lib/utils'

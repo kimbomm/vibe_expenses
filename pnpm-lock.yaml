@@ -78,6 +78,12 @@ importers:
       '@vibe/core':
         specifier: workspace:*
         version: link:packages/core
+      '@vibe/ui-desktop':
+        specifier: workspace:*
+        version: link:packages/ui-desktop
+      '@vibe/ui-mobile':
+        specifier: workspace:*
+        version: link:packages/ui-mobile
       '@vitejs/plugin-react-swc':
         specifier: ^4.2.2
         version: 4.2.2(vite@7.2.4(@types/node@24.10.1)(jiti@1.21.7)(tsx@4.20.6)(yaml@2.8.1))
@@ -135,6 +141,12 @@ importers:
       '@vibe/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
+      '@vibe/ui-desktop':
+        specifier: workspace:*
+        version: link:../../packages/ui-desktop
+      '@vibe/ui-mobile':
+        specifier: workspace:*
+        version: link:../../packages/ui-mobile
     devDependencies:
       '@vibe/config':
         specifier: workspace:*
@@ -145,6 +157,18 @@ importers:
   packages/core: {}
 
   packages/tokens: {}
+
+  packages/ui-desktop:
+    dependencies:
+      '@vibe/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/ui-mobile:
+    dependencies:
+      '@vibe/ui-desktop':
+        specifier: workspace:*
+        version: link:../ui-desktop
 
 packages:
 

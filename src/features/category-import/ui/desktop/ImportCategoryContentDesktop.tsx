@@ -1,5 +1,5 @@
-import { Button } from '@/shared/ui/button'
-import { Card } from '@/shared/ui/card'
+import { Button } from '@vibe/ui-desktop/button'
+import { Card } from '@vibe/ui-desktop/card'
 import {
   Upload,
   FileSpreadsheet,

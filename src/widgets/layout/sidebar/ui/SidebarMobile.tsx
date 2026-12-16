@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { cn } from '@vibe/core/lib/utils'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'

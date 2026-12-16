@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { Upload } from 'lucide-react'
 import { CategoryManager } from '@/features/category-manage'
 import { useCategoryStore } from '@vibe/core/entities/category/model/store'

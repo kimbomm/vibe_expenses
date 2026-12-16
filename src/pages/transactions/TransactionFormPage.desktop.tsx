@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import { ArrowLeft } from 'lucide-react'
 import { TransactionFormContent } from '@/features/transaction-create'
 import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'

@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogClose,
-} from '@/shared/ui/dialog'
+} from '@vibe/ui-desktop/dialog'
 import { AssetFormContentDesktop } from './AssetFormContentDesktop'
 import type { Asset } from '@vibe/core/types'
 

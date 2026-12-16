@@ -1,4 +1,4 @@
-import { MobileFullscreen } from '@/shared/ui/adaptive'
+import { MobileFullscreen } from '@vibe/ui-mobile/MobileFullscreen'
 import { ExportTransactionContentMobile } from './ExportTransactionContentMobile'
 
 interface ExportTransactionModalMobileProps {

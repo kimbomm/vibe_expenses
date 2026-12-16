@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@vibe/core/lib/utils'
-import { Button } from '@/shared/ui/button'
+import { Button } from '../../button'
 
 interface DialogProps {
   open: boolean

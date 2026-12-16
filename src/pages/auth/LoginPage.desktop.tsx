@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@vibe/ui-desktop/button'
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/shared/ui/card'
+} from '@vibe/ui-desktop/card'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
 
 export function LoginPageDesktop() {

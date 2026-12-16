@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogClose,
-} from '@/shared/ui/dialog'
+} from '@vibe/ui-desktop/dialog'
 import { LedgerFormContentDesktop } from './LedgerFormContentDesktop'
 import type { Ledger } from '@vibe/core/types'
 
