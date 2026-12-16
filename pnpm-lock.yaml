@@ -126,6 +126,9 @@ importers:
       tsx:
         specifier: ^4.20.6
         version: 4.20.6
+      turbo:
+        specifier: ^2.11.15
+        version: 2.11.15
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
@@ -1301,6 +1304,36 @@ packages:
 
   '@tsconfig/node16@1.0.4':
     resolution: {integrity: sha512-vxhUy4J8lyeyinH7Azl1pdd43GJhZH/tP2weN8TntQblOY+A0XbT8DJk1/oCPuOOyg/Ja757rG0CgHcWC8OfMA==}
+
+  '@turbo/darwin-64@2.11.15':
+    resolution: {integrity: sha512-blAnL9PI8FSDBWSRd29nj4ejSfNPC+jYN2cdJClvj+lS4DXESbwBdddelcykhVQ+W+KOctYFR7SoKCqB1hHwvw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@turbo/darwin-arm64@2.11.15':
+    resolution: {integrity: sha512-LRTLVdZ9uW52yc7fSQnsvVM9Ka0eCM+BVjYoKzO2u0Z0lGKQUhgT6P4rKODKb+coMzv2Pw7IJbGOCM7CRfLYag==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@turbo/linux-64@2.11.15':
+    resolution: {integrity: sha512-SK5v/91F8fJ6ovOgprL8Fpxop4G9q4lobNrSDO4xxso5OnM1XG0GXqgH72o2rqQFOwKSkDhlwGcUY7NpvKfVNw==}
+    cpu: [x64]
+    os: [android, linux]
+
+  '@turbo/linux-arm64@2.11.15':
+    resolution: {integrity: sha512-ATzLQZg++jxMs4XUw1ogaYLtwodXOQRzEUif7xd69DakvfNo6lYJEgDwgcaVtLIGAXqLRt4eNIOtlhoeajzRww==}
+    cpu: [arm64]
+    os: [android, linux]
+
+  '@turbo/windows-64@2.11.15':
+    resolution: {integrity: sha512-LgFkFZyL4rDuZ57EvRlnvTilvtel87yrlOmb/hhJzzeE4zxuFjzEWWB68jQ1K/pk0RgvLKI6lRl15hMiwSpDyg==}
+    cpu: [x64]
+    os: [win32]
+
+  '@turbo/windows-arm64@2.11.15':
+    resolution: {integrity: sha512-KV0AexqRhvcfoqTIf/ajlgshMa6pBNUENruU7rcU8ZBBmSsoiCpKYHOKKC1CykE7qTbyjVzX5tVpFn8NwNNOEg==}
+    cpu: [arm64]
+    os: [win32]
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -4175,6 +4208,10 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
+  turbo@2.11.15:
+    resolution: {integrity: sha512-2nDMgdKFMaNHm7nqmtk7JDFXLOSG9EzAbSjdT1v1f9CZYAFg9l0tLtopDVpsZaOYPktJV5/ELqMJUjoUT3AGBQ==}
+    hasBin: true
+
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
     engines: {node: '>= 0.8.0'}
@@ -5681,6 +5718,24 @@ snapshots:
   '@tsconfig/node14@1.0.3': {}
 
   '@tsconfig/node16@1.0.4': {}
+
+  '@turbo/darwin-64@2.11.15':
+    optional: true
+
+  '@turbo/darwin-arm64@2.11.15':
+    optional: true
+
+  '@turbo/linux-64@2.11.15':
+    optional: true
+
+  '@turbo/linux-arm64@2.11.15':
+    optional: true
+
+  '@turbo/windows-64@2.11.15':
+    optional: true
+
+  '@turbo/windows-arm64@2.11.15':
+    optional: true
 
   '@types/chai@5.2.3':
     dependencies:
@@ -8895,6 +8950,15 @@ snapshots:
       get-tsconfig: 4.13.0
     optionalDependencies:
       fsevents: 2.3.3
+
+  turbo@2.11.15:
+    optionalDependencies:
+      '@turbo/darwin-64': 2.11.15
+      '@turbo/darwin-arm64': 2.11.15
+      '@turbo/linux-64': 2.11.15
+      '@turbo/linux-arm64': 2.11.15
+      '@turbo/windows-64': 2.11.15
+      '@turbo/windows-arm64': 2.11.15
 
   type-check@0.4.0:
     dependencies:

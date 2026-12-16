@@ -40,3 +40,4 @@ service-account*.json
 serviceAccount*.json
 *.serviceaccount.json
 *.jsonl
+.turbo
