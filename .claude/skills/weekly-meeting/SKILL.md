@@ -1,6 +1,6 @@
 ---
 name: weekly-meeting
-description: Vibe 팀 주간 회의를 진행한다. 1부 지난주 리뷰, 2부 이번 주 기획을 거쳐 docs/meetings/YYYY-MM-DD.md 회의록을 쓴다. 매주 수요일 예약 작업이나 CEO가 /weekly-meeting을 입력했을 때만 실행한다.
+description: 한지갑 팀 주간 회의를 진행한다. 1부 지난주 리뷰, 2부 이번 주 기획을 거쳐 docs/meetings/YYYY-MM-DD.md 회의록을 쓴다. 매주 수요일 예약 작업이나 CEO가 /weekly-meeting을 입력했을 때만 실행한다.
 disable-model-invocation: true
 ---
 

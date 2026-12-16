@@ -1,4 +1,4 @@
-# Vibe — Claude 작업 규칙
+# 한지갑 — Claude 작업 규칙
 
 함께 쓰는 가계부 PWA. React 19 + TypeScript + Vite 7 + Zustand + Tailwind + Firebase(Auth, Firestore). 패키지 매니저는 pnpm. 문서와 커뮤니케이션은 한국어로 한다.
 
