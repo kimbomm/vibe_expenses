@@ -1,4 +1,4 @@
-import { describe, it, beforeAll, beforeEach, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import {
   initializeTestEnvironment,
   assertSucceeds,
@@ -17,6 +17,7 @@ import {
   collection,
   query,
   where,
+  orderBy,
   getDocs,
   writeBatch,
   arrayUnion,
@@ -461,6 +462,87 @@ describe('invitations', () => {
   })
   it('I-D2 owner deletes invitation', async () => {
     await assertSucceeds(deleteDoc(doc(ctx('owner'), 'invitations/INV')))
+  })
+})
+
+// 멤버 화면과 받은 초대 화면이 쓰는 쿼리 그대로 (packages/core/src/entities/invitation/api/invitationApi.ts)
+// 가계부 초대 목록은 owner만 조회할 수 있다. editor·viewer는 클라이언트가 조회하지 않는다
+describe('초대 목록 조회 (멤버 화면·받은 초대)', () => {
+  const byLedger = (u: Who, ledgerId = 'L1') =>
+    getDocs(
+      query(
+        collection(ctx(u), 'invitations'),
+        where('ledgerId', '==', ledgerId),
+        where('status', '==', 'pending'),
+        orderBy('createdAt', 'desc')
+      )
+    )
+  const byEmail = (u: Who, email: string) =>
+    getDocs(
+      query(
+        collection(ctx(u), 'invitations'),
+        where('email', '==', email),
+        orderBy('createdAt', 'desc')
+      )
+    )
+  const pendingCount = (u: Who, email: string) =>
+    getDocs(
+      query(
+        collection(ctx(u), 'invitations'),
+        where('email', '==', email),
+        where('status', '==', 'pending')
+      )
+    )
+
+  it('I-L1 owner lists ledger pending invitations', async () => {
+    const snap = await assertSucceeds(byLedger('owner'))
+    expect(snap.size).toBe(2)
+  })
+  it('I-L2 editor lists ledger pending invitations', async () => {
+    await assertFails(byLedger('editor'))
+  })
+  it('I-L3 viewer lists ledger pending invitations', async () => {
+    await assertFails(byLedger('viewer'))
+  })
+  it('I-L4 stranger lists ledger pending invitations', async () => {
+    await assertFails(byLedger('stranger'))
+  })
+  it('I-L5 invitee lists ledger pending invitations', async () => {
+    await assertFails(byLedger('invitee'))
+  })
+  it('I-L6 unauth lists ledger pending invitations', async () => {
+    await assertFails(byLedger(null))
+  })
+  it('I-L7 owner lists invitations of a nonexistent ledger', async () => {
+    await assertFails(byLedger('owner', 'NOPE'))
+  })
+  it('I-L8 invitee lists own invitations by email', async () => {
+    const snap = await assertSucceeds(byEmail('invitee', 'invitee@x.com'))
+    expect(snap.size).toBe(1)
+  })
+  it('I-L9 owner/editor/viewer/stranger list own (empty) invitations by email', async () => {
+    for (const u of ['owner', 'editor', 'viewer', 'stranger'] as const) {
+      const snap = await assertSucceeds(byEmail(u, users[u].email))
+      expect(snap.size).toBe(0)
+    }
+  })
+  it('I-L10 owner/editor/viewer/stranger list another email', async () => {
+    for (const u of ['owner', 'editor', 'viewer', 'stranger'] as const) {
+      await assertFails(byEmail(u, 'invitee@x.com'))
+    }
+  })
+  it('I-L11 unverified lists own invitations by email', async () => {
+    await assertFails(byEmail('unverified', 'unverified@x.com'))
+  })
+  it('I-L12 unauth lists invitations by email', async () => {
+    await assertFails(byEmail(null, 'invitee@x.com'))
+  })
+  it('I-L13 invitee counts own pending invitations', async () => {
+    const snap = await assertSucceeds(pendingCount('invitee', 'invitee@x.com'))
+    expect(snap.size).toBe(1)
+  })
+  it('I-L14 editor counts another email pending invitations', async () => {
+    await assertFails(pendingCount('editor', 'invitee@x.com'))
   })
 })
 
