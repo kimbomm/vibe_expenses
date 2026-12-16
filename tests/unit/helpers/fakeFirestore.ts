@@ -9,11 +9,16 @@ export const fakeDb = {
   reads: 0,
   writes: 0,
   nextId: 1,
+  commits: 0,
+  /** 다음 batch.commit()을 이 오류로 실패시킨다 (아무 쓰기도 반영되지 않음) */
+  failNextCommit: null as Error | null,
   reset() {
     this.docs.clear()
     this.reads = 0
     this.writes = 0
     this.nextId = 1
+    this.commits = 0
+    this.failNextCommit = null
   },
   /** 테스트 데이터 직접 심기 */
   seed(path: string, data: Record<string, any>) {
@@ -38,7 +43,8 @@ export function collection(_db: unknown, ...segments: string[]) {
 
 export function doc(arg: any, ...segments: string[]) {
   if (arg?.type === 'collection') {
-    return { type: 'doc', path: `${arg.path}/${segments[0] ?? `auto${fakeDb.nextId++}`}` }
+    const id = segments[0] ?? `auto${fakeDb.nextId++}`
+    return { type: 'doc', path: `${arg.path}/${id}`, id }
   }
   return { type: 'doc', path: join(segments) }
 }
@@ -115,7 +121,48 @@ export async function deleteDoc(ref: any) {
   fakeDb.docs.delete(ref.path)
 }
 
+/** writeBatch: 모아 둔 쓰기를 commit 때 한꺼번에 반영한다(원자성 흉내) */
+export function writeBatch() {
+  const ops: Array<() => void> = []
+  const batch = {
+    set(ref: any, data: Record<string, any>) {
+      ops.push(() => fakeDb.docs.set(ref.path, resolveData(data)))
+      return batch
+    },
+    update(ref: any, data: Record<string, any>) {
+      ops.push(() => {
+        const cur = fakeDb.docs.get(ref.path)
+        if (!cur) throw new Error(`No document to update: ${ref.path}`)
+        fakeDb.docs.set(ref.path, { ...cur, ...resolveData(data) })
+      })
+      return batch
+    },
+    delete(ref: any) {
+      ops.push(() => fakeDb.docs.delete(ref.path))
+      return batch
+    },
+    async commit() {
+      if (fakeDb.failNextCommit) {
+        const err = fakeDb.failNextCommit
+        fakeDb.failNextCommit = null
+        throw err
+      }
+      const snapshot = new Map(fakeDb.docs)
+      try {
+        ops.forEach((op) => op())
+      } catch (e) {
+        fakeDb.docs = snapshot
+        throw e
+      }
+      fakeDb.commits++
+      fakeDb.writes += ops.length
+    },
+  }
+  return batch
+}
+
 export const fakeFirestoreModule = {
+  writeBatch,
   collection,
   doc,
   query,

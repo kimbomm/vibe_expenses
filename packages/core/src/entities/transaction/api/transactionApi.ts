@@ -3,6 +3,7 @@ import {
   collection,
   doc,
   addDoc,
+  writeBatch,
   updateDoc,
   deleteDoc,
   getDoc,
@@ -317,17 +318,39 @@ export async function createTransaction(
   }
 }
 
+// 문서에 쓰지 않는 필드. id·ledgerId는 경로로 정해지고(D3), createdAt·createdBy는 생성 시에만 쓴다
+const NON_WRITABLE_FIELDS = ['id', 'ledgerId', 'createdAt', 'createdBy'] as const
+
+// 결제수단·메모: undefined면 필드를 건드리지 않고, 빈 값이면 null로 지운다
+const NULLABLE_FIELDS = ['paymentMethod1', 'paymentMethod2', 'memo'] as const
+
+function normalizeUpdateFields(data: Record<string, unknown>): Record<string, unknown> {
+  const result = { ...data }
+  for (const field of NON_WRITABLE_FIELDS) delete result[field]
+  for (const field of NULLABLE_FIELDS) {
+    if (result[field] === undefined) delete result[field]
+    else if (result[field] === null || result[field] === '') result[field] = null
+  }
+  // 내역(설명)은 선택 항목이다. 빈 값은 빈 문자열로 저장한다(필드는 항상 존재)
+  if ('description' in result && (result.description === undefined || result.description === null))
+    delete result.description
+  return result
+}
+
 /**
  * 거래내역 수정
  * transactionId 형식: {YYYY-MM}_{autoId}
- * 날짜가 변경되면 다른 월의 서브컬렉션으로 이동해야 합니다.
+ * 날짜가 다른 달로 바뀌면 문서를 새 월 경로로 옮긴다. 옛 문서 삭제와 새 문서 생성은
+ * 한 번의 writeBatch로 커밋되어 중간에 실패해도 두 문서가 함께 남지 않는다(D1).
+ *
+ * @returns 수정 후의 transactionId. 같은 달이면 입력과 같고, 달이 바뀌면 새 ID(D2)
  */
 export async function updateTransactionById(
   ledgerId: string,
   transactionId: string,
   updates: Partial<Omit<Transaction, 'id' | 'createdAt' | 'createdBy'>>,
   userId: string
-): Promise<void> {
+): Promise<string> {
   try {
     const monthKey = extractMonthKeyFromId(transactionId)
     if (!monthKey) {
@@ -336,126 +359,43 @@ export async function updateTransactionById(
 
     // transactionId에서 월 키 제거하여 실제 문서 ID 추출
     const docId = transactionId.replace(`${monthKey}_`, '')
+    const oldRef = doc(db, 'ledgers', ledgerId, 'transactions', monthKey, 'items', docId)
 
-    // 날짜가 변경되었는지 확인
     const newDate = updates.date
       ? updates.date instanceof Date
         ? updates.date
         : timestampToDate(updates.date)
       : null
-
     const newMonthKey = newDate ? getMonthKey(newDate) : null
 
-    if (newMonthKey && newMonthKey !== monthKey) {
-      // 날짜가 변경되어 다른 월로 이동해야 함
-      // 1. 기존 문서 읽기
-      const oldRef = doc(db, 'ledgers', ledgerId, 'transactions', monthKey, 'items', docId)
-      const oldSnap = await getDoc(oldRef)
+    const updateData = normalizeUpdateFields(updates as Record<string, unknown>)
+    if (newDate) updateData.date = newDate
 
-      if (!oldSnap.exists()) {
-        throw new Error('Transaction not found')
-      }
-
-      const oldData = oldSnap.data()
-
-      // 2. 새 위치에 문서 생성
-      const newTransactionsRef = collection(
-        db,
-        'ledgers',
-        ledgerId,
-        'transactions',
-        newMonthKey,
-        'items'
-      )
-
-      const newTransactionData: Record<string, unknown> = {
-        ...oldData,
-        ...updates,
-        date: newDate,
-        updatedBy: userId,
-        updatedAt: serverTimestamp(),
-      }
-
-      // null로 변환할 필드들
-      if (newTransactionData.paymentMethod1 === undefined) {
-        delete newTransactionData.paymentMethod1
-      } else if (
-        newTransactionData.paymentMethod1 === null ||
-        newTransactionData.paymentMethod1 === ''
-      ) {
-        newTransactionData.paymentMethod1 = null
-      }
-
-      if (newTransactionData.paymentMethod2 === undefined) {
-        delete newTransactionData.paymentMethod2
-      } else if (
-        newTransactionData.paymentMethod2 === null ||
-        newTransactionData.paymentMethod2 === ''
-      ) {
-        newTransactionData.paymentMethod2 = null
-      }
-
-      if (newTransactionData.memo === undefined) {
-        delete newTransactionData.memo
-      } else if (newTransactionData.memo === null || newTransactionData.memo === '') {
-        newTransactionData.memo = null
-      }
-
-      // createdAt, createdBy는 유지 (기존 데이터에서 가져옴)
-      // updatedAt은 새로 설정
-
-      const newDocRef = await addDoc(newTransactionsRef, newTransactionData)
-
-      // 3. 기존 문서 삭제
-      await deleteDoc(oldRef)
-
-      // 날짜 변경으로 인한 transactionId 변경은 호출자가 처리해야 함
-      // 여기서는 void를 반환하므로 별도로 처리 필요
-      console.warn(
-        `Transaction date changed from ${monthKey} to ${newMonthKey}. New transactionId: ${newMonthKey}_${newDocRef.id}`
-      )
-    } else {
+    if (!newMonthKey || newMonthKey === monthKey) {
       // 같은 월 내에서 수정
-      const transactionRef = doc(db, 'ledgers', ledgerId, 'transactions', monthKey, 'items', docId)
-
-      const updateData: Record<string, unknown> = {
-        ...updates,
-        updatedBy: userId,
-      }
-
-      // date가 Date 객체면 그대로 사용, 아니면 변환
-      if (updateData.date) {
-        updateData.date =
-          updateData.date instanceof Date
-            ? updateData.date
-            : timestampToDate(updateData.date as Date | Timestamp)
-      }
-
-      // null로 변환할 필드들
-      if (updateData.paymentMethod1 === undefined) {
-        delete updateData.paymentMethod1
-      } else if (updateData.paymentMethod1 === null || updateData.paymentMethod1 === '') {
-        updateData.paymentMethod1 = null
-      }
-
-      if (updateData.paymentMethod2 === undefined) {
-        delete updateData.paymentMethod2
-      } else if (updateData.paymentMethod2 === null || updateData.paymentMethod2 === '') {
-        updateData.paymentMethod2 = null
-      }
-
-      if (updateData.memo === undefined) {
-        delete updateData.memo
-      } else if (updateData.memo === null || updateData.memo === '') {
-        updateData.memo = null
-      }
-
-      // createdAt, createdBy는 수정하지 않음
-      delete updateData.createdAt
-      delete updateData.createdBy
-
-      await updateDoc(transactionRef, updateData)
+      await updateDoc(oldRef, { ...updateData, updatedBy: userId })
+      return transactionId
     }
+
+    // 다른 월로 이동: 기존 문서를 읽어 합친 뒤 batch 한 번으로 생성 + 삭제
+    const oldSnap = await getDoc(oldRef)
+    if (!oldSnap.exists()) {
+      throw new Error('Transaction not found')
+    }
+
+    const merged: Record<string, unknown> = { ...oldSnap.data(), ...updateData }
+    // 예전 수정(D3 이전)으로 문서에 들어간 id·ledgerId가 있으면 옮기면서 뺀다.
+    // createdAt·createdBy는 원본 값을 그대로 유지한다
+    delete merged.id
+    delete merged.ledgerId
+
+    const newRef = doc(collection(db, 'ledgers', ledgerId, 'transactions', newMonthKey, 'items'))
+    const batch = writeBatch(db)
+    batch.set(newRef, { ...merged, updatedBy: userId, updatedAt: serverTimestamp() })
+    batch.delete(oldRef)
+    await batch.commit()
+
+    return `${newMonthKey}_${newRef.id}`
   } catch (error) {
     console.error('거래내역 수정 실패:', error)
     throw error
