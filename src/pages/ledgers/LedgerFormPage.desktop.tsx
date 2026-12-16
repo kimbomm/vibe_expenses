@@ -3,9 +3,9 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Button } from '@/shared/ui/button'
 import { ArrowLeft } from 'lucide-react'
 import { LedgerFormContent } from '@/features/ledger-create'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import { useAuthStore } from '@/entities/user/model/store'
-import type { Ledger } from '@/shared/types'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import type { Ledger } from '@vibe/core/types'
 
 export function LedgerFormPageDesktop() {
   const { ledgerId } = useParams<{ ledgerId?: string }>()

@@ -10,7 +10,7 @@ import {
   AlertTriangle,
   Download,
 } from 'lucide-react'
-import { useImportCategory } from '../../model/useImportCategory'
+import { useImportCategory } from '@vibe/core/features/category-import/model/useImportCategory'
 
 interface ImportCategoryContentDesktopProps {
   ledgerId: string

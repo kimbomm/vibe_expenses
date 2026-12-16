@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { cn } from '@/shared/lib/utils'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
+import { cn } from '@vibe/core/lib/utils'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { SidebarNav } from './SidebarNav'
 import { useSidebarLedger } from '../model/useSidebarLedger'
 

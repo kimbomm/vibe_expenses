@@ -3,10 +3,10 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Button } from '@/shared/ui/button'
 import { ArrowLeft } from 'lucide-react'
 import { AssetFormContent } from '@/features/asset-create'
-import { useAssetStore } from '@/entities/asset/model/store'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import type { Asset } from '@/shared/types'
+import { useAssetStore } from '@vibe/core/entities/asset/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import type { Asset } from '@vibe/core/types'
 
 export function AssetFormPageDesktop() {
   const { ledgerId, assetId } = useParams<{

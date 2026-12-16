@@ -3,10 +3,10 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { Button } from '@/shared/ui/button'
 import { ArrowLeft } from 'lucide-react'
 import { TransactionFormContent } from '@/features/transaction-create'
-import { useTransactionStore } from '@/entities/transaction/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import { useAuthStore } from '@/entities/user/model/store'
-import type { Transaction } from '@/shared/types'
+import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import type { Transaction } from '@vibe/core/types'
 
 export function TransactionFormPageDesktop() {
   const { ledgerId, transactionId } = useParams<{

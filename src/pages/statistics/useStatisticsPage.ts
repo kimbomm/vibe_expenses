@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import { useTransactionStore } from '@/entities/transaction/model/store'
-import type { Transaction } from '@/shared/types'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
+import type { Transaction } from '@vibe/core/types'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
 

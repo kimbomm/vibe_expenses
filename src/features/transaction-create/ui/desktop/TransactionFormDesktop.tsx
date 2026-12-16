@@ -7,7 +7,7 @@ import {
   DialogClose,
 } from '@/shared/ui/dialog'
 import { TransactionFormContentDesktop } from './TransactionFormContentDesktop'
-import type { Transaction } from '@/shared/types'
+import type { Transaction } from '@vibe/core/types'
 
 interface TransactionFormDesktopProps {
   open: boolean

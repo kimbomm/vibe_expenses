@@ -1,7 +1,7 @@
 import { Button } from '@/shared/ui/button'
 import { MobileFullscreen } from '@/shared/ui/adaptive'
 import { TransactionFormContentMobile } from './TransactionFormContentMobile'
-import type { Transaction } from '@/shared/types'
+import type { Transaction } from '@vibe/core/types'
 
 interface TransactionFormMobileProps {
   open: boolean

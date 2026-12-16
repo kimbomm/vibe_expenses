@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useInvitationStore } from '@/entities/invitation/model/store'
-import { formatDateString } from '@/shared/lib/utils'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
+import { formatDateString } from '@vibe/core/lib/utils'
 import { User, Mail, ChevronRight } from 'lucide-react'
 
 export function SettingsPageDesktop() {

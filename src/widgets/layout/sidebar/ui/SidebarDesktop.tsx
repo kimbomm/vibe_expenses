@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { SidebarNav } from './SidebarNav'
 import { useSidebarLedger } from '../model/useSidebarLedger'
 

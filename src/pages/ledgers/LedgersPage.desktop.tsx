@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { Plus, Wallet, Users, Edit, Trash2, Settings2, Share2 } from 'lucide-react'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import { useAuthStore } from '@/entities/user/model/store'
-import { formatDateString } from '@/shared/lib/utils'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { formatDateString } from '@vibe/core/lib/utils'
 import { LedgerForm } from '@/features/ledger-create'
-import type { Ledger } from '@/shared/types'
+import type { Ledger } from '@vibe/core/types'
 
 export function LedgersPageDesktop() {
   const [formOpen, setFormOpen] = useState(false)

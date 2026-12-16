@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/ui/card'
-import { useAuthStore } from '@/entities/user/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
 
 export function LoginPageMobile() {
   const navigate = useNavigate()

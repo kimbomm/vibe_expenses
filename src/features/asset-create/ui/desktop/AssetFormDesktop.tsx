@@ -7,7 +7,7 @@ import {
   DialogClose,
 } from '@/shared/ui/dialog'
 import { AssetFormContentDesktop } from './AssetFormContentDesktop'
-import type { Asset } from '@/shared/types'
+import type { Asset } from '@vibe/core/types'
 
 interface AssetFormDesktopProps {
   open: boolean

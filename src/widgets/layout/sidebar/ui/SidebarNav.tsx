@@ -9,7 +9,7 @@ import {
   Settings2,
   Users,
 } from 'lucide-react'
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@vibe/core/lib/utils'
 
 const navigation = [
   {

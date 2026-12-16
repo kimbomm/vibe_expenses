@@ -3,8 +3,8 @@ import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { Select } from '@/shared/ui/select'
-import { useTransactionForm } from '../../model/useTransactionForm'
-import type { Transaction } from '@/shared/types'
+import { useTransactionForm } from '@vibe/core/features/transaction-create/model/useTransactionForm'
+import type { Transaction } from '@vibe/core/types'
 
 interface TransactionFormContentDesktopProps {
   ledgerId: string

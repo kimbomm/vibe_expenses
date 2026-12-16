@@ -1,7 +1,7 @@
 import { Adaptive } from '@/shared/ui/adaptive'
 import { AssetFormDesktop } from './desktop/AssetFormDesktop'
 import { AssetFormMobile } from './mobile/AssetFormMobile'
-import type { Asset } from '@/shared/types'
+import type { Asset } from '@vibe/core/types'
 
 interface AssetFormProps {
   open: boolean

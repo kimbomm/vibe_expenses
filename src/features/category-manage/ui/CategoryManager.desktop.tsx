@@ -3,9 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Plus, Edit, Trash2, ChevronDown, ChevronRight, Lock } from 'lucide-react'
-import { useCategoryStore } from '@/entities/category/model/store'
-import { isLiabilityCategory } from '@/shared/lib/utils/asset'
-import type { CategoryType } from '@/shared/types'
+import { useCategoryStore } from '@vibe/core/entities/category/model/store'
+import { isLiabilityCategory } from '@vibe/core/lib/utils/asset'
+import type { CategoryType } from '@vibe/core/types'
 
 const categoryLabels: Record<CategoryType, string> = {
   income: '수입 카테고리',

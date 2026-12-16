@@ -15,17 +15,17 @@ import {
   Copy,
 } from 'lucide-react'
 import { isSameDay, format } from 'date-fns'
-import { useTransactionStore } from '@/entities/transaction/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useLedgerPermission } from '@/shared/hooks/useLedgerPermission'
-import { formatCurrency, formatDateString } from '@/shared/lib/utils'
-import { cn } from '@/shared/lib/utils'
+import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
+import { formatCurrency, formatDateString } from '@vibe/core/lib/utils'
+import { cn } from '@vibe/core/lib/utils'
 import { CalendarView } from '@/widgets/transaction-calendar'
 import { TransactionForm } from '@/features/transaction-create'
 import { ImportTransactionModal } from '@/features/transaction-import'
 import { ExportTransactionModal } from '@/features/transaction-export'
-import type { Transaction } from '@/shared/types'
+import type { Transaction } from '@vibe/core/types'
 
 export function TransactionsPageDesktop() {
   const { ledgerId } = useParams()

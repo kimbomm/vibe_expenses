@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuthStore } from '@/entities/user/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
 
 interface ProtectedRouteProps {
   children: React.ReactNode

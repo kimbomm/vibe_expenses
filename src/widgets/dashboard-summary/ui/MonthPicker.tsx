@@ -3,9 +3,9 @@ import { Button } from '@/shared/ui/button'
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
-import { cn } from '@/shared/lib/utils'
-import type { Transaction } from '@/shared/types'
-import { getTransactionMonthKeys } from '@/entities/transaction/api/transactionApi'
+import { cn } from '@vibe/core/lib/utils'
+import type { Transaction } from '@vibe/core/types'
+import { getTransactionMonthKeys } from '@vibe/core/entities/transaction/api/transactionApi'
 
 interface MonthPickerProps {
   selectedMonth: string // YYYY-MM 형식

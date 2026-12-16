@@ -7,7 +7,7 @@ import {
   DialogClose,
 } from '@/shared/ui/dialog'
 import { LedgerFormContentDesktop } from './LedgerFormContentDesktop'
-import type { Ledger } from '@/shared/types'
+import type { Ledger } from '@vibe/core/types'
 
 interface LedgerFormDesktopProps {
   open: boolean

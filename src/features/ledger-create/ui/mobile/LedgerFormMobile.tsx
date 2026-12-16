@@ -1,7 +1,7 @@
 import { Button } from '@/shared/ui/button'
 import { MobileFullscreen } from '@/shared/ui/adaptive'
 import { LedgerFormContentMobile } from './LedgerFormContentMobile'
-import type { Ledger } from '@/shared/types'
+import type { Ledger } from '@vibe/core/types'
 
 interface LedgerFormMobileProps {
   open: boolean

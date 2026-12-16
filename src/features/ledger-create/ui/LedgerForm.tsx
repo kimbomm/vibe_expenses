@@ -1,7 +1,7 @@
 import { Adaptive } from '@/shared/ui/adaptive'
 import { LedgerFormDesktop } from './desktop/LedgerFormDesktop'
 import { LedgerFormMobile } from './mobile/LedgerFormMobile'
-import type { Ledger } from '@/shared/types'
+import type { Ledger } from '@vibe/core/types'
 
 interface LedgerFormProps {
   open: boolean

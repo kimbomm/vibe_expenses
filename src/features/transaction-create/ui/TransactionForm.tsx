@@ -1,7 +1,7 @@
 import { Adaptive } from '@/shared/ui/adaptive'
 import { TransactionFormDesktop } from './desktop/TransactionFormDesktop'
 import { TransactionFormMobile } from './mobile/TransactionFormMobile'
-import type { Transaction } from '@/shared/types'
+import type { Transaction } from '@vibe/core/types'
 
 interface TransactionFormProps {
   open: boolean

@@ -1,7 +1,7 @@
 import { Adaptive } from '@/shared/ui/adaptive'
 import { TransactionFormContentDesktop } from './desktop/TransactionFormContentDesktop'
 import { TransactionFormContentMobile } from './mobile/TransactionFormContentMobile'
-import type { Transaction } from '@/shared/types'
+import type { Transaction } from '@vibe/core/types'
 
 interface TransactionFormContentProps {
   ledgerId: string

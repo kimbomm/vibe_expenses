@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react'
 import { Card } from '@/shared/ui/card'
 import { Label } from '@/shared/ui/label'
 import { Select } from '@/shared/ui/select'
-import type { DateFilterState, DateFilterType } from '@/shared/lib/export/transactionExporter'
-import { getDateRangeFromTransactions } from '@/shared/lib/export/dateUtils'
-import { getTransactionMonthKeys } from '@/entities/transaction/api/transactionApi'
-import type { Transaction } from '@/shared/types'
+import type { DateFilterState, DateFilterType } from '@vibe/core/lib/export/transactionExporter'
+import { getDateRangeFromTransactions } from '@vibe/core/lib/export/dateUtils'
+import { getTransactionMonthKeys } from '@vibe/core/entities/transaction/api/transactionApi'
+import type { Transaction } from '@vibe/core/types'
 
 interface DateFilterSelectorProps {
   filter: DateFilterState
@@ -92,7 +92,7 @@ export function DateFilterSelector({
           } else {
             console.warn('Store에 transactions가 없습니다. transactionStore에서 직접 조회 시도')
             // transactionStore에서 직접 조회 시도
-            const { useTransactionStore } = await import('@/entities/transaction/model/store')
+            const { useTransactionStore } = await import('@vibe/core/entities/transaction/model/store')
 
             const storeTransactions = useTransactionStore.getState().transactions[ledgerId] || []
             if (storeTransactions.length > 0) {

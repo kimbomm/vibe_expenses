@@ -9,7 +9,7 @@ import {
   Loader2,
   Download,
 } from 'lucide-react'
-import { useImportTransaction } from '../../model/useImportTransaction'
+import { useImportTransaction } from '@vibe/core/features/transaction-import/model/useImportTransaction'
 
 interface ImportTransactionContentDesktopProps {
   ledgerId: string

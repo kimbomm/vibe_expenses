@@ -2,11 +2,11 @@ import { useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { Mail, Check, X, Clock, CheckCircle, XCircle, Users, Loader2 } from 'lucide-react'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useInvitationStore } from '@/entities/invitation/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import { formatDateString } from '@/shared/lib/utils'
-import type { MemberRole } from '@/shared/types'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { formatDateString } from '@vibe/core/lib/utils'
+import type { MemberRole } from '@vibe/core/types'
 
 export function InvitationsPageMobile() {
   const { user } = useAuthStore()

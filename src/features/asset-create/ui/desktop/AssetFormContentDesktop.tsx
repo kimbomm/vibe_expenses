@@ -2,8 +2,8 @@ import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { Select } from '@/shared/ui/select'
-import { useAssetForm } from '../../model/useAssetForm'
-import type { Asset } from '@/shared/types'
+import { useAssetForm } from '@vibe/core/features/asset-create/model/useAssetForm'
+import type { Asset } from '@vibe/core/types'
 
 interface AssetFormContentDesktopProps {
   ledgerId: string

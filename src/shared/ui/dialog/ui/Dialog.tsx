@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { X } from 'lucide-react'
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@vibe/core/lib/utils'
 import { Button } from '@/shared/ui/button'
 
 interface DialogProps {

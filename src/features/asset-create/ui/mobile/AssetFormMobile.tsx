@@ -1,7 +1,7 @@
 import { Button } from '@/shared/ui/button'
 import { MobileFullscreen } from '@/shared/ui/adaptive'
 import { AssetFormContentMobile } from './AssetFormContentMobile'
-import type { Asset } from '@/shared/types'
+import type { Asset } from '@vibe/core/types'
 
 interface AssetFormMobileProps {
   open: boolean

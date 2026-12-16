@@ -1,7 +1,7 @@
 import { Adaptive } from '@/shared/ui/adaptive'
 import { AssetFormContentDesktop } from './desktop/AssetFormContentDesktop'
 import { AssetFormContentMobile } from './mobile/AssetFormContentMobile'
-import type { Asset } from '@/shared/types'
+import type { Asset } from '@vibe/core/types'
 
 interface AssetFormContentProps {
   ledgerId: string

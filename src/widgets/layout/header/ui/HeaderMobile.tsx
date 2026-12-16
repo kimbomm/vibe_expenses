@@ -2,9 +2,9 @@ import { useEffect, useMemo } from 'react'
 import { Menu, LogOut, Mail, Search } from 'lucide-react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Button } from '@/shared/ui/button'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useInvitationStore } from '@/entities/invitation/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 
 interface HeaderMobileProps {
   onMenuClick?: () => void

@@ -4,7 +4,7 @@ import { CategoryManagerMobile } from './CategoryManager.mobile'
 
 interface CategoryManagerProps {
   ledgerId: string
-  type: import('@/shared/types').CategoryType
+  type: import('@vibe/core/types').CategoryType
 }
 
 export function CategoryManager({ ledgerId, type }: CategoryManagerProps) {

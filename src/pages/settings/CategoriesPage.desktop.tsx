@@ -3,9 +3,9 @@ import { useParams } from 'react-router-dom'
 import { Button } from '@/shared/ui/button'
 import { Upload } from 'lucide-react'
 import { CategoryManager } from '@/features/category-manage'
-import { useCategoryStore } from '@/entities/category/model/store'
+import { useCategoryStore } from '@vibe/core/entities/category/model/store'
 import { ImportCategoryModal } from '@/features/category-import'
-import { useLedgerPermission } from '@/shared/hooks/useLedgerPermission'
+import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 
 export function CategoriesPageDesktop() {
   const { ledgerId } = useParams<{ ledgerId: string }>()

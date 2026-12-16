@@ -12,7 +12,7 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { Select } from '@/shared/ui/select'
 import { Mail, UserPlus } from 'lucide-react'
-import type { MemberRole } from '@/shared/types'
+import type { MemberRole } from '@vibe/core/types'
 
 interface InviteMemberModalProps {
   open: boolean

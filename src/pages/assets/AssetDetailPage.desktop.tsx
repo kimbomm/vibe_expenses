@@ -3,13 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 import { ArrowLeft, Edit } from 'lucide-react'
-import { useAssetStore } from '@/entities/asset/model/store'
-import { useLedgerStore } from '@/entities/ledger/model/store'
-import { useAuthStore } from '@/entities/user/model/store'
-import { useLedgerPermission } from '@/shared/hooks/useLedgerPermission'
-import { formatCurrency } from '@/shared/lib/utils'
-import type { Asset } from '@/shared/types'
-import { ROUTES } from '@/shared/config/routes'
+import { useAssetStore } from '@vibe/core/entities/asset/model/store'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
+import { formatCurrency } from '@vibe/core/lib/utils'
+import type { Asset } from '@vibe/core/types'
+import { ROUTES } from '@vibe/core/config/routes'
 import { AssetForm } from '@/features/asset-create'
 
 export function AssetDetailPageDesktop() {
@@ -214,7 +214,7 @@ export function AssetDetailPageDesktop() {
   )
 }
 
-function getLogTypeLabel(type: import('@/entities/asset/model/types').AssetLogType): string {
+function getLogTypeLabel(type: import('@vibe/core/entities/asset/model/types').AssetLogType): string {
   switch (type) {
     case 'created':
       return '생성'
