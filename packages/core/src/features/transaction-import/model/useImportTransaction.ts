@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react'
-import { parseExcelFile } from '../../../lib/import/excelParser'
 import {
   validateTransactionRows,
   type ImportRow,
@@ -94,6 +93,8 @@ export function useImportTransaction({ ledgerId, onCancel }: UseImportTransactio
 
     setParsing(true)
     try {
+      // xlsx는 파일을 고른 뒤에만 내려받는다
+      const { parseExcelFile } = await import('../../../lib/import/excelParser')
       const rows = await parseExcelFile(file)
       setParsedRows(rows)
     } catch (error) {

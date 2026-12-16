@@ -124,5 +124,17 @@ for (const name of ['mobile', 'desktop']) {
   const total = extra.reduce((sum, f) => sum + size(f), 0)
   console.log(`[check-shells] ${name} 대시보드 진입 시 추가 JS: ${extra.length}개, ${kb(total)}`)
 }
+
+// xlsx 검사: 목록·대시보드 등 일반 화면이 xlsx 청크를 정적으로 받으면 안 된다(내보내기·가져오기 동작 때 동적으로 받는다)
+const xlsxKey = Object.keys(manifest).find((k) => manifest[k].file.includes('/xlsx-'))
+if (xlsxKey) {
+  for (const k of Object.keys(manifest)) {
+    if (!/pages\/.*Page\.(desktop|mobile)\.tsx$/.test(k)) continue
+    if (staticClosure(k).has(xlsxKey)) {
+      console.error(`[check-shells] 실패: ${srcOf(k)} 가 xlsx 청크를 정적으로 가져옵니다`)
+      failed = true
+    }
+  }
+}
 if (failed) process.exit(1)
 console.log('[check-shells] 통과: 두 셸 청크는 서로의 정적 의존에 없습니다')

@@ -6,7 +6,6 @@ import {
   generateAssetExportFilename,
   type AssetExportOptions,
 } from '../../../lib/export/assetExporter'
-import { generateExcel, downloadExcel } from '../../../lib/export/excelGenerator'
 import { useAssetStore } from '../../../entities/asset/model/store'
 import type { Asset, AssetLog } from '../../../types'
 
@@ -49,6 +48,8 @@ export function useExportAsset({ ledgerId, onCancel }: UseExportAssetOptions) {
       const formattedAssets = exportAssets.map((asset) => formatAssetForExport(asset))
       const filename = generateAssetExportFilename(options.includeLogs)
       const headers = getAssetExportHeaders()
+      // xlsx는 내보내기를 누를 때만 내려받는다
+      const { generateExcel, downloadExcel } = await import('../../../lib/export/excelGenerator')
       const blob = generateExcel(formattedAssets, headers, '자산현황')
       downloadExcel(blob, filename)
 
