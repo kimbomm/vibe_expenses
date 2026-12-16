@@ -15,7 +15,7 @@ pnpm emulators          # 터미널 1: Auth(9099) + Firestore(8089)
 pnpm dev:web:emulator   # 터미널 2: vite --mode emulator
 ```
 
-에뮬레이터 데이터는 종료하면 사라진다. 포트가 다른 프로세스와 겹치면 `.env.emulator.local`에 `VITE_EMULATOR_AUTH_PORT`, `VITE_EMULATOR_FIRESTORE_PORT`를 적고 `firebase.json` 포트도 맞춘다.
+에뮬레이터 데이터는 종료하면 사라진다. 포트가 다른 프로세스와 겹치면 `.env.emulator.local`에 `VITE_EMULATOR_AUTH_PORT`, `VITE_EMULATOR_FIRESTORE_PORT`를 적고 `firebase.json` 포트도 맞춘다. 단 `firebase.json` 포트 변경은 로컬에서만 하고 커밋하지 않는다. 커밋하면 `pnpm test:rules`와 다른 사람의 에뮬레이터 설정이 함께 바뀐다.
 
 ## 테스트 계정 로그인
 
