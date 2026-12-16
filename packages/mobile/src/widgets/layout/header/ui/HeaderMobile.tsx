@@ -59,7 +59,7 @@ export function HeaderMobile({ onMenuClick }: HeaderMobileProps) {
             onClick={handleLogoClick}
             className="text-xl font-bold text-primary-ink transition-opacity hover:opacity-80"
           >
-            Vibe
+            한지갑
           </button>
         </div>
 

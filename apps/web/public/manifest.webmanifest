@@ -1,7 +1,7 @@
 {
-  "name": "vibe",
-  "short_name": "vibe",
-  "description": "vibe 재무 관리 PWA",
+  "name": "한지갑 - 함께 쓰는 가계부",
+  "short_name": "한지갑",
+  "description": "가족·커플·룸메이트가 한 가계부를 실시간으로 함께 쓰는 공유 가계부",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#EEF3FF",
