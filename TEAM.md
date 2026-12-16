@@ -23,8 +23,8 @@ CEO (사용자) ─ 방향 · 우선순위 · 최종 승인 · 배포
 |---|---|---|---|---|
 | pm | 명세 · 수용 기준 · 우선순위 · 문서 동기화 | ✕ (문서만) | `docs/specs/`, 루트 `*.md` | sonnet |
 | designer | 화면 설계 · 디자인 토큰 · 광고 위치 | ✕ | `docs/design/` | sonnet |
-| frontend | 화면 · 기능 · PWA · 구조 작업 | ○ | `src/`, `public/` | sonnet |
-| firebase-security | 규칙 · 암호화 · 데이터 모델 · 푸시 · 비용 | ○ | `firestore.rules`, `src/entities/*/api`, `src/shared/lib/crypto` | opus |
+| frontend | 화면 · 기능 · PWA · 구조 작업 | ○ | `apps/`, `packages/` | sonnet |
+| firebase-security | 규칙 · 암호화 · 데이터 모델 · 푸시 · 비용 | ○ | `firestore.rules`, `packages/core/src/entities/*/api`, `packages/core/src/crypto` | opus |
 | qa | 테스트 · 리뷰 · 재현 | 테스트 코드만 | 테스트 파일, 리뷰 보고 | sonnet |
 | growth | 광고 · 설치 유도 · 지표 | ✕ | `docs/growth/` | sonnet |
 

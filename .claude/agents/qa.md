@@ -11,9 +11,9 @@ model: sonnet
 - 검증할 작업의 명세(`docs/specs/`)와 수용 기준
 
 ## 테스트 도입 순서
-1. **Vitest 설정**: Vite 설정(`vite.config.ts`)과 경로 별칭(`@/`)을 재사용하고 `package.json`에 `test` 스크립트를 추가한다
-2. **암호화**: `src/shared/lib/crypto/encryption.ts`의 암호화·복호화 왕복, 잘못된 키, 빈 값
-3. **거래·자산 API**: `src/entities/transaction/api/transactionApi.ts`, `src/entities/asset/api/assetApi.ts`의 월 경계 이동(문서 재배치), 암호화 필드 처리
+1. **Vitest 설정**: Vite 설정(`apps/web/vite.config.ts`)을 재사용하고 `package.json`에 `test` 스크립트를 추가한다
+2. **암호화**: `packages/core/src/crypto/encryption.ts`의 암호화·복호화 왕복, 잘못된 키, 빈 값
+3. **거래·자산 API**: `packages/core/src/entities/transaction/api/transactionApi.ts`, `packages/core/src/entities/asset/api/assetApi.ts`의 월 경계 이동(문서 재배치), 암호화 필드 처리
 4. **보안 규칙**: Firebase 에뮬레이터와 `@firebase/rules-unit-testing`으로 owner/editor/viewer/비멤버/비로그인별 허용·거부 확인. 사례는 firebase-security가 정리한 것을 쓴다
 5. 핵심 사용자 흐름 e2e는 위 항목이 끝난 뒤 제안한다
 

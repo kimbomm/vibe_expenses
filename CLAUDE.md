@@ -13,16 +13,36 @@ pnpm format       # Prettier
 
 배포(`pnpm deploy`, `firebase deploy`)는 실행하지 않는다. CEO가 직접 한다.
 
+## 저장소 구조 (모노레포 1단계 이후)
+
+pnpm workspace + Turborepo. 내부 패키지는 Just-in-Time(소스 직접 노출, `apps/web`의 Vite가 컴파일)이라 패키지 안에서 `@/` 별칭을 쓰지 않고 상대경로를 쓴다. 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md), 계획은 `docs/specs/monorepo-migration.md`.
+
+```text
+apps/web            # 앱 엔트리, 라우터, 페이지 진입(Adaptive), index.html, public(PWA), vite·tailwind 설정
+packages/core       # entities, crypto, firebase, hooks, lib(export/import/utils), config, features/*/model
+packages/desktop    # PC 화면·기능·위젯 UI (*.desktop.tsx, ui/desktop)
+packages/mobile     # 모바일 화면·기능·위젯 UI (*.mobile.tsx, ui/mobile)
+packages/ui-desktop # 공통 컴포넌트 button, card, dialog, input, label, select (+ shared-ui). 모바일도 임시 사용
+packages/ui-mobile  # 모바일 전용 컴포넌트 (MobileFullscreen)
+packages/tokens     # 색·폰트·radius 토큰 (theme.css, tailwind-theme.js)
+packages/config     # tsconfig 베이스, Tailwind 프리셋, ESLint 베이스
+```
+
+- 패키지 의존: `apps/web → desktop, mobile → core, ui-*, tokens`. desktop과 mobile, ui-desktop과 ui-mobile은 서로 가져다 쓰지 않는다(ESLint `no-restricted-imports`로 강제. 예외: ui-mobile이 ui-desktop의 Button을 3단계까지 임시 사용)
+- 패키지 소스를 쓰는 곳은 `apps/web/tailwind.config.js`의 `content`에 경로가 있어야 클래스가 CSS에 들어간다
+- 환경변수 `.env`는 저장소 루트에 둔다(`apps/web/vite.config.ts`의 `envDir`)
+- 빌드는 `pnpm build`(`turbo run build`), 산출물은 `apps/web/dist`. `firebase.json`의 `hosting.public`도 같은 경로
+
 ## 코드 규칙
 
 - **FSD 레이어**: `app → pages → widgets → features → entities → shared`. 아래 레이어만 가져다 쓴다
-- **PC/모바일 분리** (기준 768px, `src/shared/config/breakpoints.ts`)
+- **PC/모바일 분리** (기준 768px, `apps/web/src/shared/config/breakpoints.ts`)
   - 페이지: `XxxPage.tsx`(진입) + `XxxPage.desktop.tsx` + `XxxPage.mobile.tsx`
   - 기능·위젯 UI: `ui/desktop/*`, `ui/mobile/*`
-  - 진입 컴포넌트는 `src/shared/ui/adaptive`의 `Adaptive`로 한쪽만 렌더링, 공통 로직은 `model/use*.ts` 훅
-- **상태**: 도메인 데이터는 `src/entities/*/model/store.ts`에서 Firestore 조회와 캐시
-- **권한**: UI는 `src/shared/hooks/useLedgerPermission.ts`, 서버는 `firestore.rules`
-- **암호화**: 거래 `amount`·`description`·`memo`, 자산 `name`·`balance`·`memo`, 자산 이력 금액·설명은 `src/shared/lib/crypto/encryption.ts`로 암호화해 저장. 복호화한 값을 로그·분석·광고·푸시 문구로 보내지 않는다
+  - 진입 컴포넌트는 `apps/web/src/shared/ui/adaptive`의 `Adaptive`로 한쪽만 렌더링, 공통 로직은 `model/use*.ts` 훅
+- **상태**: 도메인 데이터는 `packages/core/src/entities/*/model/store.ts`에서 Firestore 조회와 캐시
+- **권한**: UI는 `packages/core/src/hooks/useLedgerPermission.ts`, 서버는 `firestore.rules`
+- **암호화**: 거래 `amount`·`description`·`memo`, 자산 `name`·`balance`·`memo`, 자산 이력 금액·설명은 `packages/core/src/crypto/encryption.ts`로 암호화해 저장. 복호화한 값을 로그·분석·광고·푸시 문구로 보내지 않는다
 - **조회 비용**: 거래는 `ledgers/{id}/transactions/{YYYY-MM}/items` 월 단위로 조회한다
 - **포맷**: 세미콜론 없음, 작은따옴표, 100자 (`.prettierrc`)
 

@@ -20,6 +20,6 @@ model: sonnet
 3. **문서 동기화**: 구현이 끝나면 `PROJECT_PLAN.md`, `DEVELOPMENT_STATUS.md`, `README.md`의 해당 부분을 코드 기준으로 고친다. 추측으로 쓰지 말고 코드를 확인한 뒤 쓴다
 
 ## 규칙
-- 소스 코드(`src/`, `firestore.rules`, 설정 파일)는 수정하지 않는다. 문서(`*.md`)만 수정한다
+- 소스 코드(`apps/`, `packages/`, `firestore.rules`, 설정 파일)는 수정하지 않는다. 문서(`*.md`)만 수정한다
 - 결과는 COO에게 짧게 보고한다. 결론, 작성하거나 수정한 파일, CEO가 결정해야 할 것 순서로 쓴다
 - 한국어로 쓴다

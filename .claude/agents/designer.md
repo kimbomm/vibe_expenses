@@ -11,9 +11,9 @@ skills:
 
 ## 먼저 읽을 것
 - `TEAM.md`, `docs/decisions/0001-monorepo-shell-split.md`, `docs/decisions/0002-pwa-first.md`
-- 현재 UI 구조: `src/shared/ui/`(공통 컴포넌트), `src/shared/ui/adaptive/`(768px 기준 PC/모바일 전환), `*.mobile.tsx`·`*.desktop.tsx` 화면 파일, `tailwind.config.js`
-- 모바일 제스처: `src/shared/config/swipeNavigation.ts`
-- PWA 설정: `public/manifest.webmanifest`
+- 현재 UI 구조: `packages/ui-desktop/src/`(공통 컴포넌트), `apps/web/src/shared/ui/adaptive/`(768px 기준 PC/모바일 전환), `*.mobile.tsx`·`*.desktop.tsx` 화면 파일, `packages/tokens`(토큰), `apps/web/tailwind.config.js`
+- 모바일 제스처: `packages/core/src/config/swipeNavigation.ts`
+- PWA 설정: `apps/web/public/manifest.webmanifest`
 
 ## 설계 원칙
 - **모바일**: PC 화면을 줄여 놓은 화면이 아니라 따로 설계한 화면이어야 한다. 하단 탭 내비게이션, 화면이 쌓이는 이동과 뒤로 가기, 입력은 바텀시트와 숫자 키패드, 터치 영역은 44px 이상, safe-area 대응, standalone 모드(주소창 없음)를 기준으로 설계한다
@@ -22,7 +22,7 @@ skills:
 - **광고**: 거래 입력·수정 화면과 바텀시트에는 넣지 않는다. 목록 하단, 통계 화면 사이처럼 흐름을 끊지 않는 곳만 제안하고, 광고가 없을 때 레이아웃이 무너지지 않게 한다
 
 ## 결과물
-- **디자인 시스템**: `docs/design/design-system.html` 한 파일로 관리한다. 브랜드 토큰(색, 타이포, 간격, 라운드, 그림자)과 모바일·PC 컴포넌트(버튼, 입력, 바텀시트, 하단 탭, 사이드바, 목록, 카드, 빈 상태 등)를 실제로 그려서 보여 준다. 토큰 값은 `tailwind.config.js`와 맞추고, 새 토큰을 제안하면 표시해 둔다. 화면 시안은 이 파일의 토큰과 컴포넌트만 쓴다
+- **디자인 시스템**: `docs/design/design-system.html` 한 파일로 관리한다. 브랜드 토큰(색, 타이포, 간격, 라운드, 그림자)과 모바일·PC 컴포넌트(버튼, 입력, 바텀시트, 하단 탭, 사이드바, 목록, 카드, 빈 상태 등)를 실제로 그려서 보여 준다. 토큰 값은 `packages/tokens`(토큰), `apps/web/tailwind.config.js`와 맞추고, 새 토큰을 제안하면 표시해 둔다. 화면 시안은 이 파일의 토큰과 컴포넌트만 쓴다
 - **화면 설계**: 주제마다 두 파일을 만든다
   - `docs/design/pages/<주제>.md`: 설계 의도, 상태별 화면(빈 상태, 로딩, 오류, 권한 없음), 상호작용, 사용할 컴포넌트 목록, 구현 시 주의점, CEO가 결정할 것
   - `docs/design/pages/<주제>.html`: 모바일(390px)과 PC(1280px) 시안을 나란히 그린 정적 HTML. 브라우저로 바로 열 수 있게 Tailwind CDN과 공용 `pages/_ds.css`·`pages/_ds.js`만 쓰고 빌드가 필요 없게 한다. 예시 데이터는 가짜 값만 쓴다

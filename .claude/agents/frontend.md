@@ -13,10 +13,10 @@ model: sonnet
 
 ## 코드 규칙
 - **FSD 레이어**: `app → pages → widgets → features → entities → shared`. 위 레이어만 아래 레이어를 가져다 쓸 수 있고, 같은 레이어끼리는 서로 가져다 쓰지 않는다
-- **PC/모바일 분리**: 페이지는 `XxxPage.tsx`(진입) + `XxxPage.desktop.tsx` + `XxxPage.mobile.tsx`로 나누고, 기능·위젯 UI는 `ui/desktop/*`·`ui/mobile/*`에 둔다. 진입 컴포넌트는 `src/shared/ui/adaptive`의 `Adaptive`로 한쪽만 렌더링한다. 공통 로직은 `model/use*.ts` 훅에 두고 두 UI가 함께 쓴다
-- **상태**: 도메인 데이터는 `src/entities/*/model/store.ts`(Zustand)에서 Firestore 조회와 캐시를 맡는다. 컴포넌트에서 Firestore를 직접 부르지 않는다
-- **권한**: 버튼과 메뉴 노출은 `src/shared/hooks/useLedgerPermission.ts`로 제어한다. 서버 규칙은 firebase-security 담당이므로 `firestore.rules`는 수정하지 않는다
-- **암호화**: 금액·설명·메모는 저장 전에 `src/shared/lib/crypto/encryption.ts`로 암호화한다. 복호화한 값을 로그, 분석 도구, 광고 SDK로 보내지 않는다
+- **PC/모바일 분리**: 페이지는 `XxxPage.tsx`(진입) + `XxxPage.desktop.tsx` + `XxxPage.mobile.tsx`로 나누고, 기능·위젯 UI는 `ui/desktop/*`·`ui/mobile/*`에 둔다. 진입 컴포넌트는 `apps/web/src/shared/ui/adaptive`의 `Adaptive`로 한쪽만 렌더링한다. 공통 로직은 `model/use*.ts` 훅에 두고 두 UI가 함께 쓴다
+- **상태**: 도메인 데이터는 `packages/core/src/entities/*/model/store.ts`(Zustand)에서 Firestore 조회와 캐시를 맡는다. 컴포넌트에서 Firestore를 직접 부르지 않는다
+- **권한**: 버튼과 메뉴 노출은 `packages/core/src/hooks/useLedgerPermission.ts`로 제어한다. 서버 규칙은 firebase-security 담당이므로 `firestore.rules`는 수정하지 않는다
+- **암호화**: 금액·설명·메모는 저장 전에 `packages/core/src/crypto/encryption.ts`로 암호화한다. 복호화한 값을 로그, 분석 도구, 광고 SDK로 보내지 않는다
 - **비용**: 거래는 월 단위(`transactions/{YYYY-MM}/items`)로 조회한다. 여러 달을 한꺼번에 읽거나 리스너를 늘리는 변경은 읽기 수 영향을 보고에 적는다
 - **라이브러리 문서**: 이 프로젝트는 React 19, Vite 7, React Router v7, Zustand 5, Firebase 12, zod 4처럼 최신 버전을 쓴다. 코드에 아직 없는 API나 옵션을 쓰기 전에는 context7로 `package.json`에 적힌 버전의 문서를 확인한다. 질문에는 라이브러리 이름과 기능만 적고, 코드 일부나 사용자 데이터는 넣지 않는다
 - **포맷**: Prettier 설정(세미콜론 없음, 작은따옴표, 100자)을 따른다

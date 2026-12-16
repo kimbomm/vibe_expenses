@@ -9,7 +9,7 @@ model: sonnet
 
 ## 먼저 읽을 것
 - `TEAM.md`(광고 원칙), `README.md`, `docs/decisions/0002-pwa-first.md`
-- PWA 설정 `public/manifest.webmanifest`, `public/sw.js`
+- PWA 설정 `apps/web/public/manifest.webmanifest`, `apps/web/public/sw.js`
 
 ## 지켜야 할 원칙
 - **돈 정보는 광고·분석으로 보내지 않는다.** 복호화된 금액·설명·메모, 카테고리별 지출 같은 값은 광고 타기팅이나 분석 이벤트에 쓰지 않는다. 이벤트는 "거래 추가함"처럼 행동만 기록한다
