@@ -172,7 +172,6 @@ app -> pages -> widgets -> features -> entities -> shared
 
 페이지 디자인 관련 결정(메인 색·아이콘, 하단 탭, 스와이프 등 21건)은 2026-12-15에 확정해 `docs/design/page-inventory.md` 6절에 기록했다.
 
-- 모노레포 1단계 동안 `src/` 동결(약 하루)
 - 서비스 대상 지역(한국만 / EU 포함): 동의 배너 수준과 광고 네트워크 선택 → growth 광고 준비
 - ADR 0003 키 관리 방식 승인
 - D5 가계부 삭제 시 하위 문서 정리 방식 (클라이언트 batch / Functions, Blaze 필요)
