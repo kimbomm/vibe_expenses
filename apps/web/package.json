@@ -1,0 +1,25 @@
+{
+  "name": "@vibe/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:check": "tsc -b && vite build",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vibe/core": "workspace:*",
+    "@vibe/desktop": "workspace:*",
+    "@vibe/mobile": "workspace:*",
+    "@vibe/tokens": "workspace:*",
+    "@vibe/ui-desktop": "workspace:*",
+    "@vibe/ui-mobile": "workspace:*"
+  },
+  "devDependencies": {
+    "@vibe/config": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5"
+  }
+}

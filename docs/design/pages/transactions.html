@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>내역(거래 내역·검색) 시안 - Vibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>내역</b><span class="meta">모바일 390 · PC 1280 · 예시 데이터는 가짜 값</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+<main class="doc-wrap">
+
+<section class="doc-sec">
+  <h2>모바일 내역</h2>
+  <p>월 캘린더 → 날짜 상세(쌓이는 화면) → 거래 행. 행은 탭하면 상세 시트, 왼쪽으로 밀면 복사·수정·삭제가 드러납니다. 날짜 이동은 앱 바 화살표만 씁니다(날짜 스와이프 없음). 검색은 앱 바 아이콘에서 들어가는 쌓이는 화면.</p>
+  <div class="gallery">
+
+  <!-- 1 캘린더 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ledgerbtn"><span>내역</span></button><span class="flex-1"></span>
+      <button class="ibtn" aria-label="거래 검색"><svg class="ic"><use href="#i-search"/></svg></button>
+      <button class="ibtn" aria-label="설정"><span class="avatar">지</span></button></div>
+    <div class="body">
+      <div class="px-4"><div class="seg" style="grid-template-columns:1fr 1fr" role="radiogroup" aria-label="보기 방식"><span role="radio" aria-checked="true">캘린더</span><span role="radio" aria-checked="false">목록</span></div></div>
+      <div class="flex items-center justify-between px-2 h-12">
+        <button class="ibtn" aria-label="이전 달"><svg class="ic"><use href="#i-chevL"/></svg></button>
+        <div class="text-center"><b class="text-[16px]">2026년 12월</b><div class="meta text-[12px] tnum">수입 3,200,000 · 지출 1,284,500</div></div>
+        <button class="ibtn" aria-label="다음 달"><svg class="ic"><use href="#i-chevR"/></svg></button>
+      </div>
+      <div class="chips px-4 pb-2"><button class="cchip" aria-pressed="true">전체</button><button class="cchip"><span class="avatar sm">지</span>지은</button><button class="cchip"><span class="avatar sm">민</span>민수</button></div>
+      <div class="cal px-0">
+        <div class="wd" style="color:hsl(var(--expense))">일</div><div class="wd">월</div><div class="wd">화</div><div class="wd">수</div><div class="wd">목</div><div class="wd">금</div><div class="wd">토</div>
+        <div class="dd"></div><div class="dd"></div><div class="dd"><b>1</b><small class="e">1.2만</small></div><div class="dd"><b>2</b></div><div class="dd"><b>3</b><small class="e">4.5만</small></div><div class="dd"><b>4</b><small class="e">8.5천</small></div><div class="dd"><b>5</b><small class="e">2.3만</small></div>
+        <div class="dd"><b>6</b></div><div class="dd"><b>7</b><small class="e">1.5만</small></div><div class="dd"><b>8</b><small class="e">6.2만</small></div><div class="dd"><b>9</b><small class="e">32만</small></div><div class="dd"><b>10</b><small class="i">+320만</small></div><div class="dd"><b>11</b></div><div class="dd"><b>12</b></div>
+        <div class="dd"><b>13</b></div><div class="dd"><b>14</b><small class="e">5.5만</small></div><div class="dd today"><b>15</b><small class="e">3.8만</small></div><div class="dd"><b>16</b></div><div class="dd"><b>17</b></div><div class="dd"><b>18</b></div><div class="dd"><b>19</b></div>
+        <div class="dd"><b>20</b></div><div class="dd"><b>21</b></div><div class="dd"><b>22</b></div><div class="dd"><b>23</b></div><div class="dd"><b>24</b></div><div class="dd"><b>25</b></div><div class="dd"><b>26</b></div>
+        <div class="dd"><b>27</b></div><div class="dd"><b>28</b></div><div class="dd"><b>29</b></div><div class="dd"><b>30</b></div><div class="dd"><b>31</b></div>
+      </div>
+    </div>
+    <button class="fab" aria-label="거래 추가"><svg class="ic"><use href="#i-plus"/></svg></button>
+    <nav class="tabbar"><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-home"/></svg></span>홈</a><a class="tab" aria-current="page"><span class="tpill"><svg class="ic"><use href="#i-list"/></svg></span>내역</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-chart"/></svg></span>통계</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-wallet"/></svg></span>자산</a></nav>
+    <div class="hi"></div>
+  </div><figcaption>내역 탭 루트. 스크롤 영역 끝은 FAB 높이 + 16px 이상 비워 마지막 항목이 가려지지 않게 함</figcaption></figure>
+
+  <!-- 2 날짜 상세 + 스와이프 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn" aria-label="뒤로"><svg class="ic"><use href="#i-back"/></svg></button><div class="t text-center">12월 15일 화요일</div><button class="ibtn" aria-label="이전 날"><svg class="ic"><use href="#i-chevL"/></svg></button><button class="ibtn" aria-label="다음 날"><svg class="ic"><use href="#i-chevR"/></svg></button></div>
+    <div class="body">
+      <div class="gh"><span>3건</span><span class="tnum">지출 −97,800원</span></div>
+      <div class="swipe open"><div class="fg"><div class="row"><span class="cat" style="--c:var(--c3)">외</span><div class="m"><div class="d">외식</div><div class="s">식비 · 신한카드 · <span class="avatar sm" style="display:inline-grid;vertical-align:middle">지</span> 지은</div></div><div class="a">−38,000원</div></div></div>
+        <div class="acts"><button class="cp" aria-label="복사"><svg class="ic ic-s"><use href="#i-copy"/></svg>복사</button><button class="ed" aria-label="수정"><svg class="ic ic-s"><use href="#i-edit"/></svg>수정</button><button class="dl" aria-label="삭제"><svg class="ic ic-s"><use href="#i-trash"/></svg>삭제</button></div></div>
+      <div class="swipe"><div class="fg"><div class="row"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">지하철 정기권</div><div class="s">교통 · 현금 · <span class="avatar sm" style="display:inline-grid;vertical-align:middle">민</span> 민수</div></div><div class="a">−55,000원</div></div></div></div>
+      <div class="swipe"><div class="fg"><div class="row"><span class="cat" style="--c:var(--c3)">카</span><div class="m"><div class="d">아메리카노</div><div class="s">식비 · 신한카드 · <span class="avatar sm" style="display:inline-grid;vertical-align:middle">지</span> 지은</div></div><div class="a">−4,800원</div></div></div></div>
+      <div class="px-4 mt-4 meta text-center">왼쪽으로 밀면 복사·수정·삭제, 누르면 상세가 열려요</div>
+    </div>
+    <button class="fab" aria-label="12월 15일에 거래 추가"><svg class="ic"><use href="#i-plus"/></svg></button>
+    <nav class="tabbar"><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-home"/></svg></span>홈</a><a class="tab" aria-current="page"><span class="tpill"><svg class="ic"><use href="#i-list"/></svg></span>내역</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-chart"/></svg></span>통계</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-wallet"/></svg></span>자산</a></nav>
+    <div class="hi"></div>
+  </div><figcaption>날짜 상세. 첫 행이 밀려 열린 상태(버튼 3개, 각 64×64px). 날짜 이동은 앱 바 화살표만</figcaption></figure>
+
+  <!-- 3 거래 상세 시트 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t text-center">12월 15일 화요일</div><span class="w-[88px]"></span></div>
+    <div class="body"><div class="row sepr"><span class="cat" style="--c:var(--c3)">외</span><div class="m"><div class="d">외식</div></div><div class="a">−38,000원</div></div></div>
+    <nav class="tabbar"><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-home"/></svg></span>홈</a><a class="tab" aria-current="page"><span class="tpill"><svg class="ic"><use href="#i-list"/></svg></span>내역</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-chart"/></svg></span>통계</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-wallet"/></svg></span>자산</a></nav>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="거래 상세" style="padding-bottom:34px">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-4 h-14"><b class="text-[17px]">거래 상세</b><button class="xbtn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="px-4 pb-3"><div class="meta">지출</div><div class="text-[32px] leading-10 font-bold tnum">−38,000원</div></div>
+      <dl class="px-4 m-0 text-[15px]">
+        <div class="flex justify-between py-2.5 sepr"><dt class="meta">내역</dt><dd class="m-0 text-muted-foreground">(없음) 소분류명으로 표시돼요</dd></div>
+        <div class="flex justify-between py-2.5 sepr"><dt class="meta">카테고리</dt><dd class="m-0">식비 · 외식</dd></div>
+        <div class="flex justify-between py-2.5 sepr"><dt class="meta">결제수단</dt><dd class="m-0">신한카드</dd></div>
+        <div class="flex justify-between py-2.5 sepr"><dt class="meta">날짜</dt><dd class="m-0">2026년 12월 15일</dd></div>
+        <div class="flex justify-between py-2.5 sepr"><dt class="meta">메모</dt><dd class="m-0">부모님과 점심</dd></div>
+        <div class="flex justify-between py-2.5"><dt class="meta">기록</dt><dd class="m-0 text-right text-[13px]">지은이 작성<br/><span class="text-muted-foreground">민수가 12월 15일 14:02에 수정</span></dd></div>
+      </dl>
+      <div class="px-4 pt-3 grid grid-cols-3 gap-2">
+        <button class="mbtn out !px-0"><svg class="ic ic-s"><use href="#i-edit"/></svg>수정</button>
+        <button class="mbtn out !px-0"><svg class="ic ic-s"><use href="#i-copy"/></svg>복사</button>
+        <button class="mbtn out !px-0 text-expense"><svg class="ic ic-s"><use href="#i-trash"/></svg>삭제</button>
+      </div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>행을 누르면 열리는 상세 시트. 스와이프를 못 쓰는 사용자도 같은 동작을 여기서 한다. viewer는 동작 줄이 없음</figcaption></figure>
+
+  <!-- 4 검색 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn" aria-label="뒤로"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="field !h-11 flex-1" style="border-color:rgb(var(--primary))"><svg class="ic ic-s text-muted-foreground"><use href="#i-search"/></svg><span>택시</span><span class="flex-1"></span><svg class="ic ic-s text-muted-foreground"><use href="#i-close"/></svg></div>
+      <button class="ibtn" aria-label="필터 1개 적용"><svg class="ic"><use href="#i-sliders"/></svg><span class="dot" style="background:rgb(var(--primary));color:rgb(var(--primary-on))">1</span></button></div>
+    <div class="body notab">
+      <div class="chips px-4 pb-2"><button class="cchip" aria-pressed="true">최근 3개월</button><button class="cchip">최근 12개월</button><button class="cchip">직접 선택</button></div>
+      <div class="gh"><span>우리집 가계부 · 결과 3건</span><span class="tnum">합계 −41,300원</span></div>
+      <div class="row sepr"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">심야 <mark style="background:rgb(var(--primary) / .22);color:inherit">택시</mark></div><div class="s">교통 · 택시 · 12월 12일</div></div><div class="a">−18,500원</div></div>
+      <div class="row sepr"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">공항 <mark style="background:rgb(var(--primary) / .22);color:inherit">택시</mark></div><div class="s">교통 · 택시 · 11월 28일</div></div><div class="a">−14,300원</div></div>
+      <div class="row sepr"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d"><mark style="background:rgb(var(--primary) / .22);color:inherit">택시</mark></div><div class="s">교통 · 택시 · 10월 30일</div></div><div class="a">−8,500원</div></div>
+      <div class="px-4 mt-4"><div class="ad-lbl">광고</div><div class="ad-box" style="width:300px;height:250px">300 × 250</div></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>검색. 입력과 동시에 결과를 거르고 서버 조회는 기간을 바꿀 때만. 검색 결과 행에는 스와이프 없음(탭하면 상세 시트). 광고는 결과 끝</figcaption></figure>
+  </div>
+
+  <h2 class="mt-10" style="font-size:16px;font-weight:700">행 스와이프 규칙 (조각)</h2>
+  <div class="gallery mt-3">
+    <figure class="fig" style="width:390px"><div class="card-m overflow-hidden"><div class="swipe"><div class="fg"><div class="row"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">지하철 정기권</div><div class="s">교통 · 현금</div></div><div class="a">−55,000원</div></div></div></div></div><figcaption>닫힘. 평소에는 아무 표시 없음(첫 사용 때만 한 번 살짝 밀려 보이는 힌트 제안)</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="card-m overflow-hidden"><div class="swipe half"><div class="fg"><div class="row"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">지하철 정기권</div><div class="s">교통 · 현금</div></div><div class="a">−55,000원</div></div></div><div class="acts"><button class="cp"><svg class="ic ic-s"><use href="#i-copy"/></svg>복사</button><button class="ed"><svg class="ic ic-s"><use href="#i-edit"/></svg>수정</button><button class="dl"><svg class="ic ic-s"><use href="#i-trash"/></svg>삭제</button></div></div></div><figcaption>미는 중. 손을 떼었을 때 96px(버튼 폭 절반) 넘게 밀렸으면 열린 상태(192px)로 고정, 아니면 닫힘. 끝까지 밀어도 자동 삭제는 없음</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="card-m overflow-hidden"><div class="swipe open"><div class="fg"><div class="row"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">지하철 정기권</div><div class="s">교통 · 현금</div></div><div class="a">−55,000원</div></div></div><div class="acts"><button class="cp"><svg class="ic ic-s"><use href="#i-copy"/></svg>복사</button><button class="ed"><svg class="ic ic-s"><use href="#i-edit"/></svg>수정</button><button class="dl"><svg class="ic ic-s"><use href="#i-trash"/></svg>삭제</button></div></div></div><figcaption>열림. 버튼은 라벨 글자 + 아이콘(색만으로 구분하지 않음), 각 64×행 높이(64px) = 44px 이상. 다른 행을 열거나 바깥을 누르면 닫힘</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="sheet" style="position:relative;border-radius:20px;padding-bottom:16px"><div class="grab"></div><div class="px-4 pt-4 pb-2"><b class="text-[17px]">이 거래를 삭제할까요?</b><div class="meta mt-1">지하철 정기권 −55,000원 · 12월 14일. 삭제하면 되돌릴 수 없어요.</div></div><div class="px-4 pt-2 grid grid-cols-2 gap-2"><button class="mbtn out">취소</button><button class="mbtn dan">삭제</button></div></div><figcaption>삭제 버튼을 누르면 확인 시트(항상). 스와이프 한 번에 바로 지워지지 않음. 삭제 후 토스트 "삭제했어요" + [실행 취소]는 제안</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="card-m overflow-hidden"><div class="swipe"><div class="fg"><div class="row"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">지하철 정기권</div><div class="s">교통 · 현금 · 보기 전용</div></div><div class="a">−55,000원</div></div></div></div></div><figcaption>권한 없음(viewer). 스와이프 동작 자체가 없고 탭하면 읽기 전용 상세만</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><b class="text-[14px]">동작 규칙</b><ul class="m-0 mt-2 pl-4 text-[13px] flex flex-col gap-1 text-muted-foreground"><li>수평 이동 16px 이상일 때만 스와이프로 인식, 세로 스크롤이 우선</li><li>화면 오른쪽 가장자리 24px에서 시작한 밀기는 무시(안드로이드 시스템 뒤로 가기 제스처와 충돌 방지)</li><li>한 번에 한 행만 열림, 스크롤하거나 FAB·탭을 누르면 닫힘</li><li>모션 줄이기 설정이면 이동 없이 바로 열림/닫힘</li><li>스와이프는 지름길이고, 같은 동작이 상세 시트에도 있음(접근성)</li></ul></div><figcaption>규칙 요약</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice text-center"><div class="mx-auto mb-2 grid place-items-center w-12 h-12 rounded-full bg-secondary"><svg class="ic text-muted-foreground"><use href="#i-cal"/></svg></div><b>이날은 기록이 없어요</b><div class="meta mb-3">필요하면 지금 추가할 수 있어요.</div><button class="mbtn pri sm">12월 18일에 추가</button></div><figcaption>날짜 빈 상태</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice text-center"><div class="mx-auto mb-2 grid place-items-center w-12 h-12 rounded-full bg-secondary"><svg class="ic text-muted-foreground"><use href="#i-search"/></svg></div><b>"택시"와 맞는 거래가 없어요</b><div class="meta mb-3">기간을 늘리거나 필터를 지워 보세요.</div><button class="mbtn out sm">필터 지우기</button></div><figcaption>검색 결과 없음</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><div class="flex items-center gap-3"><svg class="ic text-expense"><use href="#i-alert"/></svg><div class="flex-1"><b class="text-[15px]">거래를 불러오지 못했어요</b><div class="meta">잠시 후 다시 시도해 주세요.</div></div></div><button class="mbtn out block mt-3"><svg class="ic ic-s"><use href="#i-refresh"/></svg>다시 시도</button></div><figcaption>오류. 달력은 그대로 두고 목록 자리에서 재시도</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>PC 거래 내역</h2>
+  <p>필터 바 + 캘린더와 표. 행에 마우스를 올리면 수정·복사·삭제가 나타나고 <kbd>N</kbd> 새 거래, <kbd>/</kbd> 검색. 가져오기·내보내기는 툴바에도 둡니다. PC에는 스와이프가 없습니다. 달력과 표를 나란히 둔 분할 상태에서는 표가 좁아 열을 줄입니다(작성자는 아바타, 결제수단은 상세에서).</p>
+  <div class="deskwrap"><div class="desk">
+    <aside class="side">
+      <button class="flex items-center gap-3 rounded-md border border-border bg-background p-2 text-left mb-2"><span class="avatar" style="border-radius:8px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><span class="flex-1 min-w-0"><b class="block text-[14px] truncate">우리집 가계부</b><span class="meta text-[12px]">공유 · 4명</span></span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevUD"/></svg></button>
+      <a class="nav"><svg class="ic"><use href="#i-home"/></svg>대시보드</a>
+      <a class="nav" aria-current="page"><svg class="ic"><use href="#i-list"/></svg>거래 내역</a>
+      <a class="nav"><svg class="ic"><use href="#i-chart"/></svg>통계</a>
+      <a class="nav"><svg class="ic"><use href="#i-wallet"/></svg>자산</a>
+      <hr class="hr my-3" />
+      <a class="nav"><svg class="ic"><use href="#i-users"/></svg>멤버</a>
+      <a class="nav"><svg class="ic"><use href="#i-tag"/></svg>카테고리</a>
+      <span class="flex-1"></span>
+      <a class="nav"><svg class="ic"><use href="#i-book"/></svg>가계부 관리</a>
+      <a class="nav"><svg class="ic"><use href="#i-gear"/></svg>설정</a>
+    </aside>
+    <div class="main">
+      <div class="top"><div class="in ph" style="max-width:360px"><svg class="ic ic-s"><use href="#i-search"/></svg>거래 검색<kbd class="ml-auto">/</kbd></div><span class="flex-1"></span><button class="btn gho !px-2"><svg class="ic"><use href="#i-mail"/></svg></button><button class="flex items-center gap-2"><span class="avatar">지</span><span class="text-[14px] font-medium">김지은</span></button></div>
+      <div class="content">
+        <div class="flex items-center gap-3">
+          <h1 class="text-[24px] font-bold m-0">거래 내역</h1>
+          <div class="flex items-center gap-1 ml-2"><button class="btn gho sm !px-2"><svg class="ic ic-s"><use href="#i-chevL"/></svg></button><b>2026년 12월</b><button class="btn gho sm !px-2"><svg class="ic ic-s"><use href="#i-chevR"/></svg></button></div>
+          <span class="flex-1"></span>
+          <button class="btn out"><svg class="ic ic-s"><use href="#i-upload"/></svg>가져오기</button>
+          <button class="btn out"><svg class="ic ic-s"><use href="#i-download"/></svg>내보내기</button>
+          <button class="btn pri"><svg class="ic ic-s"><use href="#i-plus"/></svg>거래 추가<kbd class="!bg-transparent !text-primary-on !border-white/40">N</kbd></button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="pill" aria-pressed="true">전체</button><button class="pill"><span class="avatar sm">지</span>지은</button><button class="pill"><span class="avatar sm">민</span>민수</button>
+          <span class="mx-2 w-px h-5 bg-border"></span>
+          <button class="pill" aria-pressed="true">전체 유형</button><button class="pill">지출</button><button class="pill">수입</button>
+          <button class="pill"><svg class="ic ic-s"><use href="#i-sliders"/></svg>카테고리</button>
+          <span class="flex-1"></span><span class="meta tnum">수입 3,200,000원 · 지출 1,284,500원 · 26건</span>
+        </div>
+        <div class="flex gap-4 min-h-0 flex-1">
+          <div class="card" style="width:420px;flex:none"><div class="card-b"><div class="cal">
+            <div class="wd" style="color:hsl(var(--expense))">일</div><div class="wd">월</div><div class="wd">화</div><div class="wd">수</div><div class="wd">목</div><div class="wd">금</div><div class="wd">토</div>
+            <div class="dd"></div><div class="dd"></div><div class="dd"><b>1</b><small class="e">1.2만</small></div><div class="dd"><b>2</b></div><div class="dd"><b>3</b><small class="e">4.5만</small></div><div class="dd"><b>4</b><small class="e">8.5천</small></div><div class="dd"><b>5</b><small class="e">2.3만</small></div>
+            <div class="dd"><b>6</b></div><div class="dd"><b>7</b><small class="e">1.5만</small></div><div class="dd"><b>8</b><small class="e">6.2만</small></div><div class="dd"><b>9</b><small class="e">32만</small></div><div class="dd"><b>10</b><small class="i">+320만</small></div><div class="dd"><b>11</b></div><div class="dd"><b>12</b></div>
+            <div class="dd"><b>13</b></div><div class="dd"><b>14</b><small class="e">5.5만</small></div><div class="dd today sel"><b>15</b><small class="e">3.8만</small></div><div class="dd"><b>16</b></div><div class="dd"><b>17</b></div><div class="dd"><b>18</b></div><div class="dd"><b>19</b></div>
+            <div class="dd"><b>20</b></div><div class="dd"><b>21</b></div><div class="dd"><b>22</b></div><div class="dd"><b>23</b></div><div class="dd"><b>24</b></div><div class="dd"><b>25</b></div><div class="dd"><b>26</b></div>
+            <div class="dd"><b>27</b></div><div class="dd"><b>28</b></div><div class="dd"><b>29</b></div><div class="dd"><b>30</b></div><div class="dd"><b>31</b></div>
+          </div></div></div>
+          <div class="card flex-1 min-w-0 overflow-hidden flex flex-col">
+            <div class="card-h pb-3">12월 15일 화요일 <span class="meta font-normal">3건 · −97,800원</span></div>
+            <table class="tbl dense"><thead><tr><th class="av"><span class="sr-only">작성</span></th><th>내역</th><th>카테고리</th><th class="r">금액</th><th class="act" style="width:112px"><span class="sr-only">동작</span></th></tr></thead><tbody>
+              <tr class="sel"><td class="av"><span class="avatar sm" title="지은">지</span></td><td>외식</td><td>식비 · 외식</td><td class="r">−38,000원</td><td class="act"><div class="flex gap-1 justify-end"><button class="btn gho sm !px-2" aria-label="수정"><svg class="ic ic-s"><use href="#i-edit"/></svg></button><button class="btn gho sm !px-2" aria-label="복사"><svg class="ic ic-s"><use href="#i-copy"/></svg></button><button class="btn gho sm !px-2 text-expense" aria-label="삭제"><svg class="ic ic-s"><use href="#i-trash"/></svg></button></div></td></tr>
+              <tr><td class="av"><span class="avatar sm" title="민수">민</span></td><td>지하철 정기권</td><td>교통 · 대중교통</td><td class="r">−55,000원</td><td class="act"></td></tr>
+              <tr><td class="av"><span class="avatar sm" title="지은">지</span></td><td>아메리카노</td><td>식비 · 카페</td><td class="r">−4,800원</td><td class="act"></td></tr>
+            </tbody></table>
+            <div class="px-4 py-3 meta">행에 마우스를 올리면 수정·복사·삭제가 나타나요. <kbd>E</kbd> 수정 <kbd>D</kbd> 복사 <kbd>⌫</kbd> 삭제. 결제수단·작성자 이름은 행을 눌러 열리는 상세에서 봐요.</div>
+            <div class="flex-1"></div>
+            <div class="px-4 pb-4 meta">달력과 표를 나란히 둔 상태에서는 광고를 두지 않아요. 달력을 접어 표가 전체 폭이 되면 결제수단 열을 보이고 표 아래에 728×90 광고 1개를 둬요.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+</body>
+</html>

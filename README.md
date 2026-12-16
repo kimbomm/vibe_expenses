@@ -53,7 +53,7 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 | 라우팅 | React Router v7 | 보호 라우트, 중첩 레이아웃 |
 | 상태 | Zustand | 도메인별 스토어(`entities/*/model/store.ts`)에서 Firestore 조회 · 캐시까지 관리 |
 | 폼 | React Hook Form (+ Zod: 가계부 폼) | 폼 상태 관리, 가계부 생성 폼은 Zod 스키마로 검증 |
-| 스타일 | Tailwind CSS | 일관된 디자인 토큰, 빠른 반응형 작업 |
+| 스타일 | Tailwind CSS v4 | 일관된 디자인 토큰, 빠른 반응형 작업 |
 | 백엔드 | Firebase Auth, Firestore | 별도 서버 없이 인증 · 데이터 · 접근 규칙 처리 |
 | 기타 | Recharts, xlsx, react-swipeable | 통계 차트, 엑셀 입출력, 모바일 스와이프 |
 
@@ -66,16 +66,20 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 **Feature-Sliced Design(FSD)** 으로 레이어를 나눠, 기능 하나를 고칠 때 다른 기능에 영향이 번지지 않도록 했습니다.
 
 ```text
-src/
-├── app/        # 진입점, 라우터
-├── pages/      # 라우트 단위 화면 (대시보드, 거래, 자산, 통계, 멤버 ...)
-├── widgets/    # 기능을 조합한 UI 블록 (대시보드 요약, 거래 캘린더, 레이아웃)
-├── features/   # 사용자 행동 단위 (거래 생성, 멤버 초대, 엑셀 가져오기 · 내보내기 ...)
-├── entities/   # 도메인 모델 · API · 스토어 (ledger, transaction, asset, category, invitation, user)
-└── shared/     # 공통 UI, 훅, 암호화 · import/export 유틸
+apps/web/           # 앱 엔트리(기기 판별 후 셸 하나만 import()), PWA(public)
+packages/
+├── core/           # 도메인 모델 · API · 스토어(entities), 암호화, Firebase, 권한 훅, import/export
+├── desktop/        # PC 셸: 자체 router, 화면, 기능 UI
+├── mobile/         # 모바일 셸: 자체 router, 화면, 기능 UI
+├── ui-desktop/     # 공통 UI 컴포넌트 (모바일도 임시 사용)
+├── ui-mobile/      # 모바일 전용 컴포넌트
+├── tokens/         # 색 · 폰트 · radius 토큰
+└── config/         # tsconfig · ESLint · Tailwind 공유 설정
 ```
 
-**PC / 모바일 분리 규칙**: 화면마다 `*.desktop.tsx` · `*.mobile.tsx`(기능 UI는 `ui/desktop` · `ui/mobile`)를 따로 두고, 진입 컴포넌트가 `shared/ui/adaptive`의 `Adaptive`로 768px 기준에 맞는 쪽을 렌더링합니다.
+레이어 규칙은 FSD(`app → pages → widgets → features → entities → shared`)를 따르되, 모노레포 전환(1단계) 이후 파일은 위 패키지로 나뉘어 있습니다. 전환 계획은 [monorepo-migration](docs/specs/monorepo-migration.md), 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md)입니다.
+
+**PC / 모바일 분리 규칙**: `apps/web`이 처음 접속할 때 768px 기준으로 기기를 한 번 판별해 `packages/mobile` 또는 `packages/desktop` 셸 하나만 `import()`로 불러옵니다(창 크기를 바꿔도 셸은 바뀌지 않고, 새로고침하면 다시 판별). 각 셸은 자체 router, 화면(`*.mobile.tsx` · `*.desktop.tsx`), 기능 UI를 갖고, 두 셸이 공유하는 URL 규칙은 `packages/core/src/config/routePaths.ts`에 있습니다.
 
 **Firestore 데이터 모델**
 
@@ -97,7 +101,7 @@ invitations/{invitationId}
 - 화면: `useLedgerPermission` 훅으로 버튼과 메뉴 노출을 제어
 - 서버: `firestore.rules`에서 같은 권한을 다시 검증
 - → 거래 · 자산 · 카테고리는 화면을 조작해도 권한 밖으로 쓸 수 없음 · [보안 규칙 설명](FIRESTORE_SECURITY_RULES.md)
-- ⚠️ 알려진 취약점: 가계부 문서의 `members` · `memberIds` 수정이 멤버가 아닌 사용자에게도 열려 있어 수정 예정입니다 ([상세](FIRESTORE_SECURITY_RULES.md#4-알려진-보안-이슈-미해결))
+- 가계부 문서의 `members` · `memberIds` 수정이 멤버가 아닌 사용자에게도 열려 있던 취약점은 규칙을 고쳐(초대 수락만 허용, 10명 상한) 2026-12-15 운영에 배포했습니다 ([상세](FIRESTORE_SECURITY_RULES.md#6-알려진-이슈))
 
 ### 2. 민감한 필드는 저장 전에 암호화
 - 가계부별 키로 아래 필드를 AES-256-GCM 암호화
@@ -130,10 +134,14 @@ pnpm dev
 <summary>기타 명령어</summary>
 
 ```bash
-pnpm build        # 프로덕션 빌드
+pnpm build        # 프로덕션 빌드 (turbo run build, 산출물 apps/web/dist)
 pnpm build:check  # 타입 체크 + 빌드
 pnpm lint         # 린트
 pnpm format       # 코드 포맷
+pnpm test         # 단위 테스트 (Vitest)
+pnpm test:rules   # Firestore 규칙 테스트 (에뮬레이터, Java 필요)
+pnpm dev:emulator # 운영과 분리된 개발용 에뮬레이터로 실행 (docs/runbooks/dev-emulator.md)
+pnpm check:bundle # 운영 빌드에 에뮬레이터 코드가 없는지 검사 (build:check에 포함)
 ```
 </details>
 
@@ -152,7 +160,8 @@ pnpm format       # 코드 포맷
 
 ## 📝 한계와 다음 계획
 
-- [ ] 가계부 멤버 수정 보안 규칙 보완 (멤버가 아닌 사용자의 `members` 수정 차단)
+- [x] 가계부 멤버 수정 보안 규칙 운영 배포 (2026-12-15)
+- [ ] 거래 월 이동의 원자성 보장 (현재 추가 후 삭제라 중간 실패 시 중복 가능)
 - [ ] 자산 내보내기에 변경 이력 시트 포함 (현재는 "이력 포함"을 골라도 파일명만 바뀜)
 - [ ] 엑셀 업로드 시 카테고리 · 결제수단 검증 (현재는 이관 모드로 생략)
 - [ ] 모바일 우선 UX 리뉴얼 (PC / 모바일 화면 명확 분리)

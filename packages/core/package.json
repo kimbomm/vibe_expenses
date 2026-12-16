@@ -1,0 +1,12 @@
+{
+  "name": "@vibe/core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "도메인 코어: entities(스토어, Firestore API), 암호화, Firebase 초기화, 권한·카테고리 훅, 내보내기·가져오기, 공통 로직 훅. Just-in-Time(소스 직접 노출)",
+  "exports": {
+    "./types": "./src/types/index.ts",
+    "./lib/utils": "./src/lib/utils/index.ts",
+    "./*": "./src/*.ts"
+  }
+}

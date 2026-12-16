@@ -1,0 +1,10 @@
+{
+  "name": "@vibe/tokens",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "브랜드 토큰(색, 폰트, radius). theme.css: CSS 변수(라이트/다크)와 Tailwind v4 @theme",
+  "exports": {
+    "./theme.css": "./src/theme.css"
+  }
+}

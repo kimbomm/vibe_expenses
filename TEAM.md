@@ -23,8 +23,8 @@ CEO (사용자) ─ 방향 · 우선순위 · 최종 승인 · 배포
 |---|---|---|---|---|
 | pm | 명세 · 수용 기준 · 우선순위 · 문서 동기화 | ✕ (문서만) | `docs/specs/`, 루트 `*.md` | sonnet |
 | designer | 화면 설계 · 디자인 토큰 · 광고 위치 | ✕ | `docs/design/` | sonnet |
-| frontend | 화면 · 기능 · PWA · 구조 작업 | ○ | `src/`, `public/` | sonnet |
-| firebase-security | 규칙 · 암호화 · 데이터 모델 · 푸시 · 비용 | ○ | `firestore.rules`, `src/entities/*/api`, `src/shared/lib/crypto` | opus |
+| frontend | 화면 · 기능 · PWA · 구조 작업 | ○ | `apps/`, `packages/` | sonnet |
+| firebase-security | 규칙 · 암호화 · 데이터 모델 · 푸시 · 비용 | ○ | `firestore.rules`, `packages/core/src/entities/*/api`, `packages/core/src/crypto` | opus |
 | qa | 테스트 · 리뷰 · 재현 | 테스트 코드만 | 테스트 파일, 리뷰 보고 | sonnet |
 | growth | 광고 · 설치 유도 · 지표 | ✕ | `docs/growth/` | sonnet |
 
@@ -92,13 +92,13 @@ CEO 요청 → COO가 분류
 
 ## 7. 로드맵
 
-| 순서 | 과제 | 담당 | 이유 |
-|---|---|---|---|
-| 1 | 보안 규칙 취약점 수정 (비멤버의 `members` 수정 차단, 10명 제한) + 규칙 테스트 | firebase-security, qa | 실제 사용자 데이터와 직결 |
-| 2 | 테스트 기반: Vitest, 암호화 · 거래 · 자산 API 단위 테스트 | qa | 3번 구조 전환의 안전망 |
-| 3 | 모노레포 전환 (pnpm + Turborepo, ADR 0001 구조) + Storybook | frontend, qa | PC/모바일 독립 설계의 기반 |
-| 4 | 모바일 앱 같은 UX 리뉴얼: 모바일 셸, 하단 탭, 바텀시트, 디자인 시스템 | designer, frontend | 제품 핵심 경험 |
-| 5 | 웹 푸시: FCM + Functions, 예산 알림 | firebase-security, frontend | 공유 가계부 참여율 |
-| 6 | 광고 도입: 개인정보 처리방침, 광고 지면 | growth, designer, frontend | 수익 |
+| 순서 | 과제 | 담당 | 이유 | 상태 (2026-12-15) |
+|---|---|---|---|---|
+| 1 | 보안 규칙 취약점 수정 (비멤버의 `members` 수정 차단, 10명 제한) + 규칙 테스트 | firebase-security, qa | 실제 사용자 데이터와 직결 | 완료. 2026-12-15 운영 배포. 후속 점검은 `PROJECT_PLAN.md` 8절 0번 |
+| 2 | 테스트 기반: Vitest, 암호화 · 거래 · 자산 API 단위 테스트 | qa | 3번 구조 전환의 안전망 | 완료 (`pnpm test`, `pnpm test:rules`). e2e와 UI 테스트는 범위 밖 |
+| 3 | 모노레포 전환 (pnpm + Turborepo, ADR 0001 구조) + Storybook | frontend, qa | PC/모바일 독립 설계의 기반 | 준비 단계: 계획서와 빈 패키지 골격만 있음. 파일 이동 미시작 |
+| 4 | 모바일 앱 같은 UX 리뉴얼: 모바일 셸, 하단 탭, 바텀시트, 디자인 시스템 | designer, frontend | 제품 핵심 경험 | 디자인 시스템 문서 작성 중 (메인 색 변경 중). 구현 미시작 |
+| 5 | 웹 푸시: FCM + Functions, 예산 알림 | firebase-security, frontend | 공유 가계부 참여율 | 미착수 |
+| 6 | 광고 도입: 개인정보 처리방침, 광고 지면 | growth, designer, frontend | 수익 | 미착수 (요구사항 문서 `docs/growth/design-system-requirements.md`만 있음) |
 
 남은 기능 부채(자산 내보내기 로그 시트, 엑셀 업로드 검증 등)는 `PROJECT_PLAN.md` 8절 백로그에서 관리합니다.

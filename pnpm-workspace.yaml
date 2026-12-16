@@ -1,0 +1,4 @@
+# 모노레포 (ADR 0001). 계획: docs/specs/monorepo-migration.md
+packages:
+  - 'apps/*'
+  - 'packages/*'

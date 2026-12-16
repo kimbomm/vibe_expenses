@@ -183,7 +183,7 @@ function createWorkbook(data: unknown[], sheetName: string) {
 }
 
 function generateFiles() {
-  const outputDir = join(process.cwd(), 'public', 'samples')
+  const outputDir = join(process.cwd(), 'apps', 'web', 'public', 'samples')
 
   // 거래내역 샘플 (한글 컬럼명)
   const transactionWbKo = createWorkbook(transactionSampleKo, '거래내역')

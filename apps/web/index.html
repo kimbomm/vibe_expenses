@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#2954D4" />
+    <title>vibe</title>
+  </head>
+  <body>
+    <div id="root">
+      <!-- 셸 청크가 도착해 React가 그리기 전까지 보이는 로딩 표시. main.tsx의 ShellLoading과 같은 모양 -->
+      <div
+        style="display: flex; min-height: 100vh; align-items: center; justify-content: center; font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--color-muted-foreground, #6b7280)"
+      >
+        로딩 중...
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

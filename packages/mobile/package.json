@@ -1,0 +1,15 @@
+{
+  "name": "@vibe/mobile",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "mobile 셸의 화면·기능 UI. 자체 router를 가진 셸. apps/web이 import()로 지연 로딩한다(@vibe/mobile/shell). Just-in-Time",
+  "exports": {
+    "./*": "./src/*.tsx"
+  },
+  "dependencies": {
+    "@vibe/core": "workspace:*",
+    "@vibe/ui-desktop": "workspace:*",
+    "@vibe/ui-mobile": "workspace:*"
+  }
+}

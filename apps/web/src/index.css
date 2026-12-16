@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+@import 'tailwindcss';
+@import '@vibe/tokens/theme.css';
+
+/* 워크스페이스 패키지 소스. 누락되면 그 안의 클래스가 CSS에서 빠진다 (v4는 앱 밖 경로를 자동 탐색하지 않음) */
+@source '../../../packages/core/src';
+@source '../../../packages/desktop/src';
+@source '../../../packages/mobile/src';
+@source '../../../packages/ui-desktop/src';
+@source '../../../packages/ui-mobile/src';
+
+/* v3 space-x/y 동작 유지. v4 내장 space-*는 :where(낮은 우선순위)로 앞 형제의 margin-bottom/right를 줘서,
+   자식 margin(my-4 등)이 이기고 인라인 자식(label 등)에는 간격이 적용되지 않는다.
+   v3처럼 뒤 형제의 margin-top/left를 높은 우선순위로 주고, 내장 규칙은 아래에서 지운다 */
+@utility space-y-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-top: calc(var(--spacing) * --value(number));
+    margin-bottom: 0;
+  }
+}
+
+@utility space-x-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-left: calc(var(--spacing) * --value(number));
+    margin-right: 0;
+  }
+}
+
+/* 같은 utilities 레이어의 뒤쪽이라 내장 :where 규칙(우선순위 0)을 덮는다. 자식 자신의 margin 클래스는 그대로 이긴다 */
+@layer utilities {
+  :where([class*='space-y-'] > :not(:last-child)) {
+    margin-block: 0;
+  }
+  :where([class*='space-x-'] > :not(:last-child)) {
+    margin-inline: 0;
+  }
+}
+
+@layer base {
+  /* v3 기본값 유지: 테두리 기본색(v4는 currentcolor), 버튼 커서(v4는 default) */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* v3 기본값 유지: 비활성 select의 option이 부모의 not-allowed 커서를 물려받지 않게 한다 */
+  option {
+    cursor: default;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
