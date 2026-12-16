@@ -198,6 +198,7 @@
 | 7 | 1단계에서 기능·위젯 `Adaptive` 래퍼 15개를 제거한 것을 유지한다 (아래 "계획 대비 변경점") |
 | 8 | 1단계 develop 머지 전 점검은 qa가 맡는다 |
 | 9 | Tailwind v4 유지. 지원 브라우저 하한 Safari·iOS 16.4, Chrome 111, Firefox 128을 받아들인다 |
+| 10 | `pnpm format` 일괄 정리(115개 파일, prettier-plugin-tailwindcss 0.7.1 고정 후 드러난 차이)는 1단계와 후속 수정 브랜치를 모두 develop에 머지한 뒤 별도 커밋 하나로 한다 |
 
 ## 6. 1단계 진행 기록 (2026-12-16, 브랜치 `refactor/monorepo-stage1`)
 
