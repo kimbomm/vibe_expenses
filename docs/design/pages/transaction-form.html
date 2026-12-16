@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>거래 입력 시안 - Vibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>거래 입력</b><span class="meta">모바일 바텀시트 + 숫자 키패드 · PC 우측 드로어 · 광고 없음</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+<main class="doc-wrap">
+
+<section class="doc-sec">
+  <h2>모바일 입력 시트</h2>
+  <p>금액 → 카테고리 → 저장이 기본 3단계. 날짜는 오늘, 결제수단은 마지막에 쓴 값이 미리 선택되어 있고 내역과 메모는 선택입니다. 이 화면과 시트에는 광고·설치·푸시 안내를 띄우지 않습니다.</p>
+  <div class="gallery">
+
+  <!-- 1 입력 시트 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="body noapp notab"></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="거래 추가" style="top:60px;padding-bottom:30px;display:flex;flex-direction:column">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-2 h-12">
+        <button class="xbtn !m-0" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+        <b class="text-[17px]">거래 추가</b><span class="w-11"></span>
+      </div>
+      <div class="px-4"><div class="seg" style="grid-template-columns:1fr 1fr" role="radiogroup" aria-label="종류"><span role="radio" aria-checked="true">지출</span><span role="radio" aria-checked="false">수입</span></div></div>
+      <div class="px-4 py-3 text-right"><span class="text-[40px] leading-[48px] font-bold tnum">38,000</span><span class="text-[24px] ml-1 font-bold">원</span></div>
+      <div class="chips px-4"><button class="cchip"><svg class="ic ic-s"><use href="#i-cal"/></svg>오늘 · 12월 15일</button><button class="cchip" aria-pressed="true"><i style="--c:var(--c3)"></i>식비 · 외식</button></div>
+      <div class="px-4 mt-2 flex items-center gap-2 overflow-hidden">
+        <span class="meta flex-none w-14">최근</span>
+        <div class="chips"><button class="cchip"><i style="--c:var(--c2)"></i>교통</button><button class="cchip"><i style="--c:var(--c3)"></i>카페</button><button class="cchip">전체 보기</button></div>
+      </div>
+      <div class="px-4 mt-2 flex items-center gap-2 overflow-hidden">
+        <span class="meta flex-none w-14">결제</span>
+        <div class="chips"><button class="cchip" aria-pressed="true">신한카드</button><button class="cchip">현금</button><button class="cchip">체크카드</button><button class="cchip">+</button></div>
+      </div>
+      <div class="px-4 mt-2"><div class="field ph !h-11"><svg class="ic ic-s"><use href="#i-edit"/></svg>내역 (선택) 비우면 "외식"으로 표시돼요</div></div>
+      <button class="px-4 mt-1 flex items-center gap-1 text-primary-ink text-[14px] font-medium h-11">메모 · 세부 결제수단<svg class="ic ic-s"><use href="#i-chevD"/></svg></button>
+      <div class="flex-1"></div>
+      <div class="px-4 grid grid-cols-3 gap-2" role="group" aria-label="숫자 키패드">
+        <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+        <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+        <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+        <button class="key fn">00</button><button class="key">0</button><button class="key fn" aria-label="지우기"><svg class="ic"><use href="#i-backspace"/></svg></button>
+      </div>
+      <div class="px-4 pt-3"><button class="mbtn pri block">저장</button></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>새 거래. 시트 높이는 화면의 약 90%. 내역·메모 칸을 누르면 키패드가 시스템 키보드로 바뀜. 필수 항목(금액, 카테고리)이 비면 저장이 비활성</figcaption></figure>
+
+  <!-- 2 카테고리 피커 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="카테고리 선택" style="top:120px;padding-bottom:30px;display:flex;flex-direction:column">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-2 h-12"><button class="xbtn !m-0" aria-label="뒤로"><svg class="ic"><use href="#i-back"/></svg></button><b class="text-[17px]">카테고리</b><span class="w-11"></span></div>
+      <div class="px-4 meta mb-2">대분류</div>
+      <div class="px-4 grid grid-cols-3 gap-2">
+        <button class="cchip !rounded-xl justify-center" aria-pressed="true"><i style="--c:var(--c3)"></i>식비</button>
+        <button class="cchip !rounded-xl justify-center"><i style="--c:var(--c2)"></i>교통</button>
+        <button class="cchip !rounded-xl justify-center"><i style="--c:var(--c1)"></i>주거</button>
+        <button class="cchip !rounded-xl justify-center"><i style="--c:var(--c4)"></i>문화</button>
+        <button class="cchip !rounded-xl justify-center"><i style="--c:var(--c5)"></i>의료</button>
+        <button class="cchip !rounded-xl justify-center"><i style="--c:var(--c6)"></i>기타</button>
+      </div>
+      <div class="px-4 meta mt-5 mb-2">식비의 소분류</div>
+      <div class="px-4 flex flex-wrap gap-2"><button class="cchip" aria-pressed="true">외식</button><button class="cchip">카페</button><button class="cchip">장보기</button><button class="cchip">배달</button><button class="cchip">간식</button></div>
+      <div class="flex-1"></div>
+      <div class="px-4 flex flex-col gap-2"><button class="mbtn gho block">카테고리 관리</button><button class="mbtn pri block">선택</button></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>CategoryPicker(제안). 대분류를 고르면 소분류가 이어서 보이고 둘 다 골라야 선택 가능. 색은 이름으로 정해진 6색 중 하나</figcaption></figure>
+
+  <!-- 3 수정 모드 + 더보기 펼침 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="거래 수정" style="top:60px;padding-bottom:30px;display:flex;flex-direction:column">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-2 h-12"><button class="xbtn !m-0" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button><b class="text-[17px]">거래 수정</b><button class="mbtn sm gho !px-3 text-expense" aria-label="삭제">삭제</button></div>
+      <div class="px-4"><div class="seg" style="grid-template-columns:1fr 1fr"><span aria-checked="true" role="radio">지출</span><span role="radio" aria-checked="false">수입</span></div></div>
+      <div class="px-4 py-2 text-right"><span class="text-[40px] leading-[48px] font-bold tnum">38,000</span><span class="text-[24px] ml-1 font-bold">원</span></div>
+      <div class="chips px-4"><button class="cchip"><svg class="ic ic-s"><use href="#i-cal"/></svg>12월 15일</button><button class="cchip" aria-pressed="true"><i style="--c:var(--c3)"></i>식비 · 외식</button></div>
+      <div class="px-4 mt-2 flex items-center gap-2"><span class="meta flex-none w-14">결제</span><div class="chips"><button class="cchip" aria-pressed="true">신한카드</button><button class="cchip">현금</button><button class="cchip">체크카드</button></div></div>
+      <div class="px-4 mt-2 flex items-center gap-2"><span class="meta flex-none w-14">세부</span><div class="chips"><button class="cchip" aria-pressed="true">일시불</button><button class="cchip">할부</button></div></div>
+      <div class="px-4 mt-2"><div class="field !h-11">점심</div></div>
+      <div class="px-4 mt-2"><div class="field !h-[88px] items-start pt-3">부모님과 점심</div></div>
+      <div class="px-4 mt-2 meta">지은이 작성 · 민수가 12월 15일 14:02에 수정</div>
+      <div class="flex-1"></div>
+      <div class="px-4 grid grid-cols-3 gap-2 opacity-60"><button class="key">1</button><button class="key">2</button><button class="key">3</button></div>
+      <div class="px-4 pt-3 grid grid-cols-2 gap-2"><button class="mbtn out">복사해서 새로 입력</button><button class="mbtn pri">저장</button></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>수정. 더보기를 펼친 상태(세부 결제수단, 메모). 값이 있는 항목은 자동으로 펼침. 키패드는 금액 칸을 누르면 다시 올라옴</figcaption></figure>
+  </div>
+
+  <h2 class="mt-10" style="font-size:16px;font-weight:700">상태 (조각)</h2>
+  <div class="gallery mt-3">
+    <figure class="fig" style="width:390px"><div class="notice"><div class="meta mb-2">카테고리 불러오는 중. 저장 버튼만 비활성이고 금액은 계속 입력할 수 있어요</div><div class="chips"><div class="sk h-11 w-24 !rounded-full"></div><div class="sk h-11 w-20 !rounded-full"></div><div class="sk h-11 w-28 !rounded-full"></div></div></div><figcaption>로딩(카테고리 스켈레톤 칩)</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><div class="flex items-center gap-3"><svg class="ic text-expense"><use href="#i-alert"/></svg><div class="flex-1 text-[14px]"><b>카테고리를 불러오지 못했어요</b></div><button class="mbtn sm out">다시 시도</button></div></div><figcaption>오류. 그 자리에서 재시도</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice text-center"><b>식비에 소분류가 없어요</b><div class="meta mb-3">소분류를 하나 이상 만들어야 선택할 수 있어요.</div><button class="mbtn out sm">카테고리 관리로</button></div><figcaption>빈 상태(소분류 없음)</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="field err !h-12"><span class="text-muted-foreground">금액</span><span class="flex-1 text-right font-bold">0원</span></div><div class="ferr">금액을 입력해 주세요</div><figcaption>입력 오류. 저장을 눌렀을 때 금액 줄에 표시(필수: 금액·카테고리만)</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice !p-3" style="background:hsl(var(--warning-soft));border-color:transparent"><div class="text-[13px] font-medium text-warning flex items-center gap-2"><svg class="ic ic-s"><use href="#i-eye"/></svg>보기 전용이라 거래를 추가할 수 없어요</div></div><figcaption>권한 없음(viewer). FAB과 입력 진입점 자체를 숨기므로 시트가 열릴 일은 없지만, 주소로 들어오면 이 안내</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>PC 거래 입력 드로어</h2>
+  <p><kbd>N</kbd>으로 열고 <kbd>⌘</kbd><kbd>Enter</kbd>로 저장, <kbd>Esc</kbd>로 닫기. 모바일과 같은 순서(종류 → 금액 → 날짜 → 카테고리 → 결제수단 → 내역 → 메모)지만 화면이 넓어 숨기지 않고 모두 보입니다.</p>
+  <div class="deskwrap"><div class="desk">
+    <aside class="side">
+      <button class="flex items-center gap-3 rounded-md border border-border bg-background p-2 text-left mb-2"><span class="avatar" style="border-radius:8px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><span class="flex-1 min-w-0"><b class="block text-[14px] truncate">우리집 가계부</b><span class="meta text-[12px]">공유 · 4명</span></span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevUD"/></svg></button>
+      <a class="nav"><svg class="ic"><use href="#i-home"/></svg>대시보드</a><a class="nav" aria-current="page"><svg class="ic"><use href="#i-list"/></svg>거래 내역</a><a class="nav"><svg class="ic"><use href="#i-chart"/></svg>통계</a><a class="nav"><svg class="ic"><use href="#i-wallet"/></svg>자산</a>
+    </aside>
+    <div class="main"><div class="top"><div class="in ph" style="max-width:360px"><svg class="ic ic-s"><use href="#i-search"/></svg>거래 검색</div></div>
+      <div class="content"><h1 class="text-[24px] font-bold m-0">거래 내역</h1><div class="card" style="height:520px"></div></div></div>
+    <div class="scrimd"></div>
+    <aside class="drawer" role="dialog" aria-label="거래 추가">
+      <div class="flex items-center justify-between h-14 px-5 border-b border-border"><b class="text-[16px]">거래 추가</b><button class="btn gho !px-2" aria-label="닫기 Esc"><svg class="ic ic-s"><use href="#i-close"/></svg></button></div>
+      <div class="p-5 flex flex-col gap-4 flex-1 overflow-hidden">
+        <div class="seg" style="grid-template-columns:1fr 1fr"><span role="radio" aria-checked="true">지출</span><span role="radio" aria-checked="false">수입</span></div>
+        <div><div class="flxlabel meta mb-1.5">금액</div><div class="in focus !h-12 justify-end text-[24px] font-bold tnum">38,000<span class="text-[16px]">원</span></div></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><div class="meta mb-1.5">날짜</div><div class="in"><svg class="ic ic-s"><use href="#i-cal"/></svg>2026-12-15</div></div>
+          <div><div class="meta mb-1.5">결제수단</div><div class="in">신한카드<svg class="ic ic-s ml-auto"><use href="#i-chevD"/></svg></div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><div class="meta mb-1.5">대분류</div><div class="in">식비<svg class="ic ic-s ml-auto"><use href="#i-chevD"/></svg></div></div>
+          <div><div class="meta mb-1.5">소분류</div><div class="in">외식<svg class="ic ic-s ml-auto"><use href="#i-chevD"/></svg></div></div>
+        </div>
+        <div class="flex gap-2 -mt-2"><span class="meta">최근</span><button class="pill"><i style="--c:var(--c2)"></i>교통 · 대중교통</button><button class="pill"><i style="--c:var(--c3)"></i>식비 · 카페</button></div>
+        <div><div class="meta mb-1.5">내역 (선택)</div><div class="in ph">비우면 소분류명으로 표시돼요</div></div>
+        <div><div class="meta mb-1.5">메모 (선택)</div><div class="in ph" style="height:72px;align-items:flex-start;padding-top:8px">메모</div></div>
+      </div>
+      <div class="flex items-center gap-2 h-16 px-5 border-t border-border"><button class="btn out">취소</button><span class="flex-1"></span><button class="btn out">저장 후 계속 입력</button><button class="btn pri">저장<kbd class="!bg-transparent !text-primary-on !border-white/40">⌘↵</kbd></button></div>
+    </aside>
+  </div></div>
+  <div class="meta mt-2">"저장 후 계속 입력"은 PC에서 여러 건을 입력할 때를 위한 제안입니다(이전 입력의 날짜·카테고리는 유지하고 금액만 비움). 수정 모드는 같은 드로어에 제목 "거래 수정", 하단에 작성자·마지막 수정자 한 줄과 삭제 버튼.</div>
+</section>
+</main>
+</body>
+</html>

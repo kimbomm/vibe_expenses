@@ -1,0 +1,20 @@
+{
+  "name": "@vibe/ui-desktop",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "PC 디자인 시스템 컴포넌트(button, card, dialog, input, label, select). 1단계에서는 모바일도 임시로 사용한다. Just-in-Time",
+  "exports": {
+    ".": "./src/index.ts",
+    "./button": "./src/button/index.ts",
+    "./card": "./src/card/index.ts",
+    "./dialog": "./src/dialog/index.ts",
+    "./input": "./src/input/index.ts",
+    "./label": "./src/label/index.ts",
+    "./select": "./src/select/index.ts",
+    "./shared-ui/*": "./src/shared-ui/*.tsx"
+  },
+  "dependencies": {
+    "@vibe/core": "workspace:*"
+  }
+}

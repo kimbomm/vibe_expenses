@@ -5,7 +5,7 @@ vi.mock(
   'firebase/firestore',
   async () => (await import('./helpers/fakeFirestore')).fakeFirestoreModule
 )
-vi.mock('@/shared/api/firebase/config', () => ({ db: {} }))
+vi.mock('@vibe/core/firebase/config', () => ({ db: {} }))
 
 import {
   createAsset,
@@ -16,7 +16,7 @@ import {
   getAssetsByLedger,
   getAssetLogsByLedger,
   getAssetLogsByAssetId,
-} from '@/entities/asset/api/assetApi'
+} from '@vibe/core/entities/asset/api/assetApi'
 
 const L = 'ledger1'
 // API는 암호화된 문자열을 그대로 다룬다 (암호화는 store 레이어 책임)

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>제안 컴포넌트와 앱 아이콘 방향 - Vibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>제안 컴포넌트</b><span class="chip-new">제안</span><span class="meta">design-system.html에 합치기 전까지 이 파일이 기준 · 토큰은 새로 만들지 않음</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+<main class="doc-wrap">
+
+<section class="doc-sec">
+  <h2>모바일 제안 컴포넌트 <span class="chip-new">제안</span></h2>
+  <p>패키지 배치: 모두 <code>ui-mobile</code>. PC는 아래 PC 절의 대응 컴포넌트를 <code>ui-desktop</code>에 따로 둡니다.</p>
+  <div class="gallery">
+    <figure class="fig" style="width:390px"><b class="text-[14px]">LedgerSwitcher (시트)</b>
+      <div class="sheet" style="position:relative;border-radius:20px;padding-bottom:12px"><div class="grab"></div><div class="flex items-center justify-between px-4 h-12"><b>가계부</b><span class="xbtn"><svg class="ic"><use href="#i-close"/></svg></span></div>
+        <div class="row tap sepr"><span class="avatar" style="border-radius:12px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><div class="m"><div class="d font-bold">우리집 가계부</div><div class="s">공유 · 4명</div></div><svg class="ic text-primary-ink"><use href="#i-check"/></svg></div>
+        <div class="row tap"><span class="avatar" style="border-radius:12px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><div class="m"><div class="d">나의 가계부</div><div class="s">개인 · 1명</div></div></div></div>
+      <figcaption>props: ledgers[{id,name,shared,memberCount,role}], activeId, onSelect, onCreate, onManage. 상태: 로딩(스켈레톤 행), 빈(가계부 0개: "첫 가계부 만들기"), 오류(재시도). 가계부 1개면 앱 바 제목에 화살표 없음</figcaption></figure>
+
+    <figure class="fig" style="width:390px"><b class="text-[14px]">CategoryPicker (시트) · variant chips/grid</b>
+      <div class="notice"><div class="meta mb-2">대분류</div><div class="grid grid-cols-3 gap-2"><button class="cchip !rounded-xl justify-center" aria-pressed="true"><i style="--c:var(--c3)"></i>식비</button><button class="cchip !rounded-xl justify-center"><i style="--c:var(--c2)"></i>교통</button><button class="cchip !rounded-xl justify-center"><i style="--c:var(--c1)"></i>주거</button></div><div class="meta mt-3 mb-2">식비의 소분류</div><div class="flex gap-2 flex-wrap"><button class="cchip" aria-pressed="true">외식</button><button class="cchip">카페</button></div></div>
+      <figcaption>props: type(income/expense/asset), value{c1,c2}, recent[], status(loading/ready/empty/error), onChange. 대분류와 소분류를 모두 골라야 완료. 최근 쓴 3개는 입력 시트에 칩으로도 노출. 색은 카테고리 이름 해시로 고정 팔레트 6색에 배정</figcaption></figure>
+
+    <figure class="fig" style="width:390px"><b class="text-[14px]">FilterSheet (검색 필터)</b>
+      <div class="sheet" style="position:relative;border-radius:20px;padding-bottom:16px"><div class="grab"></div><div class="flex items-center justify-between px-4 h-12"><b>필터</b><button class="mbtn sm gho !px-2">지우기</button></div>
+        <div class="px-4"><div class="flabel">종류</div><div class="seg" style="grid-template-columns:repeat(3,1fr)"><span role="radio" aria-checked="false">전체</span><span role="radio" aria-checked="true">지출</span><span role="radio" aria-checked="false">수입</span></div>
+          <div class="flabel mt-3">카테고리</div><button class="field justify-between"><span>전체</span><svg class="ic ic-s"><use href="#i-chevR"/></svg></button>
+          <div class="flabel mt-3">결제수단</div><div class="chips"><button class="cchip" aria-pressed="true">전체</button><button class="cchip">신한카드</button><button class="cchip">현금</button></div></div>
+        <div class="px-4 pt-4"><button class="mbtn pri block">결과 보기</button></div></div>
+      <figcaption>props: value{type,category,payment}, onApply, onReset. 적용된 필터 개수는 앱 바 필터 버튼에 숫자로. 기간 칩은 필터가 아니라 검색 화면 본문에 둠</figcaption></figure>
+
+    <figure class="fig" style="width:390px"><b class="text-[14px]">ConfirmSheet (확인 시트)</b>
+      <div class="sheet" style="position:relative;border-radius:20px;padding-bottom:16px"><div class="grab"></div><div class="px-4 pt-4 pb-2"><b class="text-[17px]">이 거래를 삭제할까요?</b><div class="meta mt-1">삭제하면 되돌릴 수 없어요.</div></div><div class="px-4 pt-2 grid grid-cols-2 gap-2"><button class="mbtn out">취소</button><button class="mbtn dan">삭제</button></div></div>
+      <figcaption>props: title, body, confirmLabel(동사형), tone(danger/default), requireText?(예: "삭제"), loading. 취소와 확인은 같은 크기. 시스템 confirm/alert는 쓰지 않음. 광고 금지 지면</figcaption></figure>
+
+    <figure class="fig" style="width:390px"><b class="text-[14px]">SettingsRow / DataManageRow</b>
+      <div style="border:1px solid hsl(var(--border));border-radius:16px;overflow:hidden"><div class="row tap sepr"><svg class="ic text-muted-foreground"><use href="#i-bell"/></svg><div class="m"><div class="d">알림</div></div><span class="meta">꺼짐</span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevR"/></svg></div>
+        <div class="row sepr" style="min-height:72px"><svg class="ic text-muted-foreground"><use href="#i-download"/></svg><div class="m"><div class="d">거래 내보내기</div><div class="s">기간을 골라 엑셀로 저장</div></div><svg class="ic ic-s text-muted-foreground"><use href="#i-chevR"/></svg></div>
+        <div class="row tap"><svg class="ic text-expense"><use href="#i-trash"/></svg><div class="m"><div class="d text-expense">계정 삭제</div></div></div></div>
+      <figcaption>props: icon, label, value?, description?, tone(default/danger), trailing(chevron/toggle/badge), onPress. 최소 높이 56(설명 있으면 72)</figcaption></figure>
+
+    <figure class="fig" style="width:390px"><b class="text-[14px]">RecordMeta (기록 정보)</b>
+      <div class="notice"><div class="flex items-center gap-2 text-[13px]"><span class="avatar sm">지</span>지은이 작성</div><div class="flex items-center gap-2 text-[13px] mt-1.5"><span class="avatar sm">민</span><span class="text-muted-foreground">민수가 12월 15일 14:02에 수정</span></div></div>
+      <figcaption>props: createdBy{name}, updatedBy?{name}, updatedAt?. 거래 상세 시트·수정 시트·PC 드로어에 사용. 이름만 쓰고 이메일은 노출하지 않음</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>PC 제안 컴포넌트 <span class="chip-new">제안</span></h2>
+  <p>패키지 배치: <code>ui-desktop</code>. 같은 이름의 모바일 컴포넌트와 props 이름은 맞추되 구현은 따로 둡니다.</p>
+  <div class="gallery">
+    <figure class="fig" style="width:300px"><b class="text-[14px]">LedgerSwitcher (드롭다운)</b>
+      <div style="position:relative;height:210px"><button class="flex items-center gap-3 rounded-md border border-border bg-background p-2 text-left w-full"><span class="avatar" style="border-radius:8px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><span class="flex-1 min-w-0"><b class="block text-[14px] truncate">우리집 가계부</b><span class="meta text-[12px]">공유 · 4명</span></span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevUD"/></svg></button>
+        <div class="pop" style="left:0;top:56px;width:100%;padding:6px"><div class="it on"><svg class="ic ic-s"><use href="#i-check"/></svg>우리집 가계부</div><div class="it" style="padding-left:38px">나의 가계부</div><hr class="hr my-1"/><div class="it"><svg class="ic ic-s"><use href="#i-plus"/></svg>새 가계부 만들기</div></div></div>
+      <figcaption>사이드바 상단. 키보드로 열고 ↑↓ Enter. 접힌 사이드바(64px)에서는 아이콘만</figcaption></figure>
+    <figure class="fig" style="width:420px"><b class="text-[14px]">CategorySelect (PC)</b>
+      <div class="grid grid-cols-2 gap-3"><div><div class="meta mb-1.5">대분류</div><div class="in">식비<svg class="ic ic-s ml-auto"><use href="#i-chevD"/></svg></div></div><div><div class="meta mb-1.5">소분류</div><div class="in">외식<svg class="ic ic-s ml-auto"><use href="#i-chevD"/></svg></div></div></div>
+      <div class="flex gap-2 mt-2"><span class="meta">최근</span><button class="pill"><i style="--c:var(--c2)"></i>교통 · 대중교통</button></div>
+      <figcaption>모바일 CategoryPicker와 같은 데이터·최근 칩. 로딩 중에는 셀렉트 자리에 스켈레톤</figcaption></figure>
+    <figure class="fig" style="width:420px"><b class="text-[14px]">ConfirmDialog (PC)</b>
+      <div class="modal p-5"><b class="text-[16px]">이 거래를 삭제할까요?</b><div class="meta mt-1">삭제하면 되돌릴 수 없어요.</div><div class="flex justify-end gap-2 mt-5"><button class="btn out">취소</button><button class="btn dan">삭제</button></div></div>
+      <figcaption>Enter는 기본 동작(취소)이 아니라 포커스된 버튼. 위험 동작의 기본 포커스는 취소</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>앱 아이콘 방향 <span class="chip-new">제안</span></h2>
+  <p>메인 색 확정에 따라 PWA 아이콘, <code>theme_color</code>, <code>background_color</code>를 새 파랑에 맞춥니다. 아래는 방향 시안이며 최종 이미지 제작은 별도 작업입니다.</p>
+  <div class="gallery items-end">
+    <figure class="fig items-center"><svg width="192" height="192" viewBox="0 0 192 192" role="img" aria-label="앱 아이콘 방향 시안"><rect width="192" height="192" rx="44" fill="#2954D4"/><path d="M52 62 L96 134 L140 62" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="62" r="11" fill="#6B90F4"/></svg><figcaption>기본(any). 흰 V 획 하나 + 오른쪽 끝에 밝은 파랑 점(브랜드 400)</figcaption></figure>
+    <figure class="fig items-center"><svg width="192" height="192" viewBox="0 0 192 192" role="img" aria-label="마스커블 아이콘 시안"><rect width="192" height="192" fill="#2954D4"/><g transform="translate(96 96) scale(.8) translate(-96 -96)"><path d="M52 62 L96 134 L140 62" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="62" r="11" fill="#6B90F4"/></g><circle cx="96" cy="96" r="77" fill="none" stroke="#fff" stroke-opacity=".25" stroke-dasharray="3 5"/></svg><figcaption>maskable. 전체를 배경색으로 채우고 핵심 모양은 중앙 지름 80% 안(점선) 안쪽</figcaption></figure>
+    <figure class="fig items-center"><div style="width:192px;height:192px;border-radius:44px;background:#EEF3FF;display:grid;place-items:center"><svg width="120" height="120" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#2954D4"/><path d="M52 62 L96 134 L140 62" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="62" r="11" fill="#6B90F4"/></svg></div><figcaption>스플래시. <code>background_color</code> #EEF3FF 위에 아이콘</figcaption></figure>
+  </div>
+  <div class="meta mt-3">정리: theme_color #2954D4(안드로이드 상태 표시줄), background_color #EEF3FF, 아이콘 192·512(any)와 512(maskable), Apple touch icon 180(둥근 모서리 없이 정사각, iOS가 모서리를 자름). V 모양은 방향 제안이며 다른 상징(가계부, 지갑)을 원하면 CEO 질문으로 올립니다.</div>
+</section>
+</main>
+</body>
+</html>

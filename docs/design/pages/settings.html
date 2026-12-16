@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>설정 허브 시안 - Vibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+<style>.srow{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:56px;border-bottom:1px solid hsl(var(--border));background:hsl(var(--background))}.srow .ic.lead{color:hsl(var(--muted-foreground))}.srow .t{flex:1;min-width:0;font-size:15px}.srow .v{font-size:14px;color:hsl(var(--muted-foreground))}</style>
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>설정 허브</b><span class="meta">모바일 390 · PC 1280 · 예시 데이터는 가짜 값</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+<main class="doc-wrap">
+
+<section class="doc-sec">
+  <h2>모바일 설정</h2>
+  <p>모든 탭 앱 바의 프로필 아바타에서 들어가는 쌓이는 화면. 받은 초대, 현재 가계부(가계부 관리·멤버·카테고리·데이터 관리), 앱 설정, 계정 순서입니다. 광고는 설정 하단에 허용되지만 이 시안에서는 두지 않았습니다(위치는 growth와 정함).</p>
+  <div class="gallery">
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn" aria-label="뒤로"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">설정</div></div>
+    <div class="body notab" style="padding-bottom:40px">
+      <div class="px-4 py-3 flex items-center gap-4"><span class="avatar lg">지</span><div><b class="text-[17px]">김지은</b><div class="meta">jieun@example.com</div></div></div>
+      <div class="srow" style="border-top:1px solid hsl(var(--border))"><svg class="ic lead"><use href="#i-mail"/></svg><span class="t">받은 초대</span><span class="badge own">2</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="gh mt-4"><span>우리집 가계부</span></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-book"/></svg><span class="t">가계부 관리</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-users"/></svg><span class="t">멤버</span><span class="v">4명</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-tag"/></svg><span class="t">카테고리</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-file"/></svg><span class="t">데이터 관리</span><span class="v">가져오기·내보내기</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="gh mt-4"><span>앱</span></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-bell"/></svg><span class="t">알림</span><span class="v">꺼짐</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-moon"/></svg><span class="t">화면 모드</span><span class="v">시스템 설정</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-phone"/></svg><span class="t">앱 설치</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-shield"/></svg><span class="t">개인정보·쿠키 설정</span><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="gh mt-4"><span>계정</span></div>
+      <div class="srow"><svg class="ic lead"><use href="#i-logout"/></svg><span class="t">로그아웃</span></div>
+      <div class="srow"><svg class="ic lead text-expense"><use href="#i-trash"/></svg><span class="t text-expense">계정 삭제</span></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>설정 허브. 탭 바는 숨기고 앱 바 뒤로 가기로 마지막 탭에 돌아감. 설정의 "통화 설정"·"데이터 내보내기" 버튼은 없앰</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn" aria-label="뒤로"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">데이터 관리</div></div>
+    <div class="body notab">
+      <div class="px-4 py-3 meta">우리집 가계부의 데이터를 엑셀 파일로 옮기거나 가져와요.</div>
+      <div class="srow !min-h-[72px]"><svg class="ic lead"><use href="#i-upload"/></svg><div class="t"><b class="font-medium">거래 가져오기</b><div class="meta">엑셀 파일의 거래를 한 번에 추가</div></div><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow !min-h-[72px]"><svg class="ic lead"><use href="#i-download"/></svg><div class="t"><b class="font-medium">거래 내보내기</b><div class="meta">기간을 골라 엑셀로 저장</div></div><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow !min-h-[72px]"><svg class="ic lead"><use href="#i-download"/></svg><div class="t"><b class="font-medium">자산 내보내기</b><div class="meta">현재 자산 목록을 엑셀로 저장</div></div><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="srow !min-h-[72px]"><svg class="ic lead"><use href="#i-upload"/></svg><div class="t"><b class="font-medium">카테고리 가져오기</b><div class="meta">엑셀로 카테고리를 통째로 바꿈</div></div><svg class="ic ic-s lead"><use href="#i-chevR"/></svg></div>
+      <div class="px-4 mt-4"><div class="notice !p-3 flex gap-2 text-[13px]"><svg class="ic ic-s flex-none text-muted-foreground"><use href="#i-info"/></svg><span>보기 전용 멤버에게는 "가져오기" 두 항목이 보이지 않아요.</span></div></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>데이터 관리(쌓이는 화면). 항목을 누르면 바텀시트가 열림</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">데이터 관리</div></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="거래 내보내기" style="padding-bottom:34px">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-4 h-14"><b class="text-[17px]">거래 내보내기</b><button class="xbtn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="px-4"><div class="flabel">기간</div>
+        <div class="flex flex-wrap gap-2"><button class="cchip">이번 달</button><button class="cchip">올해</button><button class="cchip">전체</button><button class="cchip" aria-pressed="true">직접 선택</button></div>
+        <div class="grid grid-cols-2 gap-3 mt-3"><div><div class="flabel">시작</div><div class="field justify-between">2026년 10월<svg class="ic ic-s"><use href="#i-chevD"/></svg></div></div><div><div class="flabel">끝</div><div class="field justify-between">2026년 12월<svg class="ic ic-s"><use href="#i-chevD"/></svg></div></div></div>
+        <div class="meta mt-3">엑셀(.xlsx) 파일로 저장돼요. 3개월치를 월 단위로 불러온 뒤 만들어요.</div>
+      </div>
+      <div class="px-4 pt-4"><button class="mbtn pri block"><svg class="ic ic-s"><use href="#i-download"/></svg>내보내기</button></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>거래 내보내기 시트. 라디오 4개·셀렉트 5개를 칩 4개로. "데이터 범위 조회" 안내는 없앰. 진행 중에는 버튼이 "2/3개월 불러오는 중"으로 바뀌고 닫기만 가능</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ibtn"><svg class="ic"><use href="#i-back"/></svg></button><div class="t">데이터 관리</div></div>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="거래 가져오기" style="padding-bottom:34px">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-4 h-14"><b class="text-[17px]">거래 가져오기</b><button class="xbtn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="px-4">
+        <div class="notice !p-3 flex items-center gap-3"><svg class="ic text-primary-ink"><use href="#i-file"/></svg><div class="flex-1 min-w-0"><b class="text-[14px] block truncate">거래내역_2026.xlsx</b><span class="meta">48 KB · 읽고 확인했어요</span></div><button class="xbtn" aria-label="파일 바꾸기"><svg class="ic ic-s"><use href="#i-close"/></svg></button></div>
+        <div class="grid grid-cols-2 gap-3 mt-3"><div class="notice !p-3 text-center"><div class="meta">추가할 거래</div><div class="text-[22px] font-bold tnum text-income">118건</div></div><div class="notice !p-3 text-center"><div class="meta">확인이 필요한 행</div><div class="text-[22px] font-bold tnum text-expense">3건</div></div></div>
+        <div class="mt-3 text-[13px] flex flex-col gap-1"><div><b>14행</b> 금액이 비어 있어요</div><div><b>57행</b> 날짜 형식을 알 수 없어요</div><div><b>90행</b> 카테고리가 없어요</div></div>
+      </div>
+      <div class="px-4 pt-4 flex flex-col gap-2"><button class="mbtn pri block">118건 추가하기</button><button class="mbtn gho block">샘플 파일 받기</button></div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>거래 가져오기 시트(검증 결과 단계). 파일을 고르면 곧바로 읽고 검증해 이 화면이 나옴. 실패한 행은 건너뛰고 추가할 수 있음. 광고 없음</figcaption></figure>
+  </div>
+
+  <h2 class="mt-10" style="font-size:16px;font-weight:700">하위 화면·시트 (조각)</h2>
+  <div class="gallery mt-3">
+    <figure class="fig" style="width:390px"><div class="notice"><b class="text-[16px] block mb-1">알림</b><div class="srow !px-0 !border-0"><div class="t"><b class="font-medium">예산 알림</b><div class="meta">예산의 80%를 쓰면 알려요. 금액은 알림에 담지 않아요.</div></div><span class="tgl" role="switch" aria-checked="false" aria-label="예산 알림"></span></div><div class="srow !px-0 !border-0"><div class="t"><b class="font-medium">멤버 활동</b><div class="meta">함께 쓰는 사람이 거래를 기록하면 알려요.</div></div><span class="tgl" role="switch" aria-checked="false" aria-label="멤버 활동 알림"></span></div><div class="notice !p-3 mt-2 text-[13px]" style="background:hsl(var(--warning-soft));border-color:transparent;color:hsl(var(--warning))">브라우저에서 알림이 꺼져 있어요. 브라우저 설정에서 켤 수 있어요.</div></div><figcaption>알림. 기본 꺼짐, 켜면 시스템 권한 창. 거절 상태 안내</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><b class="text-[16px] block mb-1">화면 모드</b><div class="seg mt-2" style="grid-template-columns:repeat(3,1fr)" role="radiogroup"><span role="radio" aria-checked="true">시스템</span><span role="radio" aria-checked="false">라이트</span><span role="radio" aria-checked="false">다크</span></div><div class="meta mt-2">바꾸면 바로 적용돼요.</div></div><figcaption>화면 모드(다크 모드 포함). 이 문서의 "다크 전환" 버튼으로 확인</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><b class="text-[16px] block mb-1">개인정보·쿠키 설정</b><div class="srow !px-0 !border-0"><div class="t"><b class="font-medium">필수</b><div class="meta">로그인 유지처럼 꼭 필요한 항목</div></div><span class="tgl" aria-checked="true" role="switch" style="opacity:.5" aria-disabled="true"></span></div><div class="srow !px-0 !border-0"><div class="t"><b class="font-medium">분석</b></div><span class="tgl" role="switch" aria-checked="false"></span></div><div class="srow !px-0 !border-0"><div class="t"><b class="font-medium">광고</b><div class="meta">금액과 내용은 광고에 쓰이지 않아요.</div></div><span class="tgl" role="switch" aria-checked="false"></span></div></div><figcaption>동의 변경. 철회가 동의만큼 쉬움</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><b class="text-[16px] block mb-1">앱 설치</b><div class="meta mb-3">안드로이드·PC는 [설치] 버튼, iPhone은 홈 화면에 추가하는 방법을 안내해요.</div><button class="mbtn pri block mb-2">설치</button><button class="mbtn out block">홈 화면에 추가하는 방법</button></div><figcaption>앱 설치. 설치 후에는 "설치됨" 표시</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="sheet" style="position:relative;border-radius:20px;padding-bottom:16px"><div class="grab"></div><div class="px-4 pt-4 pb-2"><b class="text-[17px]">계정을 삭제할까요?</b><div class="meta mt-1">내 계정과 내가 소유한 가계부, 거래, 자산이 모두 지워지고 되돌릴 수 없어요. 다른 멤버가 있는 가계부는 소유자를 먼저 넘겨야 해요.</div><div class="field mt-3 ph">"삭제"를 입력해 주세요</div></div><div class="px-4 pt-2 grid grid-cols-2 gap-2"><button class="mbtn out">취소</button><button class="mbtn dan" disabled>계정 삭제</button></div></div><figcaption>계정 삭제 확인 시트. 문구 입력 전에는 삭제 비활성. 화면만 설계, 구현은 가계부 삭제 정책(D5) 뒤. 소유자 이전 문구는 정책이 정해지면 확정</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice !p-3" style="background:hsl(var(--warning-soft));border-color:transparent"><div class="text-[13px] font-medium text-warning flex items-center gap-2"><svg class="ic ic-s"><use href="#i-eye"/></svg>보기 전용 멤버는 가져오기 항목이 숨겨져요</div></div><figcaption>권한 없음(viewer)</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="notice"><div class="flex items-center gap-3"><svg class="ic text-expense"><use href="#i-alert"/></svg><div class="flex-1"><b class="text-[15px]">파일을 읽지 못했어요</b><div class="meta">엑셀(.xlsx, .xls) 파일인지 확인해 주세요.</div></div></div><button class="mbtn out block mt-3">다른 파일 고르기</button></div><figcaption>가져오기 오류</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>PC 설정</h2>
+  <p>한 열(최대 720px)에 섹션별 카드. 데이터 관리 항목은 모달을 엽니다. 거래·자산·카테고리 화면 툴바에도 같은 모달 진입점이 있습니다.</p>
+  <div class="deskwrap"><div class="desk">
+    <aside class="side">
+      <button class="flex items-center gap-3 rounded-md border border-border bg-background p-2 text-left mb-2"><span class="avatar" style="border-radius:8px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><span class="flex-1 min-w-0"><b class="block text-[14px] truncate">우리집 가계부</b><span class="meta text-[12px]">공유 · 4명</span></span><svg class="ic ic-s text-muted-foreground"><use href="#i-chevUD"/></svg></button>
+      <a class="nav"><svg class="ic"><use href="#i-home"/></svg>대시보드</a><a class="nav"><svg class="ic"><use href="#i-list"/></svg>거래 내역</a><a class="nav"><svg class="ic"><use href="#i-chart"/></svg>통계</a><a class="nav"><svg class="ic"><use href="#i-wallet"/></svg>자산</a>
+      <hr class="hr my-3" /><a class="nav"><svg class="ic"><use href="#i-users"/></svg>멤버</a><a class="nav"><svg class="ic"><use href="#i-tag"/></svg>카테고리</a>
+      <span class="flex-1"></span><a class="nav"><svg class="ic"><use href="#i-book"/></svg>가계부 관리</a><a class="nav" aria-current="page"><svg class="ic"><use href="#i-gear"/></svg>설정</a>
+    </aside>
+    <div class="main">
+      <div class="top"><div class="in ph" style="max-width:360px"><svg class="ic ic-s"><use href="#i-search"/></svg>거래 검색<kbd class="ml-auto">/</kbd></div><span class="flex-1"></span><button class="btn gho !px-2"><svg class="ic"><use href="#i-mail"/></svg></button><button class="flex items-center gap-2"><span class="avatar">지</span><span class="text-[14px] font-medium">김지은</span></button></div>
+      <div class="content" style="max-width:760px;width:100%;gap:16px">
+        <h1 class="text-[24px] font-bold m-0">설정</h1>
+        <div class="card"><div class="card-b flex items-center gap-4"><span class="avatar lg">지</span><div class="flex-1"><b class="text-[16px]">김지은</b><div class="meta">jieun@example.com</div></div><a class="btn out">받은 초대<span class="badge own">2</span></a></div></div>
+        <div class="card"><div class="card-h">화면 모드</div><div class="card-b"><div class="seg" style="grid-template-columns:repeat(3,1fr);max-width:320px"><span role="radio" aria-checked="true">시스템</span><span role="radio" aria-checked="false">라이트</span><span role="radio" aria-checked="false">다크</span></div></div></div>
+        <div class="card"><div class="card-h">알림·앱</div><div class="card-b flex flex-col gap-3 text-[14px]"><div class="flex items-center justify-between"><span>예산 알림<span class="meta block">예산의 80%를 쓰면 알려요</span></span><span class="tgl" role="switch" aria-checked="false"></span></div><div class="flex items-center justify-between"><span>멤버 활동<span class="meta block">함께 쓰는 사람의 새 거래</span></span><span class="tgl" role="switch" aria-checked="false"></span></div><hr class="hr" /><div class="flex items-center justify-between"><span>앱으로 설치</span><button class="btn out sm">설치</button></div><div class="flex items-center justify-between"><span>개인정보·쿠키 설정</span><button class="btn out sm">열기</button></div></div></div>
+        <div class="card"><div class="card-h">데이터 관리 · 우리집 가계부</div><div class="card-b grid grid-cols-2 gap-3"><button class="btn out justify-start"><svg class="ic ic-s"><use href="#i-upload"/></svg>거래 가져오기</button><button class="btn out justify-start"><svg class="ic ic-s"><use href="#i-download"/></svg>거래 내보내기</button><button class="btn out justify-start"><svg class="ic ic-s"><use href="#i-download"/></svg>자산 내보내기</button><button class="btn out justify-start"><svg class="ic ic-s"><use href="#i-upload"/></svg>카테고리 가져오기</button></div></div>
+        <div class="card"><div class="card-b flex items-center gap-3"><button class="btn out"><svg class="ic ic-s"><use href="#i-logout"/></svg>로그아웃</button><span class="flex-1"></span><button class="btn out text-expense">계정 삭제</button></div></div>
+      </div>
+    </div>
+    <div class="scrimd"></div>
+    <div class="modal" role="dialog" aria-label="거래 내보내기" style="position:absolute;left:50%;top:150px;width:480px;margin-left:-180px;z-index:60;padding:20px">
+      <div class="flex items-center justify-between mb-4"><b class="text-[16px]">거래 내보내기</b><button class="btn gho !px-2"><svg class="ic ic-s"><use href="#i-close"/></svg></button></div>
+      <div class="meta mb-1.5">기간</div><div class="flex gap-2 mb-3"><button class="pill">이번 달</button><button class="pill">올해</button><button class="pill">전체</button><button class="pill" aria-pressed="true">직접 선택</button></div>
+      <div class="grid grid-cols-2 gap-3"><div class="in">2026-10<svg class="ic ic-s ml-auto"><use href="#i-cal"/></svg></div><div class="in">2026-12<svg class="ic ic-s ml-auto"><use href="#i-cal"/></svg></div></div>
+      <div class="flex justify-end gap-2 mt-5"><button class="btn out">취소</button><button class="btn pri"><svg class="ic ic-s"><use href="#i-download"/></svg>내보내기</button></div>
+    </div>
+  </div></div>
+</section>
+</main>
+</body>
+</html>

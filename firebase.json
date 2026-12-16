@@ -5,7 +5,7 @@
   },
   "hosting": {
     "site": "kookbomm-expenses",
-    "public": "dist",
+    "public": "apps/web/dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>앱 셸과 홈(대시보드) 시안 - Vibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>앱 셸과 홈</b><span class="meta">모바일 390 · PC 1280 · 예시 데이터는 가짜 값</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+
+<main class="doc-wrap">
+
+<section class="doc-sec">
+  <h2>모바일 홈</h2>
+  <p>탭 4개(홈·내역·통계·자산), 앱 바(가계부 전환, 프로필 아바타), FAB 입력. 왼쪽부터 기본, 가계부 전환 시트, 설치 안내가 있는 상태, 로딩.</p>
+  <div class="gallery">
+
+  <!-- 1. 기본 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar">
+      <button class="ledgerbtn" aria-label="가계부 전환: 우리집 가계부"><span>우리집 가계부</span><svg class="ic ic-s"><use href="#i-chevUD"/></svg></button>
+      <span class="flex-1"></span>
+      <button class="ibtn" aria-label="설정, 받은 초대 2건"><span class="avatar">지</span><span class="dot">2</span></button>
+    </div>
+    <div class="body">
+      <div class="flex items-center justify-between px-2 h-11">
+        <button class="ibtn" aria-label="이전 달"><svg class="ic"><use href="#i-chevL"/></svg></button>
+        <b class="text-[16px]">2026년 12월</b>
+        <button class="ibtn" aria-label="다음 달"><svg class="ic"><use href="#i-chevR"/></svg></button>
+      </div>
+      <div class="px-4">
+        <div class="hero p-5">
+          <div class="text-[13px] opacity-80">12월 지출</div>
+          <div class="text-[32px] leading-10 font-bold tnum mt-0.5">1,284,500원</div>
+          <div class="bar mt-3" style="background:rgb(255 255 255 / .16);--c:rgb(var(--primary-bright))"><i style="width:40%"></i></div>
+          <div class="flex justify-between text-[13px] mt-2 opacity-90"><span>수입의 40%를 썼어요</span><span class="tnum">수입 3,200,000원</span></div>
+          <div class="text-[13px] mt-1 opacity-90 tnum">순수입 +1,915,500원</div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between px-4 mt-5 mb-1">
+        <b class="text-[17px]">최근 거래</b>
+        <a class="mbtn sm gho !px-2">전체 보기<svg class="ic ic-s"><use href="#i-chevR"/></svg></a>
+      </div>
+      <div>
+        <div class="row sepr"><span class="cat" style="--c:var(--c3)">외</span><div class="m"><div class="d">외식</div><div class="s">식비 · 신한카드 · 오늘 · 지은</div></div><div class="a">−38,000원</div></div>
+        <div class="row sepr"><span class="cat" style="--c:var(--c2)">교</span><div class="m"><div class="d">지하철 정기권</div><div class="s">교통 · 현금 · 어제 · 민수</div></div><div class="a">−55,000원</div></div>
+        <div class="row sepr"><span class="cat" style="--c:var(--c1)">급</span><div class="m"><div class="d">12월 급여</div><div class="s">급여 · 이체 · 12월 10일</div></div><div class="a inc">+3,200,000원</div></div>
+      </div>
+      <div class="px-4 mt-4">
+        <div class="card-m p-4">
+          <div class="flex items-center justify-between mb-3"><b>많이 쓴 곳</b><span class="meta">자세히는 통계</span></div>
+          <div class="flex items-center gap-3 mb-3"><span class="w-14 text-[14px]">식비</span><div class="bar flex-1" style="--c:var(--c3)"><i style="width:62%"></i></div><span class="tnum text-[13px] w-24 text-right">412,000원</span></div>
+          <div class="flex items-center gap-3 mb-3"><span class="w-14 text-[14px]">주거</span><div class="bar flex-1" style="--c:var(--c1)"><i style="width:48%"></i></div><span class="tnum text-[13px] w-24 text-right">320,000원</span></div>
+          <div class="flex items-center gap-3"><span class="w-14 text-[14px]">교통</span><div class="bar flex-1" style="--c:var(--c2)"><i style="width:21%"></i></div><span class="tnum text-[13px] w-24 text-right">139,500원</span></div>
+        </div>
+      </div>
+    </div>
+    <button class="fab" aria-label="거래 추가"><svg class="ic"><use href="#i-plus"/></svg></button>
+    <nav class="tabbar" aria-label="주요 메뉴">
+      <a class="tab" aria-current="page"><span class="tpill"><svg class="ic"><use href="#i-home"/></svg></span>홈</a>
+      <a class="tab"><span class="tpill"><svg class="ic"><use href="#i-list"/></svg></span>내역</a>
+      <a class="tab"><span class="tpill"><svg class="ic"><use href="#i-chart"/></svg></span>통계</a>
+      <a class="tab"><span class="tpill"><svg class="ic"><use href="#i-wallet"/></svg></span>자산</a>
+    </nav>
+    <div class="hi"></div>
+  </div><figcaption>기본. 순자산 한 줄은 하단에 이어 스크롤(자산 탭으로 이동). FAB은 탭 위 16px 이상 이격</figcaption></figure>
+
+  <!-- 2. 가계부 전환 시트 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar">
+      <button class="ledgerbtn"><span>우리집 가계부</span><svg class="ic ic-s"><use href="#i-chevUD"/></svg></button>
+      <span class="flex-1"></span><span class="avatar mr-2">지</span>
+    </div>
+    <div class="body"><div class="px-4 pt-3"><div class="hero p-5 h-40"></div></div></div>
+    <nav class="tabbar"><a class="tab" aria-current="page"><span class="tpill"><svg class="ic"><use href="#i-home"/></svg></span>홈</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-list"/></svg></span>내역</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-chart"/></svg></span>통계</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-wallet"/></svg></span>자산</a></nav>
+    <div class="scrim"></div>
+    <div class="sheet" role="dialog" aria-label="가계부 전환" style="padding-bottom:34px">
+      <div class="grab"></div>
+      <div class="flex items-center justify-between px-4 h-14"><b class="text-[17px]">가계부</b><button class="xbtn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div role="radiogroup">
+        <div class="row tap sepr" role="radio" aria-checked="true"><span class="avatar" style="border-radius:12px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><div class="m"><div class="d font-bold">우리집 가계부</div><div class="s">공유 · 4명 · 내 권한 소유자</div></div><svg class="ic text-primary-ink"><use href="#i-check"/></svg></div>
+        <div class="row tap sepr" role="radio" aria-checked="false"><span class="avatar" style="border-radius:12px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><div class="m"><div class="d">나의 가계부</div><div class="s">개인 · 1명</div></div></div>
+        <div class="row tap sepr" role="radio" aria-checked="false"><span class="avatar" style="border-radius:12px"><svg class="ic ic-s"><use href="#i-book"/></svg></span><div class="m"><div class="d">여행 모임</div><div class="s">공유 · 6명 · 보기만 <span class="badge view ml-1">보기 전용</span></div></div></div>
+      </div>
+      <div class="px-4 py-3 flex flex-col gap-2">
+        <button class="mbtn out block"><svg class="ic ic-s"><use href="#i-plus"/></svg>새 가계부 만들기</button>
+        <button class="mbtn gho block">가계부 관리</button>
+      </div>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>가계부 전환 시트(제안 컴포넌트 LedgerSwitcher). 가계부가 1개면 앱 바 제목에 화살표 없이 이름만</figcaption></figure>
+
+  <!-- 3. 설치 안내 + 빈 상태 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ledgerbtn"><span>나의 가계부</span><svg class="ic ic-s"><use href="#i-chevUD"/></svg></button><span class="flex-1"></span><span class="avatar mr-2">지</span></div>
+    <div class="body">
+      <div class="px-4 pt-1">
+        <div class="notice flex items-start gap-3 !p-3" role="region" aria-label="설치 안내">
+          <span class="avatar" style="border-radius:12px"><svg class="ic ic-s"><use href="#i-phone"/></svg></span>
+          <div class="flex-1 min-w-0"><div class="font-bold text-[14px]">홈 화면에 추가하면 앱처럼 열려요</div><div class="meta">주소 입력 없이 바로 열고, 알림도 받을 수 있어요.</div>
+            <div class="flex gap-2 mt-2"><button class="mbtn sm pri">설치</button><button class="mbtn sm gho">나중에</button></div></div>
+          <button class="xbtn" aria-label="안내 닫기"><svg class="ic ic-s"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="px-4 mt-4"><div class="hero p-5"><div class="text-[13px] opacity-80">12월 지출</div><div class="text-[32px] leading-10 font-bold tnum">0원</div><div class="bar mt-3" style="background:rgb(255 255 255 / .16)"><i style="width:0"></i></div><div class="text-[13px] mt-2 opacity-90">아직 기록이 없어요</div></div></div>
+      <div class="px-4 mt-6 text-center">
+        <div class="mx-auto mb-3 grid place-items-center w-16 h-16 rounded-full bg-secondary"><svg class="ic text-muted-foreground" style="width:32px;height:32px"><use href="#i-wallet"/></svg></div>
+        <b class="text-[17px] block">첫 거래를 기록해 보세요</b>
+        <p class="meta mt-1">금액만 누르고 카테고리를 고르면 끝나요.</p>
+        <button class="mbtn pri mt-4">거래 추가</button>
+      </div>
+    </div>
+    <button class="fab" aria-label="거래 추가"><svg class="ic"><use href="#i-plus"/></svg></button>
+    <nav class="tabbar"><a class="tab" aria-current="page"><span class="tpill"><svg class="ic"><use href="#i-home"/></svg></span>홈</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-list"/></svg></span>내역</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-chart"/></svg></span>통계</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-wallet"/></svg></span>자산</a></nav>
+    <div class="hi"></div>
+  </div><figcaption>빈 상태 + InstallBanner. 안내는 한 번에 하나만. 거래 입력 중에는 띄우지 않음</figcaption></figure>
+
+  <!-- 4. 로딩 -->
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="appbar"><button class="ledgerbtn"><span>우리집 가계부</span><svg class="ic ic-s"><use href="#i-chevUD"/></svg></button><span class="flex-1"></span><span class="avatar mr-2">지</span></div>
+    <div class="body" aria-busy="true">
+      <div class="flex items-center justify-center h-11"><div class="sk w-28 h-5"></div></div>
+      <div class="px-4"><div class="sk" style="height:168px;border-radius:20px"></div></div>
+      <div class="px-4 mt-6"><div class="sk w-24 h-5"></div></div>
+      <div class="mt-2">
+        <div class="row sepr"><div class="sk w-10 h-10 rounded-full"></div><div class="m"><div class="sk h-4 w-2/3 mb-2"></div><div class="sk h-3 w-1/2"></div></div><div class="sk h-4 w-16"></div></div>
+        <div class="row sepr"><div class="sk w-10 h-10 rounded-full"></div><div class="m"><div class="sk h-4 w-1/2 mb-2"></div><div class="sk h-3 w-2/5"></div></div><div class="sk h-4 w-16"></div></div>
+        <div class="row sepr"><div class="sk w-10 h-10 rounded-full"></div><div class="m"><div class="sk h-4 w-3/5 mb-2"></div><div class="sk h-3 w-1/3"></div></div><div class="sk h-4 w-16"></div></div>
+      </div>
+    </div>
+    <nav class="tabbar"><a class="tab" aria-current="page"><span class="tpill"><svg class="ic"><use href="#i-home"/></svg></span>홈</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-list"/></svg></span>내역</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-chart"/></svg></span>통계</a><a class="tab"><span class="tpill"><svg class="ic"><use href="#i-wallet"/></svg></span>자산</a></nav>
+    <div class="hi"></div>
+  </div><figcaption>로딩. 실제 크기의 스켈레톤이라 데이터가 와도 레이아웃이 밀리지 않음</figcaption></figure>
+  </div>
+
+  <h2 class="mt-10" style="font-size:16px;font-weight:700">그 밖의 상태 (조각)</h2>
+  <div class="gallery mt-3">
+    <div class="phone-less" style="width:390px;max-width:100%">
+      <div class="notice" role="alert"><div class="flex items-center gap-3"><svg class="ic text-expense"><use href="#i-alert"/></svg><div class="flex-1"><b class="text-[15px]">이번 달 내역을 불러오지 못했어요</b><div class="meta">인터넷 연결을 확인하고 다시 시도해 주세요.</div></div></div><button class="mbtn out block mt-3"><svg class="ic ic-s"><use href="#i-refresh"/></svg>다시 시도</button></div>
+      <div class="meta mt-1.5">오류. 요약 카드 자리에 그 자리에서 재시도</div>
+    </div>
+    <div style="width:390px;max-width:100%">
+      <div class="notice flex items-center gap-3 !p-3" style="background:hsl(var(--warning-soft));border-color:transparent"><svg class="ic text-warning"><use href="#i-eye"/></svg><div class="text-[13px] text-warning font-medium flex-1">보기 전용 가계부예요. 거래를 추가하거나 고칠 수 없어요.</div></div>
+      <div class="meta mt-1.5">권한 없음(viewer). 앱 바 아래 안내 띠, FAB과 입력 진입점은 숨김</div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>PC 대시보드</h2>
+  <p>사이드바(위: 대시보드·거래 내역·통계·자산, 아래: 멤버·카테고리·가계부 관리·설정), 상단 바(검색 <kbd>/</kbd>, 알림, 프로필). 광고는 우측 사이드 영역 1개만.</p>
+  <div class="deskwrap"><div class="desk">
+    <aside class="side">
+      <button class="flex items-center gap-3 rounded-md border border-border bg-background p-2 text-left mb-2">
+        <span class="avatar" style="border-radius:8px"><svg class="ic ic-s"><use href="#i-book"/></svg></span>
+        <span class="flex-1 min-w-0"><b class="block text-[14px] truncate">우리집 가계부</b><span class="meta text-[12px]">공유 · 4명</span></span>
+        <svg class="ic ic-s text-muted-foreground"><use href="#i-chevUD"/></svg>
+      </button>
+      <a class="nav" aria-current="page"><svg class="ic"><use href="#i-home"/></svg>대시보드<kbd class="cnt">G H</kbd></a>
+      <a class="nav"><svg class="ic"><use href="#i-list"/></svg>거래 내역</a>
+      <a class="nav"><svg class="ic"><use href="#i-chart"/></svg>통계</a>
+      <a class="nav"><svg class="ic"><use href="#i-wallet"/></svg>자산</a>
+      <hr class="hr my-3" />
+      <a class="nav"><svg class="ic"><use href="#i-users"/></svg>멤버</a>
+      <a class="nav"><svg class="ic"><use href="#i-tag"/></svg>카테고리</a>
+      <span class="flex-1"></span>
+      <div class="notice !p-3 mb-2"><div class="font-bold text-[13px]">앱으로 설치할 수 있어요</div><div class="meta text-[12px] mb-2">바로 열고 알림도 받아요.</div><div class="flex gap-2"><button class="btn sm pri">설치</button><button class="btn sm gho">나중에</button></div></div>
+      <a class="nav"><svg class="ic"><use href="#i-book"/></svg>가계부 관리</a>
+      <a class="nav"><svg class="ic"><use href="#i-gear"/></svg>설정</a>
+    </aside>
+    <div class="main">
+      <div class="top">
+        <div class="in ph" style="max-width:360px"><svg class="ic ic-s"><use href="#i-search"/></svg>거래 검색<kbd class="ml-auto">/</kbd></div>
+        <span class="flex-1"></span>
+        <button class="btn gho !px-2 relative" aria-label="받은 초대 2건"><svg class="ic"><use href="#i-mail"/></svg><span class="dot" style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:9999px;background:hsl(var(--expense));color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center">2</span></button>
+        <button class="flex items-center gap-2"><span class="avatar">지</span><span class="text-[14px] font-medium">김지은</span></button>
+      </div>
+      <div class="content">
+        <div class="flex items-center gap-3">
+          <h1 class="text-[24px] font-bold m-0">대시보드</h1>
+          <div class="flex items-center gap-1 ml-2"><button class="btn gho sm !px-2" aria-label="이전 달"><svg class="ic ic-s"><use href="#i-chevL"/></svg></button><b>2026년 12월</b><button class="btn gho sm !px-2" aria-label="다음 달"><svg class="ic ic-s"><use href="#i-chevR"/></svg></button></div>
+          <span class="flex-1"></span>
+          <button class="btn pri"><svg class="ic ic-s"><use href="#i-plus"/></svg>거래 추가<kbd class="!bg-transparent !text-primary-on !border-white/40">N</kbd></button>
+        </div>
+        <div class="flex gap-6 min-h-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-4">
+            <div class="grid grid-cols-3 gap-4">
+              <div class="card"><div class="card-b"><div class="meta">수입</div><div class="text-[24px] font-bold tnum text-income mt-1">+3,200,000원</div><div class="meta mt-1">전월 대비 +5%</div></div></div>
+              <div class="card"><div class="card-b"><div class="meta">지출</div><div class="text-[24px] font-bold tnum mt-1">−1,284,500원</div><div class="meta mt-1">전월 대비 −12%</div></div></div>
+              <div class="card" style="background:rgb(var(--hero));color:#f8fafc;border-color:transparent"><div class="card-b"><div class="text-[13px] opacity-80">순수입</div><div class="text-[24px] font-bold tnum mt-1">+1,915,500원</div><div class="bar mt-2" style="background:rgb(255 255 255 / .16)"><i style="width:40%"></i></div><div class="text-[12px] mt-1 opacity-90">수입의 40%를 썼어요</div></div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="card"><div class="card-h">많이 쓴 곳<a class="btn gho sm text-primary-ink">통계 보기</a></div><div class="card-b flex flex-col gap-3">
+                <div class="flex items-center gap-3"><span class="w-12 text-[14px]">식비</span><div class="bar flex-1" style="--c:var(--c3)"><i style="width:62%"></i></div><span class="tnum text-[13px] w-24 text-right">412,000원</span></div>
+                <div class="flex items-center gap-3"><span class="w-12 text-[14px]">주거</span><div class="bar flex-1" style="--c:var(--c1)"><i style="width:48%"></i></div><span class="tnum text-[13px] w-24 text-right">320,000원</span></div>
+                <div class="flex items-center gap-3"><span class="w-12 text-[14px]">교통</span><div class="bar flex-1" style="--c:var(--c2)"><i style="width:21%"></i></div><span class="tnum text-[13px] w-24 text-right">139,500원</span></div>
+              </div></div>
+              <div class="card"><div class="card-h">자산<a class="btn gho sm text-primary-ink">자산 보기</a></div><div class="card-b"><div class="meta">순자산</div><div class="text-[24px] font-bold tnum">38,420,000원</div><div class="meta mt-1">자산 41,100,000원 · 부채 2,680,000원</div></div></div>
+            </div>
+            <div class="card flex-1 min-h-0 overflow-hidden"><div class="card-h pb-3">최근 거래<a class="btn gho sm text-primary-ink">거래 내역으로</a></div>
+              <table class="tbl"><thead><tr><th>날짜</th><th>내역</th><th>카테고리</th><th>작성</th><th class="r">금액</th></tr></thead><tbody>
+                <tr class="sel"><td>12.15</td><td>외식</td><td>식비 · 외식</td><td>지은</td><td class="r">−38,000원</td></tr>
+                <tr><td>12.14</td><td>지하철 정기권</td><td>교통 · 대중교통</td><td>민수</td><td class="r">−55,000원</td></tr>
+                <tr><td>12.10</td><td>12월 급여</td><td>급여 · 근로</td><td>지은</td><td class="r text-income">+3,200,000원</td></tr>
+                <tr><td>12.09</td><td>월세</td><td>주거 · 월세</td><td>민수</td><td class="r">−320,000원</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+          <aside class="w-[300px] flex-none flex flex-col gap-4" aria-label="광고와 안내">
+            <div><div class="ad-lbl">광고</div><div class="ad-box" style="width:300px;height:250px">300 × 250 (고정 크기, 광고가 없으면 접힘)</div></div>
+            <div class="notice"><b class="text-[14px]">함께 쓸 사람을 초대해 보세요</b><div class="meta mt-1 mb-3">멤버 화면에서 이메일로 초대할 수 있어요.</div><button class="btn out">멤버 초대</button></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div class="pop" style="left:12px;top:60px;width:216px;padding:6px">
+      <div class="it on"><svg class="ic ic-s"><use href="#i-check"/></svg>우리집 가계부</div>
+      <div class="it" style="padding-left:38px">나의 가계부</div>
+      <div class="it" style="padding-left:38px">여행 모임</div>
+      <hr class="hr my-1" /><div class="it"><svg class="ic ic-s"><use href="#i-plus"/></svg>새 가계부 만들기</div>
+    </div>
+  </div></div>
+  <div class="meta mt-2">전환 드롭다운이 열린 모습을 같은 화면에 겹쳐 표시. 광고가 없으면 우측 영역은 안내 카드만 남고 본문 열 너비는 바뀌지 않음(300px 열 유지). 표 행 호버는 배경만 바뀜.</div>
+</section>
+</main>
+</body>
+</html>

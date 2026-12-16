@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>로그인 시안 - Vibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="_ds.js"></script>
+<link rel="stylesheet" href="_ds.css" />
+<style>
+  .logo { width: 72px; height: 72px; border-radius: 20px; background: rgb(var(--primary)); color: rgb(var(--primary-on)); display: grid; place-items: center; font-size: 36px; font-weight: 700; }
+  .logo.sm { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+  .gbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; border-radius: 12px; border: 1px solid hsl(var(--input)); background: hsl(var(--background)); font-size: 16px; font-weight: 700; }
+  .gbtn .g { width: 22px; height: 22px; border-radius: 9999px; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: conic-gradient(#ea4335 0 25%, #fbbc05 25% 50%, #34a853 50% 75%, #4285f4 75% 100%); color: #fff; }
+</style>
+</head>
+<body>
+<header class="doc-h"><div>
+  <b>로그인</b><span class="meta">모바일 390 · PC 1280 · 광고·설치·푸시 안내 없음</span>
+  <span class="flex-1"></span>
+  <button id="themeBtn" class="tbtn" aria-pressed="false"><svg class="ic ic-s"><use href="#i-moon"/></svg>다크 전환</button>
+</div></header>
+<main class="doc-wrap">
+
+<section class="doc-sec">
+  <h2>모바일 로그인</h2>
+  <p>탭 바 없는 단독 화면. Google 로그인 하나, 약관 링크. 한 손 엄지 영역(아래쪽)에 버튼을 둡니다.</p>
+  <div class="gallery">
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="body noapp notab flex flex-col" style="padding:0 24px 56px">
+      <div class="flex-1 flex flex-col items-center justify-center text-center gap-5">
+        <div class="logo" aria-hidden="true">V</div>
+        <div><h1 class="m-0 text-[28px] leading-9 font-bold">Vibe</h1><p class="m-0 mt-2 text-[16px] text-muted-foreground">함께 쓰는 가계부</p></div>
+        <ul class="m-0 p-0 list-none text-[14px] text-muted-foreground flex flex-col gap-2 mt-2"><li class="flex items-center gap-2 justify-center"><svg class="ic ic-s text-primary-ink"><use href="#i-check"/></svg>금액만 누르고 카테고리만 고르면 끝</li><li class="flex items-center gap-2 justify-center"><svg class="ic ic-s text-primary-ink"><use href="#i-lock"/></svg>금액과 내용은 암호화해서 저장해요</li></ul>
+      </div>
+      <button class="gbtn"><span class="g">G</span>Google로 계속하기</button>
+      <p class="meta text-center mt-4 mb-0 text-[12px] leading-5">계속하면 <a class="underline">이용약관</a>과 <a class="underline">개인정보 처리방침</a>에 동의하는 것으로 봐요.</p>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>기본. 가입과 로그인이 같은 버튼. 첫 가계부는 로그인 뒤 홈의 빈 상태에서 만듦</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="body noapp notab flex flex-col" style="padding:0 24px 56px">
+      <div class="flex-1 flex flex-col items-center justify-center text-center gap-5"><div class="logo" aria-hidden="true">V</div><div><h1 class="m-0 text-[28px] leading-9 font-bold">Vibe</h1><p class="m-0 mt-2 text-[16px] text-muted-foreground">함께 쓰는 가계부</p></div></div>
+      <button class="gbtn" disabled aria-busy="true" style="opacity:.6"><svg class="ic" style="animation:spin 1s linear infinite"><use href="#i-refresh"/></svg>로그인하는 중이에요</button>
+      <p class="meta text-center mt-4 mb-0 text-[12px]">Google 창에서 계정을 골라 주세요.</p>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>로딩(로그인 진행). 버튼 크기 유지, 중복 탭 방지. 이미 로그인된 상태 확인 중에는 이 화면 대신 앱 아이콘 스플래시 후 홈</figcaption></figure>
+
+  <figure class="fig"><div class="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮</span></div>
+    <div class="body noapp notab flex flex-col" style="padding:0 24px 56px">
+      <div class="flex-1 flex flex-col items-center justify-center text-center gap-5"><div class="logo" aria-hidden="true">V</div><div><h1 class="m-0 text-[28px] leading-9 font-bold">Vibe</h1><p class="m-0 mt-2 text-[16px] text-muted-foreground">함께 쓰는 가계부</p></div>
+        <div class="notice text-left w-full" role="alert" style="border-color:hsl(var(--expense))"><div class="flex gap-2 items-start"><svg class="ic ic-s text-expense mt-0.5"><use href="#i-alert"/></svg><div class="text-[14px]"><b>로그인하지 못했어요</b><div class="meta">팝업이 막혔는지 확인하고 다시 시도해 주세요.</div></div></div></div>
+      </div>
+      <button class="gbtn"><span class="g">G</span>다시 시도</button>
+      <p class="meta text-center mt-4 mb-0 text-[12px]">카카오톡 같은 앱 안에서 열었다면 Safari·Chrome으로 열어 주세요.</p>
+    </div>
+    <div class="hi"></div>
+  </div><figcaption>오류. 인앱 브라우저에서는 Google 로그인이 막힐 수 있어 "기본 브라우저로 열기" 안내를 같은 자리에</figcaption></figure>
+  </div>
+</section>
+
+<section class="doc-sec">
+  <h2>PC 로그인</h2>
+  <p>왼쪽 브랜드 면(브랜드 900), 오른쪽 로그인 카드. 1280px 기준이며 768px 미만은 모바일 화면으로 대체됩니다.</p>
+  <div class="deskwrap"><div class="desk" style="height:640px">
+    <div class="flex-1 hero !rounded-none p-14 flex flex-col justify-between" style="max-width:640px">
+      <div class="flex items-center gap-3"><div class="logo sm" style="background:rgb(var(--primary-bright));color:#101C4A">V</div><b class="text-[20px]">Vibe</b></div>
+      <div><h2 class="m-0 text-[36px] leading-[48px] font-bold">함께 쓰는 가계부,<br/>쓰기 쉬운 가계부</h2><p class="mt-4 text-[16px] opacity-85 max-w-[420px]">거래를 기록하고, 가족·룸메이트와 같은 가계부를 나눠 보세요. 금액과 내용은 암호화해서 저장해요.</p></div>
+      <div class="text-[13px] opacity-70">© Vibe</div>
+    </div>
+    <div class="flex-1 grid place-items-center">
+      <div style="width:380px"><h1 class="m-0 text-[24px] font-bold">시작하기</h1><p class="meta mt-1 mb-6 text-[14px]">Google 계정으로 로그인해요.</p>
+        <button class="btn out w-full !h-11 !text-[15px] font-bold"><span class="g inline-grid place-items-center w-5 h-5 rounded-full text-[11px] text-white font-bold" style="background:conic-gradient(#ea4335 0 25%,#fbbc05 25% 50%,#34a853 50% 75%,#4285f4 75% 100%)">G</span>Google로 계속하기</button>
+        <p class="meta mt-4 text-[12px] leading-5">계속하면 <a class="underline">이용약관</a>과 <a class="underline">개인정보 처리방침</a>에 동의하는 것으로 봐요.</p>
+        <div class="notice mt-6 !p-3 text-[13px] hidden" role="alert">오류 시 이 자리에 안내</div>
+      </div>
+    </div>
+  </div></div>
+  <div class="meta mt-2">오류는 버튼 위 안내 카드(모바일과 같은 문구), 로딩은 버튼 글자가 "로그인하는 중이에요"로 바뀌고 비활성.</div>
+</section>
+</main>
+</body>
+</html>

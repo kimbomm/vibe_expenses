@@ -3,8 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "브랜드 토큰(색, 폰트, radius). 아직 비어 있음 - 1단계에서 tailwind.config.js와 index.css의 CSS 변수를 옮긴다",
+  "description": "브랜드 토큰(색, 폰트, radius). theme.css: CSS 변수(라이트/다크)와 Tailwind v4 @theme",
   "exports": {
-    ".": "./src/index.ts"
+    "./theme.css": "./src/theme.css"
   }
 }

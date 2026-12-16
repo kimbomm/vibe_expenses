@@ -2,7 +2,7 @@
  * 보안 점검·이전 스크립트 공통 모듈 (Admin SDK)
  *
  * - 실행 대상 프로젝트를 반드시 명시하게 하고, 서비스 계정 키가 저장소 안에 있으면 거부한다
- * - 암호화 형식은 앱의 src/shared/lib/crypto/encryption.ts와 같다
+ * - 암호화 형식은 앱의 packages/core/src/crypto/encryption.ts와 같다
  *   base64( IV 12바이트 + AES-256-GCM 암호문·태그 )
  */
 

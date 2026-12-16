@@ -5,7 +5,7 @@ vi.mock(
   'firebase/firestore',
   async () => (await import('./helpers/fakeFirestore')).fakeFirestoreModule
 )
-vi.mock('@/shared/api/firebase/config', () => ({ db: {} }))
+vi.mock('@vibe/core/firebase/config', () => ({ db: {} }))
 
 import {
   createTransaction,
@@ -14,7 +14,7 @@ import {
   getTransactionById,
   getTransactionsByLedgerAndMonth,
   getTransactionsByLedgerAndMonths,
-} from '@/entities/transaction/api/transactionApi'
+} from '@vibe/core/entities/transaction/api/transactionApi'
 
 const L = 'ledger1'
 const base = {

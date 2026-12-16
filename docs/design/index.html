@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vibe 디자인 시안 모음</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --panel: #fff; --line: #e2e8f0; --text: #0f172a; --muted: #64748b;
+      --brand: #2954d4; --brand-ink: #2243b0; --brand-soft: #eef3ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: grid; grid-template-columns: 264px 1fr; grid-template-rows: 52px 1fr;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      color: var(--text); background: var(--bg); font-size: 14px;
+    }
+    body.collapsed { grid-template-columns: 0 1fr; }
+    body.collapsed nav { display: none; }
+    header {
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 12px;
+      padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+    }
+    header .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    header .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--brand); }
+    header .current { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    header .actions { display: flex; gap: 6px; }
+    button, .btn {
+      font: inherit; font-size: 13px; height: 32px; padding: 0 12px; border-radius: 6px;
+      border: 1px solid var(--line); background: var(--panel); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;
+    }
+    button:hover, .btn:hover { background: var(--bg); }
+    button[aria-pressed='true'] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+    nav { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 12px 8px 24px; }
+    nav h2 { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .02em; margin: 16px 10px 6px; }
+    nav h2:first-child { margin-top: 4px; }
+    nav a.item {
+      display: block; padding: 8px 10px; border-radius: 6px; color: var(--text); text-decoration: none; line-height: 1.35;
+    }
+    nav a.item small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+    nav a.item:hover { background: var(--bg); }
+    nav a.item.active { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
+    nav a.item.active small { color: var(--brand-ink); font-weight: 400; }
+    nav .docs a { display: block; padding: 6px 10px; color: var(--muted); text-decoration: none; font-size: 13px; }
+    nav .docs a:hover { color: var(--brand-ink); }
+    nav .hint { margin: 20px 10px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    kbd { font-family: ui-monospace, monospace; font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; background: var(--bg); }
+    main { position: relative; min-width: 0; }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="toggleNav" title="목록 접기/펴기 ( [ )" aria-label="목록 접기/펴기">☰</button>
+    <span class="brand"><span class="dot"></span>Vibe 디자인</span>
+    <span class="current" id="current"></span>
+    <span class="actions">
+      <button id="prev" title="이전 ( ↑ 또는 k )">↑ 이전</button>
+      <button id="next" title="다음 ( ↓ 또는 j )">↓ 다음</button>
+      <button id="dark" aria-pressed="false" title="다크로 열기 ( d )">다크</button>
+      <a class="btn" id="openTab" target="_blank" rel="noopener" title="새 탭에서 열기">새 탭 ↗</a>
+    </span>
+  </header>
+
+  <nav id="nav">
+    <h2>기준</h2>
+    <a class="item" href="design-system.html" data-dark="none">디자인 시스템<small>토큰 · 기본 컴포넌트 (다크는 페이지 안 버튼)</small></a>
+    <a class="item" href="pages/components-proposed.html">제안 컴포넌트 · 앱 아이콘<small>LedgerSwitcher, 피커, 시트 등</small></a>
+
+    <h2>주요 화면 (A등급)</h2>
+    <a class="item" href="pages/shell-home.html">앱 셸 · 홈<small>탭 바, 가계부 전환, 대시보드</small></a>
+    <a class="item" href="pages/transactions.html">내역 · 검색<small>캘린더, 날짜 상세, 행 스와이프</small></a>
+    <a class="item" href="pages/transaction-form.html">거래 입력<small>바텀시트 + 숫자 키패드, PC 드로어</small></a>
+    <a class="item" href="pages/statistics.html">통계<small>추세, 카테고리 · 결제수단 분석</small></a>
+    <a class="item" href="pages/assets.html">자산<small>목록 · 상세, 자산 시트</small></a>
+    <a class="item" href="pages/settings.html">설정 허브<small>초대, 가계부, 데이터 관리, 계정</small></a>
+    <a class="item" href="pages/login.html">로그인</a>
+
+    <h2>공통 패턴 · 나머지 화면</h2>
+    <a class="item" href="pages/patterns.html">공통 패턴<small>목록 · 폼 시트 · 설정 하위 · 404 · 약관</small></a>
+    <a class="item" href="pages/b-screens.html">보충 시안<small>카테고리 편집, 멤버 · 권한, 받은 초대</small></a>
+
+    <h2>문서 (새 탭, 원문)</h2>
+    <div class="docs">
+      <a href="page-inventory.md" target="_blank" rel="noopener">페이지 인벤토리 · 결정 기록</a>
+      <a href="design-system.md" target="_blank" rel="noopener">디자인 시스템 노트</a>
+      <a href="pages/README.md" target="_blank" rel="noopener">시안 폴더 안내</a>
+    </div>
+
+    <p class="hint">
+      <kbd>↑</kbd><kbd>↓</kbd> 또는 <kbd>k</kbd><kbd>j</kbd> 이동 · <kbd>d</kbd> 다크 · <kbd>[</kbd> 목록 접기<br />
+      주소 뒤 <code>#pages/statistics.html</code> 처럼 현재 페이지가 남아 새로고침해도 유지됩니다.
+    </p>
+  </nav>
+
+  <main><iframe id="view" title="디자인 시안"></iframe></main>
+
+  <script>
+    ;(function () {
+      var items = Array.prototype.slice.call(document.querySelectorAll('nav a.item'))
+      var view = document.getElementById('view')
+      var current = document.getElementById('current')
+      var openTab = document.getElementById('openTab')
+      var darkBtn = document.getElementById('dark')
+      var dark = localStorage.getItem('vibe-design-dark') === '1'
+      var index = 0
+
+      function titleOf(a) { return a.firstChild.textContent.trim() }
+
+      function show(i, push) {
+        index = (i + items.length) % items.length
+        var a = items[index]
+        var href = a.getAttribute('href')
+        var url = dark && a.dataset.dark !== 'none' ? href + '?dark' : href
+        if (view.getAttribute('src') !== url) view.setAttribute('src', url)
+        items.forEach(function (el, k) { el.classList.toggle('active', k === index) })
+        current.textContent = titleOf(a) + '  ·  ' + href
+        openTab.href = url
+        document.title = titleOf(a) + ' - Vibe 디자인'
+        if (push !== false && location.hash.slice(1) !== href) history.replaceState(null, '', '#' + href)
+        a.scrollIntoView({ block: 'nearest' })
+      }
+
+      function fromHash() {
+        var h = decodeURIComponent(location.hash.slice(1))
+        var i = items.findIndex(function (a) { return a.getAttribute('href') === h })
+        show(i < 0 ? 0 : i, false)
+      }
+
+      function setDark(v) {
+        dark = v
+        localStorage.setItem('vibe-design-dark', v ? '1' : '0')
+        darkBtn.setAttribute('aria-pressed', String(v))
+        show(index)
+      }
+
+      items.forEach(function (a, i) {
+        a.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return
+          e.preventDefault()
+          show(i)
+        })
+      })
+      document.getElementById('prev').onclick = function () { show(index - 1) }
+      document.getElementById('next').onclick = function () { show(index + 1) }
+      darkBtn.onclick = function () { setDark(!dark) }
+      document.getElementById('toggleNav').onclick = function () { document.body.classList.toggle('collapsed') }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return
+        if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); show(index + 1) }
+        else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); show(index - 1) }
+        else if (e.key === 'd') setDark(!dark)
+        else if (e.key === '[') document.body.classList.toggle('collapsed')
+      })
+      window.addEventListener('hashchange', fromHash)
+
+      darkBtn.setAttribute('aria-pressed', String(dark))
+      fromHash()
+    })()
+  </script>
+</body>
+</html>

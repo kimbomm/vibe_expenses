@@ -170,9 +170,9 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### CEO 결정 대기
 
-- PWA `theme_color`·앱 아이콘을 코발트 블루에 맞출지 (UX-0 시작 전)
+페이지 디자인 관련 결정(메인 색·아이콘, 하단 탭, 스와이프 등 21건)은 2026-12-15에 확정해 `docs/design/page-inventory.md` 6절에 기록했다.
+
 - 모노레포 1단계 동안 `src/` 동결(약 하루)
-- 모바일 하단 탭 4개(홈·내역·통계·자산) 구성, 항목 밀기(수정·삭제)와 날짜 넘기기 스와이프 충돌 처리
 - 서비스 대상 지역(한국만 / EU 포함): 동의 배너 수준과 광고 네트워크 선택 → growth 광고 준비
 - ADR 0003 키 관리 방식 승인
 - D5 가계부 삭제 시 하위 문서 정리 방식 (클라이언트 batch / Functions, Blaze 필요)
@@ -182,16 +182,17 @@ app -> pages -> widgets -> features -> entities -> shared
 ## 9. 비기능 요구
 
 - 화면: 768px 기준 PC/모바일 전용 화면 분리 (768px 미만은 모바일 화면, 이상은 데스크톱 화면이므로 대부분의 태블릿은 데스크톱 화면)
+- 지원 브라우저: Safari·iOS 16.4 이상, Chrome 111 이상, Firefox 128 이상 (Tailwind v4 요건, 2026-12-16 CEO 확정)
 - 데이터 무결성: 월 경계 이동 시 거래 문서 재배치
 - 가시성: 실패 시 사용자 알림(현재는 `alert` 기반)
 - 성능: 월 단위 조회 우선
 
 ## 10. 참고 파일
 
-- 라우팅: `src/app/router.tsx`
+- 라우팅: `apps/web/src/app/router.tsx`
 - 보안 규칙: `firestore.rules`
-- 암호화: `src/shared/lib/crypto/encryption.ts`
-- 거래 API: `src/entities/transaction/api/transactionApi.ts`
-- 자산 API: `src/entities/asset/api/assetApi.ts`
-- PC/모바일 전환: `src/shared/ui/adaptive/ui/Adaptive.tsx`
-- 서비스 워커: `public/sw.js` (등록: `src/main.tsx`)
+- 암호화: `packages/core/src/crypto/encryption.ts`
+- 거래 API: `packages/core/src/entities/transaction/api/transactionApi.ts`
+- 자산 API: `packages/core/src/entities/asset/api/assetApi.ts`
+- PC/모바일 전환: `apps/web/src/shared/ui/adaptive/ui/Adaptive.tsx`
+- 서비스 워커: `apps/web/public/sw.js` (등록: `apps/web/src/main.tsx`)

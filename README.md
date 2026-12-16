@@ -53,7 +53,7 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 | 라우팅 | React Router v7 | 보호 라우트, 중첩 레이아웃 |
 | 상태 | Zustand | 도메인별 스토어(`entities/*/model/store.ts`)에서 Firestore 조회 · 캐시까지 관리 |
 | 폼 | React Hook Form (+ Zod: 가계부 폼) | 폼 상태 관리, 가계부 생성 폼은 Zod 스키마로 검증 |
-| 스타일 | Tailwind CSS | 일관된 디자인 토큰, 빠른 반응형 작업 |
+| 스타일 | Tailwind CSS v4 | 일관된 디자인 토큰, 빠른 반응형 작업 |
 | 백엔드 | Firebase Auth, Firestore | 별도 서버 없이 인증 · 데이터 · 접근 규칙 처리 |
 | 기타 | Recharts, xlsx, react-swipeable | 통계 차트, 엑셀 입출력, 모바일 스와이프 |
 
@@ -66,16 +66,20 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 **Feature-Sliced Design(FSD)** 으로 레이어를 나눠, 기능 하나를 고칠 때 다른 기능에 영향이 번지지 않도록 했습니다.
 
 ```text
-src/
-├── app/        # 진입점, 라우터
-├── pages/      # 라우트 단위 화면 (대시보드, 거래, 자산, 통계, 멤버 ...)
-├── widgets/    # 기능을 조합한 UI 블록 (대시보드 요약, 거래 캘린더, 레이아웃)
-├── features/   # 사용자 행동 단위 (거래 생성, 멤버 초대, 엑셀 가져오기 · 내보내기 ...)
-├── entities/   # 도메인 모델 · API · 스토어 (ledger, transaction, asset, category, invitation, user)
-└── shared/     # 공통 UI, 훅, 암호화 · import/export 유틸
+apps/web/           # 앱 엔트리, 라우터, 페이지 진입(Adaptive), PWA(public)
+packages/
+├── core/           # 도메인 모델 · API · 스토어(entities), 암호화, Firebase, 권한 훅, import/export
+├── desktop/        # PC 화면과 기능 UI
+├── mobile/         # 모바일 화면과 기능 UI
+├── ui-desktop/     # 공통 UI 컴포넌트 (모바일도 임시 사용)
+├── ui-mobile/      # 모바일 전용 컴포넌트
+├── tokens/         # 색 · 폰트 · radius 토큰
+└── config/         # tsconfig · ESLint · Tailwind 공유 설정
 ```
 
-**PC / 모바일 분리 규칙**: 화면마다 `*.desktop.tsx` · `*.mobile.tsx`(기능 UI는 `ui/desktop` · `ui/mobile`)를 따로 두고, 진입 컴포넌트가 `shared/ui/adaptive`의 `Adaptive`로 768px 기준에 맞는 쪽을 렌더링합니다.
+레이어 규칙은 FSD(`app → pages → widgets → features → entities → shared`)를 따르되, 모노레포 전환(1단계) 이후 파일은 위 패키지로 나뉘어 있습니다. 전환 계획은 [monorepo-migration](docs/specs/monorepo-migration.md), 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md)입니다.
+
+**PC / 모바일 분리 규칙**: 화면마다 `*.desktop.tsx` · `*.mobile.tsx`(기능 UI는 `ui/desktop` · `ui/mobile`)를 따로 두고, 진입 컴포넌트(`apps/web`)가 `Adaptive`로 768px 기준에 맞는 쪽을 렌더링합니다.
 
 **Firestore 데이터 모델**
 
@@ -130,7 +134,7 @@ pnpm dev
 <summary>기타 명령어</summary>
 
 ```bash
-pnpm build        # 프로덕션 빌드
+pnpm build        # 프로덕션 빌드 (turbo run build, 산출물 apps/web/dist)
 pnpm build:check  # 타입 체크 + 빌드
 pnpm lint         # 린트
 pnpm format       # 코드 포맷

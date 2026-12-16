@@ -1,4 +1,4 @@
-# 모노레포 전환 준비 (ADR 0001). 계획: docs/specs/monorepo-migration.md
-# 루트 앱은 그대로 두고 packages/* 만 워크스페이스로 인식시킨다.
+# 모노레포 (ADR 0001). 계획: docs/specs/monorepo-migration.md
 packages:
+  - 'apps/*'
   - 'packages/*'

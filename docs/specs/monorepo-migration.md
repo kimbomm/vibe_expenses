@@ -184,3 +184,52 @@
 4. 내부 패키지를 Just-in-Time(소스 직접 노출, 설정 적음, 패키지 캐시 없음)으로 갈지 컴파일 방식으로 갈지. 현재 제안은 Just-in-Time
 5. Tailwind 3.4 유지 여부. 제안은 유지 후 전환이 끝난 뒤 별도 작업으로 v4 검토
 6. `firebase.json`의 `hosting.public`을 `apps/web/dist`로 바꾸는 시점 (배포는 CEO가 직접 하므로 알려야 함)
+
+### 5.1 CEO 결정 (2026-12-16)
+
+| # | 결정 |
+|---|---|
+| 1 | 0단계 완료 확인. 2026-12-16 기준 `build:check`·`lint`(경고 3)·`pnpm test`(72건) 통과 |
+| 2 | 1단계 동안 `src/` 하루 동결 |
+| 3 | 미정 (2단계 전에 결정) |
+| 4 | Just-in-Time 내부 패키지 |
+| 5 | **이번 전환에서 Tailwind v4로 올린다.** 회귀 원인을 구분하기 위해 1단계 이동(세부 1~6)을 마치고 확인한 뒤, 1단계의 마지막 세부 단계(7)로 따로 진행한다 |
+| 6 | `hosting.public` 변경은 1단계에 포함. 완료 보고에 바뀐 배포 절차를 적는다 |
+| 7 | 1단계에서 기능·위젯 `Adaptive` 래퍼 15개를 제거한 것을 유지한다 (아래 "계획 대비 변경점") |
+| 8 | 1단계 develop 머지 전 점검은 qa가 맡는다 |
+| 9 | Tailwind v4 유지. 지원 브라우저 하한 Safari·iOS 16.4, Chrome 111, Firefox 128을 받아들인다 |
+| 10 | `pnpm format` 일괄 정리(115개 파일, prettier-plugin-tailwindcss 0.7.1 고정 후 드러난 차이)는 1단계와 후속 수정 브랜치를 모두 develop에 머지한 뒤 별도 커밋 하나로 한다 |
+
+## 6. 1단계 진행 기록 (2026-12-16, 브랜치 `refactor/monorepo-stage1`)
+
+세부 단계마다 별도 커밋. 각 커밋에서 `pnpm build:check`, `pnpm lint`(오류 0, 경고 3), `pnpm test`(72건 통과, expected fail 1)를 확인했다.
+
+| 세부 | 내용 | 빌드 CSS |
+|---|---|---|
+| 기준선 | 이동 전 | 27.33 kB (gzip 5.84), JS 1,866.00 kB |
+| 1 | `apps/web` 생성. index.html, public, vite·tsconfig·tailwind·postcss 설정, main.tsx, app, index.css 이동. `envDir`로 루트 `.env` 사용. `firebase.json` `hosting.public`을 `apps/web/dist`로. 루트 스크립트는 `@vibe/web`으로 위임 | 동일 (파일 해시까지 동일) |
+| 2 | `packages/tokens`(theme.css, tailwind-theme.js), `packages/config`(tsconfig 베이스, Tailwind 프리셋, ESLint 베이스) | 동일 |
+| 3 | `packages/core`: entities, crypto, firebase, hooks, types, lib, config, `features/*/model`. `@/` import 일괄 치환. Tailwind content에 패키지 경로 추가(누락 시 CSS 27.13 kB로 줄어드는 것을 확인) | 동일 |
+| 4 | `packages/ui-desktop`(button, card, dialog, input, label, select), `packages/ui-mobile`(MobileFullscreen) | 동일 |
+| 5 | `packages/desktop`, `packages/mobile`. 아래 편차 참고 | 동일 |
+| 6 | `@/` 별칭 제거(vite alias, tsconfig paths), 패키지 경계 ESLint 규칙, Turborepo | 동일 |
+| 7 | Tailwind v4 (`@tailwindcss/vite`, `@theme inline`, `@source`) | 39.50 kB (gzip 7.73) |
+
+### 6.1 계획과 달라진 점
+
+- **기능·위젯의 `Adaptive` 래퍼 제거**: 계획은 진입 컴포넌트와 `Adaptive`를 `apps/web`에 남기는 것이었는데, desktop/mobile 화면이 기능 래퍼(`TransactionForm` 등, 내부에서 `Adaptive`로 두 셸을 모두 참조)를 가져다 쓰고 있어 `apps/web ↔ desktop/mobile` 순환 의존이 생긴다. 그래서 래퍼 15개와 feature·widget `index.ts` 배럴을 없애고, 각 셸이 같은 셸의 구현(`TransactionFormDesktop` 등)을 직접 가져오게 했다. 페이지 진입(`XxxPage.tsx`)과 `Layout`은 `Adaptive`로 유지한다. 한 셸 화면 안에서는 어차피 같은 쪽만 선택되므로 렌더 결과는 같다
+- **비분리 공통 UI의 임시 위치**: `MonthPicker`, `DateFilterSelector`, `InviteMemberModal`, `SidebarNav`는 양쪽이 같은 코드를 쓰므로 `packages/ui-desktop/src/shared-ui`에 둔다(모바일도 ui-desktop을 임시 사용하는 것과 같은 이유). 3단계에서 분기
+- **공통 훅 위치**: `useStatisticsPage`, `useSidebarLedger`는 `packages/core`로 이동
+- `routes`, `swipeNavigation`은 셸별 분리 전까지 `packages/core/src/config`에 둔다
+- 의존성(react, firebase 등)은 각 패키지가 아닌 루트 `package.json`에 그대로 둔다. 패키지는 워크스페이스 의존(`workspace:*`)만 선언
+- `ui-desktop`과 `ui-mobile`의 `cn` 유틸은 `@vibe/core/lib/utils`를 가져다 쓴다(ui가 core에 의존)
+
+### 6.2 Tailwind v4 시각 회귀 수정 (2026-12-16)
+
+qa가 에뮬레이터로 develop(Tailwind 3.4)과 브랜치를 비교해 찾은 차이를 `apps/web/src/index.css`에서 고쳤다. 화면 구성은 바꾸지 않고 develop의 computed 값에 맞췄다.
+
+- **`space-x/y` 간격**: v4 내장 규칙은 `:where()`(우선순위 0)로 앞 형제의 `margin-bottom`을 줘서, 자식 `my-4`(사이드바 구분선)가 이기고 인라인 자식(`label`)에는 간격이 붙지 않았다. v3처럼 뒤 형제의 `margin-top/left`를 높은 우선순위로 주는 `@utility space-y-*`·`space-x-*`를 두고, 내장 규칙은 같은 `utilities` 레이어 뒤쪽에서 지웠다. 클래스 위치를 하나씩 고치지 않은 것은 `space-y`를 쓰는 곳이 200여 곳이고 원인이 의미 차이라서다
+- **비활성 `select`의 `option` 커서**: `option { cursor: default }`로 v3와 같게 맞췄다
+- **그림자**: `shadow-sm`→`shadow-xs`, `shadow`→`shadow-sm`은 값이 같아 화면 변화가 없다(computed 문자열에 투명 레이어 1개가 더 붙을 뿐). 수정 없음
+- **포커스 링·`outline-none`→`outline-hidden`**: 링(box-shadow)은 develop과 같다. 투명 outline의 style만 달라(`none` 대 `solid transparent`) 눈에 보이는 차이는 없다. 수정 없음
+- 확인: develop 대비 computed 스타일(margin, padding, box-shadow, cursor, gap, outline)을 PC 1280px·모바일 390px로 거의 전 화면에서 비교. 남은 차이는 v4가 색을 `oklch`로 쓰는 표기 차이뿐이다

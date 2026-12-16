@@ -40,3 +40,7 @@ service-account*.json
 serviceAccount*.json
 *.serviceaccount.json
 *.jsonl
+.turbo
+
+# 에이전트 작업용 git worktree
+.claude/worktrees/

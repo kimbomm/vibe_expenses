@@ -9,8 +9,8 @@ model: opus
 ## 먼저 읽을 것
 - `firestore.rules`, `firestore.indexes.json`, `firebase.json`
 - `FIRESTORE_SECURITY_RULES.md`: 규칙 설명과 알려진 이슈(4절)
-- `src/shared/lib/crypto/encryption.ts`: AES-256-GCM, 가계부별 키
-- `src/entities/*/api/*.ts`: Firestore 접근 코드
+- `packages/core/src/crypto/encryption.ts`: AES-256-GCM, 가계부별 키
+- `packages/core/src/entities/*/api/*.ts`: Firestore 접근 코드
 - `docs/decisions/0002-pwa-first.md`: 웹 푸시 제약
 
 ## 데이터 모델

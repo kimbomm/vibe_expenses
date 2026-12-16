@@ -7,7 +7,7 @@ import {
   decryptNumber,
   isEncrypted,
   preloadKey,
-} from '@/shared/lib/crypto/encryption'
+} from '@vibe/core/crypto/encryption'
 
 describe('encryption', () => {
   let key: string
