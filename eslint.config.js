@@ -15,7 +15,7 @@ function boundary(glob, names) {
 }
 
 export default defineConfig([
-  globalIgnores(['**/dist', 'scripts']),
+  globalIgnores(['**/dist', 'scripts', '.claude/**']),
   ...base,
   // 패키지 경계 (docs/specs/monorepo-migration.md 1절): 셸끼리, 디자인 시스템끼리, 하위가 상위를 가져오지 않는다
   boundary('packages/core/**', ['@vibe/desktop', '@vibe/mobile', '@vibe/ui-desktop', '@vibe/ui-mobile']),
