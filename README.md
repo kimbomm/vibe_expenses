@@ -66,11 +66,11 @@ Vibe는 **실시간 공유 + 역할별 권한 + 민감 필드 암호화**로 이
 **Feature-Sliced Design(FSD)** 으로 레이어를 나눠, 기능 하나를 고칠 때 다른 기능에 영향이 번지지 않도록 했습니다.
 
 ```text
-apps/web/           # 앱 엔트리, 라우터, 페이지 진입(Adaptive), PWA(public)
+apps/web/           # 앱 엔트리(기기 판별 후 셸 하나만 import()), PWA(public)
 packages/
 ├── core/           # 도메인 모델 · API · 스토어(entities), 암호화, Firebase, 권한 훅, import/export
-├── desktop/        # PC 화면과 기능 UI
-├── mobile/         # 모바일 화면과 기능 UI
+├── desktop/        # PC 셸: 자체 router, 화면, 기능 UI
+├── mobile/         # 모바일 셸: 자체 router, 화면, 기능 UI
 ├── ui-desktop/     # 공통 UI 컴포넌트 (모바일도 임시 사용)
 ├── ui-mobile/      # 모바일 전용 컴포넌트
 ├── tokens/         # 색 · 폰트 · radius 토큰
@@ -79,7 +79,7 @@ packages/
 
 레이어 규칙은 FSD(`app → pages → widgets → features → entities → shared`)를 따르되, 모노레포 전환(1단계) 이후 파일은 위 패키지로 나뉘어 있습니다. 전환 계획은 [monorepo-migration](docs/specs/monorepo-migration.md), 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md)입니다.
 
-**PC / 모바일 분리 규칙**: 화면마다 `*.desktop.tsx` · `*.mobile.tsx`(기능 UI는 `ui/desktop` · `ui/mobile`)를 따로 두고, 진입 컴포넌트(`apps/web`)가 `Adaptive`로 768px 기준에 맞는 쪽을 렌더링합니다.
+**PC / 모바일 분리 규칙**: `apps/web`이 처음 접속할 때 768px 기준으로 기기를 한 번 판별해 `packages/mobile` 또는 `packages/desktop` 셸 하나만 `import()`로 불러옵니다(창 크기를 바꿔도 셸은 바뀌지 않고, 새로고침하면 다시 판별). 각 셸은 자체 router, 화면(`*.mobile.tsx` · `*.desktop.tsx`), 기능 UI를 갖고, 두 셸이 공유하는 URL 규칙은 `packages/core/src/config/routePaths.ts`에 있습니다.
 
 **Firestore 데이터 모델**
 

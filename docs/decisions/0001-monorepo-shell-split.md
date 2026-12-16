@@ -46,3 +46,12 @@ packages/
 - **선행 조건**: 테스트 기반(로드맵 2번)을 먼저 갖춥니다. 테스트 없이 파일 수십 개를 옮기면 회귀를 잡을 방법이 빌드 성공뿐입니다
 - **이전 비용**: `@/...` 경로를 패키지 이름으로 바꾸는 작업이 필요합니다. 기능은 바꾸지 않고 위치만 옮기는 단계와, 모바일 셸을 새로 설계하는 단계를 나눠서 진행합니다
 - **후속 작업**: frontend가 단계별 전환 계획을 쓰고, designer가 모바일 셸 정보 구조를 설계합니다
+
+## 2단계 구조 (2026-12-16 구현)
+
+- **셸 판별**: `apps/web/src/shared/config/shell.ts`가 접속 시 한 번만 768px 기준(`breakpoints.ts`)으로 `mobile`/`desktop`을 정한다. 창 크기·회전으로 바꾸지 않고, 새로고침하면 다시 판별한다 (CEO 결정, 계획서 5.1절 3번)
+- **지연 로딩**: `apps/web/src/shell.ts`가 `@vibe/mobile/shell` 또는 `@vibe/desktop/shell` 하나만 `import()`한다. 판별된 셸의 청크만 받는다
+- **셸 구성**: 각 셸은 `router.tsx`(자체 `createBrowserRouter`), `auth/ProtectedRoute.tsx`, `shell.tsx`(진입점)를 갖는다. `XxxPage.tsx` 진입 파일과 `Adaptive`는 없다
+- **URL 규칙 공유**: 경로 표는 `packages/core/src/config/routePaths.ts`의 `ROUTE_PATHS`이고 두 셸 router가 `Record<RouteKey, ReactElement>`로 모든 키를 연결한다. 키가 빠지면 컴파일 오류가 나므로 딥링크가 어긋나지 않는다. 한 셸이 특정 화면을 다른 방식(바텀시트 등)으로 보여 주더라도 URL은 같게 유지하는 것이 기본이다
+- **공통 부분**: 로그인 여부는 `core`의 `useAuthStore`가 맡고, `ProtectedRoute`와 로그인 화면은 셸마다 둔다(로딩·로그인 UI가 셸마다 달라질 수 있어서). `apps/web`은 셸을 정적으로 가져오지 않으므로 순환 의존이 생기지 않는다
+- **강제**: ESLint `no-restricted-imports`로 apps/web의 셸 정적 import, 패키지의 `apps/web` import, 상대경로 우회를 막는다. `pnpm check:bundle`의 `check-shells`가 셸 청크가 서로의 정적 의존과 modulepreload 목록에 없음을 검사한다
