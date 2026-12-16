@@ -222,3 +222,13 @@
 - `routes`, `swipeNavigation`은 셸별 분리 전까지 `packages/core/src/config`에 둔다
 - 의존성(react, firebase 등)은 각 패키지가 아닌 루트 `package.json`에 그대로 둔다. 패키지는 워크스페이스 의존(`workspace:*`)만 선언
 - `ui-desktop`과 `ui-mobile`의 `cn` 유틸은 `@vibe/core/lib/utils`를 가져다 쓴다(ui가 core에 의존)
+
+### 6.2 Tailwind v4 시각 회귀 수정 (2026-12-16)
+
+qa가 에뮬레이터로 develop(Tailwind 3.4)과 브랜치를 비교해 찾은 차이를 `apps/web/src/index.css`에서 고쳤다. 화면 구성은 바꾸지 않고 develop의 computed 값에 맞췄다.
+
+- **`space-x/y` 간격**: v4 내장 규칙은 `:where()`(우선순위 0)로 앞 형제의 `margin-bottom`을 줘서, 자식 `my-4`(사이드바 구분선)가 이기고 인라인 자식(`label`)에는 간격이 붙지 않았다. v3처럼 뒤 형제의 `margin-top/left`를 높은 우선순위로 주는 `@utility space-y-*`·`space-x-*`를 두고, 내장 규칙은 같은 `utilities` 레이어 뒤쪽에서 지웠다. 클래스 위치를 하나씩 고치지 않은 것은 `space-y`를 쓰는 곳이 200여 곳이고 원인이 의미 차이라서다
+- **비활성 `select`의 `option` 커서**: `option { cursor: default }`로 v3와 같게 맞췄다
+- **그림자**: `shadow-sm`→`shadow-xs`, `shadow`→`shadow-sm`은 값이 같아 화면 변화가 없다(computed 문자열에 투명 레이어 1개가 더 붙을 뿐). 수정 없음
+- **포커스 링·`outline-none`→`outline-hidden`**: 링(box-shadow)은 develop과 같다. 투명 outline의 style만 달라(`none` 대 `solid transparent`) 눈에 보이는 차이는 없다. 수정 없음
+- 확인: develop 대비 computed 스타일(margin, padding, box-shadow, cursor, gap, outline)을 PC 1280px·모바일 390px로 거의 전 화면에서 비교. 남은 차이는 v4가 색을 `oklch`로 쓰는 표기 차이뿐이다
