@@ -201,6 +201,8 @@
 | 8 | 1단계 develop 머지 전 점검은 qa가 맡는다 |
 | 9 | Tailwind v4 유지. 지원 브라우저 하한 Safari·iOS 16.4, Chrome 111, Firefox 128을 받아들인다 |
 | 10 | `pnpm format` 일괄 정리(115개 파일, prettier-plugin-tailwindcss 0.7.1 고정 후 드러난 차이)는 1단계와 후속 수정 브랜치를 모두 develop에 머지한 뒤 별도 커밋 하나로 한다 |
+| 11 | (2026-12-17) 2단계의 URL 공유 방식(`ROUTE_PATHS`, 두 셸 router가 타입으로 모든 키를 처리)을 3단계에서도 유지한다 |
+| 12 | (2026-12-17) 셸 안 라우트별 `lazy` 로딩(xlsx, recharts 등 무거운 화면)은 3단계 범위에 포함한다. 2단계 결과 셸 분리만으로는 전송량이 약 9%만 줄었다 |
 
 ## 6. 1단계 진행 기록 (2026-12-16, 브랜치 `refactor/monorepo-stage1`)
 
