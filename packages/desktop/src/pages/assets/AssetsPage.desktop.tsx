@@ -167,7 +167,7 @@ export function AssetsPageDesktop() {
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
                       onClick={() => {
                         if (!ledgerId) return
-                        navigate(ROUTES.ASSET_DETAIL(ledgerId, asset.id))
+                        navigate(ROUTES.assetDetail({ ledgerId, assetId: asset.id }))
                       }}
                     >
                       <div className="shrink-0 rounded-lg bg-primary/10 p-2">

@@ -1,31 +1,38 @@
-export const ROUTES = {
-  // Auth
-  LOGIN: '/login',
-  SIGNUP: '/signup',
+import { ROUTE_PATHS, type RouteKey } from './routePaths'
 
-  // Main
-  HOME: '/',
-  DASHBOARD: '/dashboard',
+/** '...:ledgerId/...:assetId' 같은 패턴에서 파라미터 이름을 뽑는다 */
+type ParamNames<P extends string> = P extends `${string}:${infer Name}/${infer Rest}`
+  ? Name | ParamNames<Rest>
+  : P extends `${string}:${infer Name}`
+    ? Name
+    : never
 
-  // Ledgers
-  LEDGERS: '/ledgers',
-  LEDGER_NEW: '/ledgers/new',
-  LEDGER_DETAIL: (id: string) => `/ledgers/${id}`,
-  LEDGER_SETTINGS: (id: string) => `/ledgers/${id}/settings`,
+type RouteParams<K extends RouteKey> = { [N in ParamNames<(typeof ROUTE_PATHS)[K]>]: string }
 
-  // Transactions
-  TRANSACTIONS: (ledgerId: string) => `/ledgers/${ledgerId}/transactions`,
-  TRANSACTION_NEW: (ledgerId: string) => `/ledgers/${ledgerId}/transactions/new`,
-  TRANSACTION_DETAIL: (ledgerId: string, transactionId: string) =>
-    `/ledgers/${ledgerId}/transactions/${transactionId}`,
+type RouteBuilder<K extends RouteKey> = [ParamNames<(typeof ROUTE_PATHS)[K]>] extends [never]
+  ? () => string
+  : (params: RouteParams<K>) => string
 
-  // Assets
-  ASSETS: (ledgerId: string) => `/ledgers/${ledgerId}/assets`,
-  ASSET_DETAIL: (ledgerId: string, assetId: string) => `/ledgers/${ledgerId}/assets/${assetId}`,
+/** navigate용 절대 URL을 만든다. ROUTE_PATHS가 유일한 원본이라 라우트와 어긋날 수 없다 */
+export function buildPath<K extends RouteKey>(key: K, ...args: RouteParamsArgs<K>): string {
+  const params = (args[0] ?? {}) as Record<string, string>
+  const path = ROUTE_PATHS[key].replace(/:([A-Za-z]+)/g, (_, name: string) => {
+    const value = params[name]
+    if (value === undefined) throw new Error(`경로 파라미터 누락: ${key}.${name}`)
+    return encodeURIComponent(value)
+  })
+  return `/${path}`
+}
 
-  // Statistics
-  STATISTICS: (ledgerId: string) => `/ledgers/${ledgerId}/statistics`,
+type RouteParamsArgs<K extends RouteKey> = [ParamNames<(typeof ROUTE_PATHS)[K]>] extends [never]
+  ? []
+  : [params: RouteParams<K>]
 
-  // Settings
-  SETTINGS: '/settings',
-} as const
+/** ROUTE_PATHS의 모든 키에 대한 URL 생성 헬퍼. 예: `ROUTES.assetDetail({ ledgerId, assetId })` */
+export const ROUTES = Object.fromEntries(
+  (Object.keys(ROUTE_PATHS) as RouteKey[]).map((key) => [
+    key,
+    (params?: Record<string, string>) =>
+      (buildPath as (k: RouteKey, p?: Record<string, string>) => string)(key, params),
+  ])
+) as unknown as { [K in RouteKey]: RouteBuilder<K> }

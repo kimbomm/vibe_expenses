@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { matchPath } from 'react-router-dom'
-import { HOME_REDIRECT, ROUTE_PATHS } from '@vibe/core/config/routePaths'
-import { ROUTES } from '@vibe/core/config/routes'
+import { HOME_REDIRECT, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
+import { ROUTES, buildPath } from '@vibe/core/config/routes'
 
 const patterns = Object.values(ROUTE_PATHS).map((p) => `/${p}`)
 
@@ -12,22 +12,45 @@ describe('공유 경로 표', () => {
 
   it('ROUTES 헬퍼가 만드는 주소가 경로 표의 라우트와 맞는다', () => {
     const urls = [
-      ROUTES.ASSETS('l1'),
-      ROUTES.ASSET_DETAIL('l1', 'a1'),
-      ROUTES.TRANSACTIONS('l1'),
-      ROUTES.TRANSACTION_NEW('l1'),
-      ROUTES.STATISTICS('l1'),
-      ROUTES.SETTINGS,
-      ROUTES.LEDGERS,
-      ROUTES.LEDGER_NEW,
+      ROUTES.assets({ ledgerId: 'l1' }),
+      ROUTES.assetDetail({ ledgerId: 'l1', assetId: 'a1' }),
+      ROUTES.transactions({ ledgerId: 'l1' }),
+      ROUTES.transactionNew({ ledgerId: 'l1' }),
+      ROUTES.statistics({ ledgerId: 'l1' }),
+      ROUTES.settings(),
+      ROUTES.ledgers(),
+      ROUTES.ledgerNew(),
     ]
     for (const url of urls) {
-      expect(patterns.some((p) => matchPath({ path: p, end: true }, url)), url).toBe(true)
+      expect(
+        patterns.some((p) => matchPath({ path: p, end: true }, url)),
+        url
+      ).toBe(true)
     }
   })
 
+  it('ROUTE_PATHS의 모든 키가 헬퍼를 갖고, 만든 주소가 자기 패턴에 매칭된다', () => {
+    const params = { ledgerId: 'l1', transactionId: 't1', assetId: 'a1' }
+    for (const key of Object.keys(ROUTE_PATHS) as RouteKey[]) {
+      const url = (ROUTES[key] as (p: typeof params) => string)(params)
+      expect(matchPath({ path: `/${ROUTE_PATHS[key]}`, end: true }, url), key).toBeTruthy()
+    }
+  })
+
+  it('파라미터를 URL 인코딩하고 빠지면 오류를 낸다', () => {
+    expect(buildPath('assets', { ledgerId: 'a/b' })).toBe('/ledgers/a%2Fb/assets')
+    expect(() => (buildPath as (k: RouteKey, p: object) => string)('assets', {})).toThrow()
+  })
+
+  it('옛 항목(LEDGER_DETAIL 등)이 없다', () => {
+    expect(Object.keys(ROUTES)).not.toContain('LEDGER_DETAIL')
+    expect(Object.keys(ROUTES).sort()).toEqual(Object.keys(ROUTE_PATHS).sort())
+  })
+
   it('딥링크 주소가 기대한 라우트에 매칭된다', () => {
-    expect(matchPath(`/${ROUTE_PATHS.transactionEdit}`, '/ledgers/l1/transactions/t1/edit')).toBeTruthy()
-    expect(HOME_REDIRECT).toBe(ROUTES.LEDGERS)
+    expect(
+      matchPath(`/${ROUTE_PATHS.transactionEdit}`, '/ledgers/l1/transactions/t1/edit')
+    ).toBeTruthy()
+    expect(HOME_REDIRECT).toBe(ROUTES.ledgers())
   })
 })
