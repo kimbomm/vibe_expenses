@@ -176,9 +176,6 @@ importers:
       '@vibe/ui-desktop':
         specifier: workspace:*
         version: link:../ui-desktop
-      '@vibe/ui-mobile':
-        specifier: workspace:*
-        version: link:../ui-mobile
 
   packages/mobile:
     dependencies:
