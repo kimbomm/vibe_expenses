@@ -78,10 +78,11 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 5.1 PC / 모바일 분리 규칙
 
 - 기준: 768px (`shared/config/breakpoints.ts`, Tailwind `md`와 동일)
-- 페이지: `XxxPage.tsx`(진입) + `XxxPage.desktop.tsx` + `XxxPage.mobile.tsx`
+- 페이지: 각 셸 안의 `XxxPage.desktop.tsx` / `XxxPage.mobile.tsx`. 진입 컴포넌트(`XxxPage.tsx`)와 `Adaptive`는 없고 셸의 `router.tsx`가 화면을 직접 연결
 - 기능/위젯 UI: `ui/desktop/*`, `ui/mobile/*` (일부는 `*.desktop.tsx`/`*.mobile.tsx`)
-- 전환: `shared/ui/adaptive`의 `Adaptive`가 `useIsMobile()` 결과로 한쪽만 렌더링
-- 모바일 전용 요소: `MobileFullscreen`, 좌우 스와이프(`react-swipeable`, `shared/config/swipeNavigation.ts`)
+- 전환: `apps/web/src/shell.ts`가 접속 시 한 번 판별한 셸(`@vibe/mobile/shell` 또는 `@vibe/desktop/shell`)만 `import()`. 창 크기·회전으로는 바뀌지 않음
+- URL 규칙: `packages/core/src/config/routePaths.ts`의 `ROUTE_PATHS`를 두 셸 router가 공유
+- 모바일 전용 요소: `MobileFullscreen`, 좌우 스와이프(`react-swipeable`, `packages/mobile/src/config/swipeNavigation.ts`)
 - 공통 로직은 `model/use*.ts` 훅으로 두고 두 UI가 공유
 
 ## 6. 구현 완료 범위
@@ -188,10 +189,10 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ## 10. 참고 파일
 
-- 라우팅: `apps/web/src/app/router.tsx`
+- 라우팅: `packages/desktop/src/router.tsx`, `packages/mobile/src/router.tsx` (경로 표: `packages/core/src/config/routePaths.ts`)
 - 보안 규칙: `firestore.rules`
 - 암호화: `packages/core/src/crypto/encryption.ts`
 - 거래 API: `packages/core/src/entities/transaction/api/transactionApi.ts`
 - 자산 API: `packages/core/src/entities/asset/api/assetApi.ts`
-- PC/모바일 전환: `apps/web/src/shared/ui/adaptive/ui/Adaptive.tsx`
+- PC/모바일 셸 선택: `apps/web/src/shell.ts`, `apps/web/src/shared/config/shell.ts`
 - 서비스 워커: `apps/web/public/sw.js` (등록: `apps/web/src/main.tsx`)

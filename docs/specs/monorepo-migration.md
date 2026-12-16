@@ -2,7 +2,7 @@
 
 - 근거: [ADR 0001](../decisions/0001-monorepo-shell-split.md) (승인)
 - 작성: frontend, 2026-12-15
-- 상태: 초안. 실제 파일 이동은 아직 시작하지 않았다
+- 상태: 0~1단계 완료, 2단계 구현 완료(검토 대기). 3단계 이후는 아직 시작하지 않았다
 
 ## 0. 시작 전 상태
 
@@ -201,6 +201,8 @@
 | 8 | 1단계 develop 머지 전 점검은 qa가 맡는다 |
 | 9 | Tailwind v4 유지. 지원 브라우저 하한 Safari·iOS 16.4, Chrome 111, Firefox 128을 받아들인다 |
 | 10 | `pnpm format` 일괄 정리(115개 파일, prettier-plugin-tailwindcss 0.7.1 고정 후 드러난 차이)는 1단계와 후속 수정 브랜치를 모두 develop에 머지한 뒤 별도 커밋 하나로 한다 |
+| 11 | (2026-12-17) 2단계의 URL 공유 방식(`ROUTE_PATHS`, 두 셸 router가 타입으로 모든 키를 처리)을 3단계에서도 유지한다 |
+| 12 | (2026-12-17) 셸 안 라우트별 `lazy` 로딩(xlsx, recharts 등 무거운 화면)은 3단계 범위에 포함한다. 2단계 결과 셸 분리만으로는 전송량이 약 9%만 줄었다 |
 
 ## 6. 1단계 진행 기록 (2026-12-16, 브랜치 `refactor/monorepo-stage1`)
 
@@ -235,3 +237,44 @@ qa가 에뮬레이터로 develop(Tailwind 3.4)과 브랜치를 비교해 찾은 
 - **그림자**: `shadow-sm`→`shadow-xs`, `shadow`→`shadow-sm`은 값이 같아 화면 변화가 없다(computed 문자열에 투명 레이어 1개가 더 붙을 뿐). 수정 없음
 - **포커스 링·`outline-none`→`outline-hidden`**: 링(box-shadow)은 develop과 같다. 투명 outline의 style만 달라(`none` 대 `solid transparent`) 눈에 보이는 차이는 없다. 수정 없음
 - 확인: develop 대비 computed 스타일(margin, padding, box-shadow, cursor, gap, outline)을 PC 1280px·모바일 390px로 거의 전 화면에서 비교. 남은 차이는 v4가 색을 `oklch`로 쓰는 표기 차이뿐이다
+
+## 7. 2단계 진행 기록 (2026-12-16, 브랜치 `feat/monorepo-stage2`)
+
+세부 단계마다 별도 커밋. 각 커밋에서 `pnpm build:check`(`check:bundle` 포함), `pnpm lint`(오류 0, 경고 3), `pnpm test`를 확인했다.
+
+| 세부 | 내용 |
+|---|---|
+| 1 | 두 셸이 공유하는 경로 표 `packages/core/src/config/routePaths.ts` 추가(`ROUTE_PATHS`, `LOGIN_PATH`, `HOME_REDIRECT`), `swipeNavigation`을 `packages/mobile/src/config`로 이동. 경로 표 단위 테스트 |
+| 2 | 셸 분리. 각 셸에 `router.tsx`, `auth/ProtectedRoute.tsx`, `shell.tsx`. `apps/web`의 `Adaptive`, `XxxPage.tsx` 진입 19개, `Layout`, `router`, `ProtectedRoute`, `useMediaQuery` 삭제. 엔트리가 판별 후 셸 하나만 `import()`. index.html `#root` 안에 로딩 표시 |
+| 3 | `check-shells.mjs`: 셸 청크가 서로의 정적 의존에 없는지 검사(`build.manifest` 사용) |
+| 4 | ESLint: apps/web의 셸 정적 import 금지, 패키지의 apps/web import 금지, 상대경로로 다른 패키지를 가져오는 우회 금지 |
+| 5 | 수정: 삼항식 안에 `import()` 두 개를 함께 쓰면 Vite가 두 셸의 modulepreload 목록을 합쳐 모바일이 desktop 청크까지 내려받았다. 셸별 함수로 분리하고 `check-shells`가 preload 목록도 검사하도록 보강 |
+
+### 7.1 결정과 이유
+
+- **경로(URL)는 공유한다**: `routePaths.ts`를 core에 둔다. 두 셸 router가 같은 표의 모든 키에 화면을 연결해야 컴파일되므로 딥링크가 깨지지 않는다. 셸별로 나누면 3단계 재설계 중 한쪽만 바뀌어 같은 링크가 기기에 따라 404가 되는 위험이 있다. 3단계에서 모바일이 새 URL이 필요하면 표에 키를 추가해 두 셸이 모두 처리하게 한다(한 셸은 리다이렉트)
+- **`ROUTES` 헬퍼는 그대로**: `core/config/routes.ts`의 `ROUTES`(navigate용 URL 생성)는 변경 없이 유지. 일부 항목(`LEDGER_DETAIL`, `TRANSACTION_DETAIL` 등)은 실제 라우트와 맞지 않지만 쓰이지 않는다. 3단계에서 `ROUTE_PATHS` 기반으로 정리 필요
+- **`swipeNavigation`은 mobile로**: 모바일만 쓰는 제스처 설정이고, 3단계 설계에서 날짜 스와이프는 폐기 예정이다
+- **`ProtectedRoute`와 로그인 화면은 셸마다**: 로딩·로그인 UI가 셸마다 달라질 수 있고, `apps/web`에 두면 셸이 apps/web을 가져오는 순환이 된다. 로그인 상태 자체(`useAuthStore`)는 core 하나. 현재 두 `ProtectedRoute`는 동일하다(약 25줄 중복)
+- **404**: 현재도 catch-all 라우트가 없어 React Router 기본 오류 화면이 나온다. 동작을 바꾸지 않기 위해 그대로 두었다. 3단계에서 셸별 404를 설계해야 한다
+- **서비스 워커**: `sw.js`는 변경하지 않았다. 요청한 자산을 `fetch`에서 캐시에 넣는 방식이라 실제로 받은 셸 청크만 캐시된다(모바일 사용자의 캐시에 desktop 청크가 들어가지 않음). 설치 시 미리 캐시하는 목록은 `/`, `index.html`, 아이콘뿐
+
+### 7.2 청크 분리 결과 (빌드 산출물, gzip은 vite 출력)
+
+| 파일 | 크기 | gzip | 모바일 | PC |
+|---|---:|---:|:---:|:---:|
+| index-*.js (엔트리) | 195.85 kB | 61.76 kB | O | O |
+| InviteMemberModal-*.js (공유 청크: core, firebase, 라이브러리, ui-desktop 등) | 1,427.96 kB | 446.21 kB | O | O |
+| shell-*.js (mobile) | 120.59 kB | 25.72 kB | O | X |
+| shell-*.js (desktop) | 116.08 kB | 23.96 kB | X | O |
+| index-*.css | 40.44 kB | 7.85 kB | O | O |
+
+- 모바일 JS 합계 약 1,703 kB, PC 약 1,699 kB. 이전 단일 번들(1,866 kB)보다 각각 약 9% 작다
+- 이득이 작은 이유: 용량 대부분이 두 셸이 공유하는 라이브러리와 core(firebase, recharts, xlsx 등)다. 더 줄이려면 셸 안에서 라우트별 `lazy` 로딩(특히 xlsx 가져오기·내보내기, recharts 통계)이 필요하다. 이번 단계 범위 밖
+- CSS는 한 파일에 두 셸의 클래스가 모두 들어 있다(Tailwind `@source`가 두 패키지를 모두 봄). 3단계에서 셸별 CSS 분리를 검토할 수 있다
+- 공유 청크의 이름이 `InviteMemberModal`인 것은 Rollup이 공유 모듈 중 하나의 이름을 따른 것으로 의미 없다
+
+### 7.3 알려진 제약
+
+- 오프라인: 모바일 셸만 캐시된 기기에서 오프라인으로 창을 넓혀 새로고침하면 desktop 셸 청크가 캐시에 없어 앱이 뜨지 않는다. 온라인이면 문제 없다
+- 셸 선택은 모듈 평가 시점 1회다. 개발 서버에서 `main.tsx` 등을 HMR로 고치면 전체 리로드가 일어난다

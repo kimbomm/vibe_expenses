@@ -30,7 +30,7 @@ import { TransactionFormMobile as TransactionForm } from '../../features/transac
 import { ImportTransactionModalMobile as ImportTransactionModal } from '../../features/transaction-import/ui/mobile/ImportTransactionModalMobile'
 import { ExportTransactionModalMobile as ExportTransactionModal } from '../../features/transaction-export/ui/mobile/ExportTransactionModalMobile'
 import type { Transaction } from '@vibe/core/types'
-import { daySwipeDelta } from '@vibe/core/config/swipeNavigation'
+import { daySwipeDelta } from '../../config/swipeNavigation'
 
 export function TransactionsPageMobile() {
   const { ledgerId } = useParams()

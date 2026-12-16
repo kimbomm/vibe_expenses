@@ -8,7 +8,7 @@
 - [x] Tailwind CSS
 - [x] Firebase Auth/Firestore 연동
 - [x] FSD 구조 적용
-- [x] PC/모바일 화면 분리 (`Adaptive`, 768px 기준)
+- [x] PC/모바일 셸 분리 (접속 시 768px 기준으로 1회 판별해 셸 하나만 지연 로딩)
 - [x] PWA: manifest + 앱 셸 캐싱 서비스 워커
 - [x] `pnpm build:check`, `pnpm lint` 통과 (기존 TS·lint 오류 정리, `scripts/`는 lint 대상 제외)
 - [ ] 오프라인 데이터 편집
