@@ -16,7 +16,7 @@ import { ko } from 'date-fns/locale'
 import { Button } from '@vibe/ui-desktop/button'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn, formatCurrency } from '@vibe/core/lib/utils'
-import { monthSwipeDelta } from '@vibe/core/config/swipeNavigation'
+import { monthSwipeDelta } from '../../../config/swipeNavigation'
 import type { Transaction } from '@vibe/core/types'
 
 interface CalendarViewProps {
