@@ -23,7 +23,7 @@ disable-model-invocation: true
 2. 커밋이 없으면 "지난 회의 이후 변경 없음" 한 줄을 쓰고 2부로 넘어간다
 3. 커밋이 있으면 `git diff --stat <시작>..HEAD`로 바뀐 영역을 확인하고 **필요한 팀만 동시에** 호출한다
    - 항상: `qa` (변경 리뷰, 빌드·린트 상태)
-   - `firestore.rules`, `src/entities/*/api`, `src/shared/lib/crypto`, `firebase.json`이 바뀌었으면: `firebase-security`
+   - `firestore.rules`, `packages/core/src/entities/*/api`, `packages/core/src/crypto`, `firebase.json`이 바뀌었으면: `firebase-security`
 4. 직전 회의에서 승인된 안건마다 진척(완료 / 진행 중 / 시작 안 함)을 커밋 기록으로 판단한다
 
 ## 2부 · 이번 주 기획

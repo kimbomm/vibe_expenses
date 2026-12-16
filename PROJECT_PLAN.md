@@ -188,10 +188,10 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ## 10. 참고 파일
 
-- 라우팅: `src/app/router.tsx`
+- 라우팅: `apps/web/src/app/router.tsx`
 - 보안 규칙: `firestore.rules`
-- 암호화: `src/shared/lib/crypto/encryption.ts`
-- 거래 API: `src/entities/transaction/api/transactionApi.ts`
-- 자산 API: `src/entities/asset/api/assetApi.ts`
-- PC/모바일 전환: `src/shared/ui/adaptive/ui/Adaptive.tsx`
-- 서비스 워커: `public/sw.js` (등록: `src/main.tsx`)
+- 암호화: `packages/core/src/crypto/encryption.ts`
+- 거래 API: `packages/core/src/entities/transaction/api/transactionApi.ts`
+- 자산 API: `packages/core/src/entities/asset/api/assetApi.ts`
+- PC/모바일 전환: `apps/web/src/shared/ui/adaptive/ui/Adaptive.tsx`
+- 서비스 워커: `apps/web/public/sw.js` (등록: `apps/web/src/main.tsx`)

@@ -18,14 +18,14 @@ pnpm format       # Prettier
 pnpm workspace + Turborepo. 내부 패키지는 Just-in-Time(소스 직접 노출, `apps/web`의 Vite가 컴파일)이라 패키지 안에서 `@/` 별칭을 쓰지 않고 상대경로를 쓴다. 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md), 계획은 `docs/specs/monorepo-migration.md`.
 
 ```text
-apps/web            # 앱 엔트리, 라우터, 페이지 진입(Adaptive), index.html, public(PWA), vite·tailwind 설정
+apps/web            # 앱 엔트리, 라우터, 페이지 진입(Adaptive), index.html, public(PWA), vite 설정
 packages/core       # entities, crypto, firebase, hooks, lib(export/import/utils), config, features/*/model
 packages/desktop    # PC 화면·기능·위젯 UI (*.desktop.tsx, ui/desktop)
 packages/mobile     # 모바일 화면·기능·위젯 UI (*.mobile.tsx, ui/mobile)
 packages/ui-desktop # 공통 컴포넌트 button, card, dialog, input, label, select (+ shared-ui). 모바일도 임시 사용
 packages/ui-mobile  # 모바일 전용 컴포넌트 (MobileFullscreen)
-packages/tokens     # 색·폰트·radius 토큰 (theme.css, tailwind-theme.js)
-packages/config     # tsconfig 베이스, Tailwind 프리셋, ESLint 베이스
+packages/tokens     # 색·폰트·radius 토큰 (theme.css: CSS 변수와 `@theme`)
+packages/config     # tsconfig 베이스, ESLint 베이스
 ```
 
 - 패키지 의존: `apps/web → desktop, mobile → core, ui-*, tokens`. desktop과 mobile, ui-desktop과 ui-mobile은 서로 가져다 쓰지 않는다(ESLint `no-restricted-imports`로 강제. 예외: ui-mobile이 ui-desktop의 Button을 3단계까지 임시 사용)
