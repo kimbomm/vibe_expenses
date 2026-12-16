@@ -5,9 +5,12 @@ import path from 'path'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // .env는 저장소 루트에 둔다 (import.meta.env.VITE_FIREBASE_*)
+  envDir: path.resolve(__dirname, '../..'),
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      // 이동 중 임시 별칭: 아직 옮기지 않은 루트 src. 6단계에서 제거
+      '@': path.resolve(__dirname, '../../src'),
     },
   },
   server: {
