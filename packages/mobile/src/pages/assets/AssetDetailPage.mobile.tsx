@@ -69,7 +69,7 @@ export function AssetDetailPageMobile() {
           variant="ghost"
           size="sm"
           className="inline-flex items-center gap-2"
-          onClick={() => navigate(ROUTES.ASSETS(ledgerId))}
+          onClick={() => navigate(ROUTES.assets({ ledgerId }))}
         >
           <ArrowLeft className="h-4 w-4" />
           자산 목록으로
@@ -88,7 +88,7 @@ export function AssetDetailPageMobile() {
           variant="ghost"
           size="sm"
           className="inline-flex items-center gap-2"
-          onClick={() => navigate(ROUTES.ASSETS(ledgerId))}
+          onClick={() => navigate(ROUTES.assets({ ledgerId }))}
         >
           <ArrowLeft className="h-4 w-4" />
           자산 목록으로
@@ -106,7 +106,7 @@ export function AssetDetailPageMobile() {
         variant="ghost"
         size="sm"
         className="inline-flex items-center gap-2"
-        onClick={() => navigate(ROUTES.ASSETS(ledgerId))}
+        onClick={() => navigate(ROUTES.assets({ ledgerId }))}
       >
         <ArrowLeft className="h-4 w-4" />
         자산 목록으로
