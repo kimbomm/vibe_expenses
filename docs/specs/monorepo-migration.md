@@ -197,6 +197,7 @@
 | 6 | `hosting.public` 변경은 1단계에 포함. 완료 보고에 바뀐 배포 절차를 적는다 |
 | 7 | 1단계에서 기능·위젯 `Adaptive` 래퍼 15개를 제거한 것을 유지한다 (아래 "계획 대비 변경점") |
 | 8 | 1단계 develop 머지 전 점검은 qa가 맡는다 |
+| 9 | Tailwind v4 유지. 지원 브라우저 하한 Safari·iOS 16.4, Chrome 111, Firefox 128을 받아들인다 |
 
 ## 6. 1단계 진행 기록 (2026-12-16, 브랜치 `refactor/monorepo-stage1`)
 
