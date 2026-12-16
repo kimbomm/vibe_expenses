@@ -8,6 +8,21 @@ import {
 } from '../../../lib/export/assetExporter'
 import { generateExcel, downloadExcel } from '../../../lib/export/excelGenerator'
 import { useAssetStore } from '../../../entities/asset/model/store'
+import type { Asset, AssetLog } from '../../../types'
+
+// 셀렉터가 매번 새 배열을 반환하면 zustand 5에서 무한 렌더링이 발생하므로 고정 참조를 쓴다
+const EMPTY_ASSETS: Asset[] = []
+const EMPTY_ASSET_LOGS: AssetLog[] = []
+
+export const selectExportAssets =
+  (ledgerId: string) =>
+  (state: { assets: Record<string, Asset[] | undefined> }): Asset[] =>
+    state.assets[ledgerId] ?? EMPTY_ASSETS
+
+export const selectExportAssetLogs =
+  (ledgerId: string) =>
+  (state: { assetLogs: Record<string, AssetLog[] | undefined> }): AssetLog[] =>
+    state.assetLogs[ledgerId] ?? EMPTY_ASSET_LOGS
 
 interface UseExportAssetOptions {
   ledgerId: string
@@ -22,8 +37,8 @@ export function useExportAsset({ ledgerId, onCancel }: UseExportAssetOptions) {
   const [exporting, setExporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const assets = useAssetStore((state) => state.assets[ledgerId] || [])
-  const assetLogs = useAssetStore((state) => state.assetLogs[ledgerId] || [])
+  const assets = useAssetStore(selectExportAssets(ledgerId))
+  const assetLogs = useAssetStore(selectExportAssetLogs(ledgerId))
 
   const handleExport = async () => {
     setExporting(true)

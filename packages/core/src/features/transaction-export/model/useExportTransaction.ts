@@ -8,6 +8,15 @@ import {
 } from '../../../lib/export/transactionExporter'
 import { generateExcel, downloadExcel } from '../../../lib/export/excelGenerator'
 import { useTransactionStore } from '../../../entities/transaction/model/store'
+import type { Transaction } from '../../../types'
+
+// 셀렉터가 매번 새 배열을 반환하면 zustand 5에서 무한 렌더링이 발생하므로 고정 참조를 쓴다
+const EMPTY_TRANSACTIONS: Transaction[] = []
+
+export const selectExportTransactions =
+  (ledgerId: string) =>
+  (state: { transactions: Record<string, Transaction[] | undefined> }): Transaction[] =>
+    state.transactions[ledgerId] ?? EMPTY_TRANSACTIONS
 
 interface UseExportTransactionOptions {
   ledgerId: string
@@ -30,7 +39,7 @@ export function useExportTransaction({ ledgerId, onCancel }: UseExportTransactio
 
   const useEnglishHeaders = false
 
-  const transactions = useTransactionStore((state) => state.transactions[ledgerId] || [])
+  const transactions = useTransactionStore(selectExportTransactions(ledgerId))
 
   const handleExport = async () => {
     setExporting(true)
