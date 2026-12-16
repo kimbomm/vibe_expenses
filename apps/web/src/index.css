@@ -52,6 +52,11 @@
     cursor: pointer;
   }
 
+  /* v3 기본값 유지: 비활성 select의 option이 부모의 not-allowed 커서를 물려받지 않게 한다 */
+  option {
+    cursor: default;
+  }
+
   * {
     @apply border-border;
   }
