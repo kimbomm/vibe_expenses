@@ -23,7 +23,7 @@ export function SettingsPageDesktop() {
           <CardContent className="flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                <Mail className="h-5 w-5 text-primary" />
+                <Mail className="h-5 w-5 text-primary-ink" />
               </div>
               <div>
                 <h4 className="font-medium">받은 초대</h4>

@@ -49,7 +49,7 @@ export function HeaderDesktop() {
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-8">
         <button
           onClick={handleLogoClick}
-          className="text-xl font-bold text-primary transition-opacity hover:opacity-80"
+          className="text-xl font-bold text-primary-ink transition-opacity hover:opacity-80"
         >
           Vibe
         </button>

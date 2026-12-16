@@ -90,7 +90,7 @@ export function InvitationsPageDesktop() {
                 <div className="flex flex-row items-start justify-between gap-4">
                   <div className="flex items-start gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                      <Users className="h-6 w-6 text-primary" />
+                      <Users className="h-6 w-6 text-primary-ink" />
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold">{invitation.ledgerName}</h3>

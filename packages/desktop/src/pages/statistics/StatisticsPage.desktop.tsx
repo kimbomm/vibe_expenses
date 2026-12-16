@@ -171,7 +171,7 @@ export function StatisticsPageDesktop() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">순 수입</CardTitle>
-            <Wallet className="h-4 w-4 text-primary" />
+            <Wallet className="h-4 w-4 text-primary-ink" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(currentSummary.balance)}</div>

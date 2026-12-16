@@ -7,8 +7,9 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 174 62% 47%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 224.9 67.6% 49.6%; /* #2954D4 코발트 블루 (브랜드 600) */
+    --primary-foreground: 0 0% 100%; /* #FFFFFF, 대비 6.3:1 */
+    --primary-ink: 226.1 67.6% 41.2%; /* #2243B0 흰 배경 위 브랜드색 글자 (브랜드 700) */
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
@@ -19,7 +20,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 174 62% 47%;
+    --ring: 224.9 67.6% 49.6%;
     --radius: 0.5rem;
   }
 
@@ -30,8 +31,9 @@
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 174 62% 47%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 223.8 86.2% 68.8%; /* #6B90F4 (브랜드 400) */
+    --primary-foreground: 222.2 84% 4.9%; /* #020817, 대비 6.6:1 */
+    --primary-ink: 225.2 90.3% 79.8%; /* #9DB4FA 어두운 면 위 글자 (브랜드 300) */
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
@@ -42,7 +44,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 174 62% 47%;
+    --ring: 223.8 86.2% 68.8%;
   }
 }
 
@@ -59,6 +61,7 @@
 
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-ink: hsl(var(--primary-ink));
 
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));

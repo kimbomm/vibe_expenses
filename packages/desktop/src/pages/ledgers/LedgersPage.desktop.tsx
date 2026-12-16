@@ -81,7 +81,7 @@ export function LedgersPageDesktop() {
                       {isShared ? (
                         <Share2 className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                       ) : (
-                        <Wallet className="h-6 w-6 text-primary" />
+                        <Wallet className="h-6 w-6 text-primary-ink" />
                       )}
                     </div>
                     {isShared && (

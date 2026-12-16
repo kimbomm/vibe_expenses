@@ -57,7 +57,7 @@ export function HeaderMobile({ onMenuClick }: HeaderMobileProps) {
           </Button>
           <button
             onClick={handleLogoClick}
-            className="text-xl font-bold text-primary transition-opacity hover:opacity-80"
+            className="text-xl font-bold text-primary-ink transition-opacity hover:opacity-80"
           >
             Vibe
           </button>

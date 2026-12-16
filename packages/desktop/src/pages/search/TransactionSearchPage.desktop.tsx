@@ -320,7 +320,7 @@ export function TransactionSearchPageDesktop() {
               <span className="flex items-center gap-2 font-medium">
                 상세 검색
                 {activeAdvancedFilterCount > 0 && (
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary-ink">
                     {activeAdvancedFilterCount}
                   </span>
                 )}

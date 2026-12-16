@@ -189,7 +189,7 @@ export function MembersPageDesktop() {
                   {member.role === 'owner' ? (
                     <Crown className="h-5 w-5 text-yellow-500" />
                   ) : (
-                    <span className="text-sm font-medium text-primary">
+                    <span className="text-sm font-medium text-primary-ink">
                       {member.name?.charAt(0) || member.email.charAt(0).toUpperCase()}
                     </span>
                   )}
@@ -317,7 +317,7 @@ export function MembersPageDesktop() {
               <span className="text-muted-foreground">{getRoleDescription('owner')}</span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="font-medium text-primary">Editor:</span>
+              <span className="font-medium text-primary-ink">Editor:</span>
               <span className="text-muted-foreground">{getRoleDescription('editor')}</span>
             </div>
             <div className="flex items-start gap-2">

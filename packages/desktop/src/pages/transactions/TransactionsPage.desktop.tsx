@@ -304,7 +304,7 @@ export function TransactionsPageDesktop() {
                               if (!creator) return null
                               return (
                                 <>
-                                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-medium text-primary">
+                                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-medium text-primary-ink">
                                     {creator.name.charAt(0)}
                                   </div>
                                   <span>{creator.name}</span>
