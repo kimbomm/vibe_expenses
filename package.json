@@ -9,7 +9,7 @@
     "build:check": "pnpm --filter @vibe/web build:check",
     "lint": "eslint .",
     "preview": "pnpm --filter @vibe/web preview",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
+    "format": "prettier --write \"{apps,packages}/*/src/**/*.{ts,tsx,css}\"",
     "type-check": "pnpm --filter @vibe/web type-check",
     "deploy": "pnpm build && firebase deploy --only hosting",
     "deploy:preview": "pnpm build && firebase hosting:channel:deploy preview",

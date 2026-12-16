@@ -2,13 +2,7 @@
   "extends": "@vibe/config/tsconfig.base.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "types": ["vite/client"],
-
-    /* Path Aliases: 이동 중 임시. 6단계에서 제거 */
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["../../src/*"]
-    }
+    "types": ["vite/client"]
   },
-  "include": ["src", "../../src"]
+  "include": ["src"]
 }
