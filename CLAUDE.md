@@ -22,13 +22,13 @@ apps/web            # 엔트리(기기 판별 후 셸 하나만 import()), index
 packages/core       # entities, crypto, firebase, hooks, lib(export/import/utils), config, features/*/model
 packages/desktop    # PC 셸: 자체 router, 화면·기능·위젯 UI (*.desktop.tsx, ui/desktop)
 packages/mobile     # 모바일 셸: 자체 router, 화면·기능·위젯 UI (*.mobile.tsx, ui/mobile)
-packages/ui-desktop # 공통 컴포넌트 button, card, dialog, input, label, select (+ shared-ui). 모바일도 임시 사용
-packages/ui-mobile  # 모바일 전용 컴포넌트 (MobileFullscreen)
+packages/ui-desktop # PC 컴포넌트(사이드바, 상단 바, 모달, 드로어 등)와 옛 공통 컴포넌트. 재설계 전 모바일 화면(packages/mobile)도 임시 사용
+packages/ui-mobile  # 모바일 전용 컴포넌트(앱 바, 탭 바, 바텀시트, 버튼, 입력 등). ui-desktop을 가져오지 않는다
 packages/tokens     # 색·폰트·radius 토큰 (theme.css: CSS 변수와 `@theme`)
 packages/config     # tsconfig 베이스, ESLint 베이스
 ```
 
-- 패키지 의존: `apps/web → desktop, mobile → core, ui-*, tokens`. desktop과 mobile, ui-desktop과 ui-mobile은 서로 가져다 쓰지 않는다(ESLint `no-restricted-imports`로 강제. 예외: ui-mobile이 ui-desktop의 Button을 3단계까지 임시 사용). apps/web은 셸을 `apps/web/src/shell.ts`의 `import()`로만 가져오고(정적 import 금지, ESLint 강제), 패키지는 apps/web을 가져오지 않는다
+- 패키지 의존: `apps/web → desktop, mobile → core, ui-*, tokens`. desktop과 mobile, ui-desktop과 ui-mobile은 서로 가져다 쓰지 않는다(ESLint `no-restricted-imports`로 강제. 재설계 전 모바일 화면은 화면 PR에서 ui-mobile로 옮길 때까지 ui-desktop을 임시 사용). apps/web은 셸을 `apps/web/src/shell.ts`의 `import()`로만 가져오고(정적 import 금지, ESLint 강제), 패키지는 apps/web을 가져오지 않는다
 - Tailwind v4: 설정 파일 없이 CSS로 설정한다. 토큰(CSS 변수, `@theme`)은 `packages/tokens/src/theme.css`, 앱 CSS는 `apps/web/src/index.css`. 패키지 소스는 이 파일의 `@source`에 경로가 있어야 클래스가 CSS에 들어간다(새 패키지에 클래스를 쓰면 추가)
 - 환경변수 `.env`는 저장소 루트에 둔다(`apps/web/vite.config.ts`의 `envDir`)
 - 빌드는 `pnpm build`(`turbo run build`), 산출물은 `apps/web/dist`. `firebase.json`의 `hosting.public`도 같은 경로
