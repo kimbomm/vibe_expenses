@@ -1,4 +1,4 @@
-import type { RouteKey } from '@vibe/core/config/routePaths'
+import type { ProtectedRouteKey, RouteKey } from '@vibe/core/config/routePaths'
 import type { RequiredPermission } from '@vibe/core/hooks/permissionGuard'
 
 export type TabKey = 'home' | 'history' | 'statistics' | 'assets'
@@ -22,7 +22,7 @@ export interface ShellHandle {
 }
 
 /** 모든 RouteKey를 처리하도록 Record로 강제한다(키가 늘면 컴파일 오류) */
-export const ROUTE_META: Record<RouteKey, Omit<ShellHandle, 'routeKey'>> = {
+export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>> = {
   ledgers: { kind: 'root', title: '가계부' },
   ledgerNew: { kind: 'stack', title: '새 가계부' },
   ledgerEdit: { kind: 'stack', title: '가계부 수정', require: 'manage' },

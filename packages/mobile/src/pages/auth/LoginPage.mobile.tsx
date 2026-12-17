@@ -1,108 +1,97 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Button } from '@vibe/ui-desktop/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AlertCircle, Check, Lock } from 'lucide-react'
+import { Button } from '@vibe/ui-mobile/Button'
+import { GoogleIcon } from '@vibe/ui-mobile/GoogleIcon'
+import { ROUTES } from '@vibe/core/config/routes'
+import { useLogin } from '@vibe/core/hooks/useLogin'
 
+const LINK_CLASS =
+  'inline-flex min-h-touch-min items-center px-2 text-primary-ink underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden'
+
+/** 로그인. 탭 바 없는 단독 화면. 광고·설치·푸시·동의 안내를 두지 않는다 */
 export function LoginPageMobile() {
   const navigate = useNavigate()
-  const { signIn, user, loading: authLoading } = useAuthStore()
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { login, signingIn, error, checking, target } = useLogin()
 
+  // 로그인되면 마지막 가계부 홈(없으면 첫 가계부 만들기 빈 상태)으로 간다
   useEffect(() => {
-    if (!authLoading && user) {
-      navigate('/ledgers', { replace: true })
-    }
-  }, [user, authLoading, navigate])
+    if (target) navigate(target, { replace: true })
+  }, [target, navigate])
 
-  const handleLogin = async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      await signIn()
-    } catch (err) {
-      console.error('로그인 실패:', err)
-      setError('로그인에 실패했습니다. 다시 시도해주세요.')
-      setLoading(false)
-    }
+  // 이미 로그인됐거나 확인 중이면 로그인 화면을 보이지 않고 앱 아이콘만 둔다
+  if (checking) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center">
+        <img src="/favicon.svg" alt="" className="h-16 w-16 rounded-2xl" />
+        <span className="sr-only" role="status">
+          로그인 상태를 확인하고 있어요
+        </span>
+      </main>
+    )
   }
 
   return (
-    <div
-      className={
-        'flex min-h-screen items-center justify-center ' +
-        'bg-linear-to-br from-primary/10 via-background to-secondary/10 p-4'
-      }
-    >
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold text-primary-ink">한지갑</CardTitle>
-          <CardDescription className="text-sm">나만의 스마트한 가계부</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {error && (
-            <div
-              className={
-                'rounded-lg bg-red-50 p-3 text-sm text-red-600 ' +
-                'dark:bg-red-900/20 dark:text-red-400'
-              }
-            >
-              {error}
-            </div>
-          )}
-          <Button
-            onClick={handleLogin}
-            disabled={loading}
-            className="h-12 w-full text-base"
-            size="lg"
+    <main className="flex min-h-dvh flex-col px-6 pt-[env(safe-area-inset-top)] pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
+        <img src="/favicon.svg" alt="" className="h-[72px] w-[72px] rounded-[20px]" />
+        <div>
+          <h1 className="text-[28px] leading-9 font-bold">한지갑</h1>
+          <p className="mt-2 text-body-m text-muted-foreground">함께 쓰는 가계부</p>
+        </div>
+        <ul className="mt-2 flex flex-col gap-2 text-body-d text-muted-foreground">
+          <li className="flex items-center justify-center gap-2">
+            <Check className="h-4 w-4 flex-none text-primary-ink" aria-hidden="true" />
+            금액만 누르고 카테고리만 고르면 끝
+          </li>
+          <li className="flex items-center justify-center gap-2">
+            <Lock className="h-4 w-4 flex-none text-primary-ink" aria-hidden="true" />
+            금액과 내용은 암호화해서 저장해요
+          </li>
+        </ul>
+        {error ? (
+          <section
+            role="alert"
+            className="w-full rounded-2xl border border-expense bg-card p-4 text-left"
           >
-            {loading ? (
-              '로그인 중...'
-            ) : (
-              <>
-                <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
-                  <path
-                    fill="currentColor"
-                    d={
-                      'M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 ' +
-                      '1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 ' +
-                      '3.28-8.09z'
-                    }
-                  />
-                  <path
-                    fill="currentColor"
-                    d={
-                      'M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 ' +
-                      '1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 ' +
-                      '20.53 7.7 23 12 23z'
-                    }
-                  />
-                  <path
-                    fill="currentColor"
-                    d={
-                      'M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 ' +
-                      '8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z'
-                    }
-                  />
-                  <path
-                    fill="currentColor"
-                    d={
-                      'M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 ' +
-                      '14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 ' +
-                      '3.3-4.53 6.16-4.53z'
-                    }
-                  />
-                </svg>
-                Google로 시작하기
-              </>
-            )}
-          </Button>
-          <div className="text-center text-xs text-muted-foreground">
-            로그인하면 서비스 이용약관 및 개인정보처리방침에 동의하게 됩니다.
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 flex-none text-expense" aria-hidden="true" />
+              <div className="text-body-d">
+                <p className="font-bold">{error.title}</p>
+                <p className="mt-0.5 text-muted-foreground">{error.description}</p>
+              </div>
+            </div>
+          </section>
+        ) : null}
+      </div>
+
+      <Button
+        variant="outline"
+        block
+        loading={signingIn}
+        onClick={login}
+        className="h-[52px] border-muted-foreground text-body-m"
+      >
+        {signingIn ? (
+          '로그인하는 중이에요'
+        ) : (
+          <>
+            <GoogleIcon className="h-5 w-5" />
+            {error ? '다시 시도' : 'Google로 계속하기'}
+          </>
+        )}
+      </Button>
+      <p className="mt-3 text-center text-caption text-muted-foreground">
+        계속하면 아래 내용에 동의하는 것으로 봐요.
+      </p>
+      <nav aria-label="약관" className="flex justify-center text-caption">
+        <Link to={ROUTES.terms()} className={LINK_CLASS}>
+          이용약관
+        </Link>
+        <Link to={ROUTES.privacy()} className={LINK_CLASS}>
+          개인정보 처리방침
+        </Link>
+      </nav>
+    </main>
   )
 }

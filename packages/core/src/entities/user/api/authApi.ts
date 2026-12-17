@@ -1,4 +1,10 @@
-import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth'
+import {
+  getRedirectResult,
+  signInWithPopup,
+  signInWithRedirect,
+  GoogleAuthProvider,
+  signOut,
+} from 'firebase/auth'
 import type { User } from 'firebase/auth'
 import { auth } from '../../../firebase/config'
 
@@ -11,24 +17,74 @@ googleProvider.setCustomParameters({
   prompt: 'select_account',
 })
 
-// Google 로그인 (Popup 방식)
+/** 리다이렉트 로그인을 시작했다는 표시. 돌아온 뒤 결과(오류)를 한 번만 확인하려고 쓴다 */
+const REDIRECT_PENDING_KEY = 'authRedirectPending'
+
+/** 홈 화면에 설치한 앱(standalone)으로 열렸는지. iOS Safari는 navigator.standalone을 쓴다 */
+export function isStandaloneDisplay(): boolean {
+  if (typeof window === 'undefined') return false
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches === true ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  )
+}
+
+/**
+ * 카카오톡·네이버·인스타그램 등 앱 안 브라우저(WebView). Google은 이 환경의 OAuth를
+ * (팝업이든 리다이렉트든) 막으므로(disallowed_useragent) 기본 브라우저로 열도록 안내해야 한다
+ */
+export function isInAppBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(
+    navigator.userAgent
+  )
+}
+
+/** 팝업이 동작하지 않는 환경이라는 뜻의 Firebase 오류 */
+function isPopupUnavailable(error: unknown): boolean {
+  const code = (error as { code?: string } | null)?.code
+  return (
+    code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment'
+  )
+}
+
+async function startRedirect(): Promise<never> {
+  sessionStorage.setItem(REDIRECT_PENDING_KEY, '1')
+  // 페이지가 이동하므로 이 Promise는 돌아오지 않는다
+  return signInWithRedirect(auth, googleProvider)
+}
+
+/**
+ * Google 로그인. 기본은 팝업이고, 팝업이 안 되는 환경에서는 리다이렉트로 바꾼다.
+ * - standalone(홈 화면 앱): 팝업이 별도 창으로 열리지 않거나 앱 밖으로 나가 돌아오지 못하는 경우가 있어 처음부터 리다이렉트
+ * - 팝업이 막히거나(auth/popup-blocked) 환경이 지원하지 않으면(operation-not-supported) 리다이렉트로 재시도
+ * 리다이렉트로 시작하면 페이지가 이동하므로 이 함수는 끝나지 않는다. 결과는 돌아온 뒤
+ * onAuthStateChanged가 알려 주고, 오류는 consumeRedirectError()로 확인한다
+ */
 export async function signInWithGoogle(): Promise<User> {
+  if (isStandaloneDisplay()) return startRedirect()
   try {
-    console.log('signInWithGoogle - 시작 (Popup 방식)')
-    console.log('signInWithGoogle - authDomain:', auth.app.options.authDomain)
-    console.log('signInWithGoogle - signInWithPopup 호출 전')
-
     const result = await signInWithPopup(auth, googleProvider)
-    console.log('signInWithPopup 호출 완료')
-
     return result.user
   } catch (error) {
-    console.error('Google 로그인 실패:', error)
-    console.error('에러 상세:', error instanceof Error ? error.message : error)
-    if (error instanceof Error) {
-      console.error('에러 스택:', error.stack)
-    }
+    if (isPopupUnavailable(error)) return startRedirect()
+    console.error('Google 로그인 실패:', (error as { code?: string } | null)?.code ?? error)
     throw error
+  }
+}
+
+/**
+ * 리다이렉트 로그인에서 돌아왔을 때 실패했다면 그 오류를 돌려준다(없으면 null).
+ * 로그인 화면이 마운트될 때 한 번 호출한다. 리다이렉트를 시작한 적이 없으면 아무것도 하지 않는다
+ */
+export async function consumeRedirectError(): Promise<unknown | null> {
+  if (sessionStorage.getItem(REDIRECT_PENDING_KEY) !== '1') return null
+  sessionStorage.removeItem(REDIRECT_PENDING_KEY)
+  try {
+    await getRedirectResult(auth)
+    return null
+  } catch (error) {
+    return error
   }
 }
 

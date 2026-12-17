@@ -1,15 +1,20 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { HOME_REDIRECT, LOGIN_PATH, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
+import {
+  HOME_REDIRECT,
+  LOGIN_PATH,
+  PUBLIC_ROUTE_KEYS,
+  ROUTE_PATHS,
+  type ProtectedRouteKey,
+} from '@vibe/core/config/routePaths'
 import type { RequiredPermission } from '@vibe/core/hooks/permissionGuard'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { LedgerRouteGuard } from './auth/LedgerRouteGuard'
 import { LayoutDesktop } from './widgets/layout/main-layout/ui/LayoutDesktop'
 import { RouteError } from './shared/RouteError'
 import { ScreenLoading } from './shared/ScreenLoading'
-import { LoginPageDesktop } from './pages/auth/LoginPage.desktop'
 
-// 첫 화면(로그인)과 레이아웃·인증 가드는 정적으로, 나머지 화면은 React.lazy로 나눈다(결정 12).
+// 레이아웃·인증 가드는 정적으로, 나머지 화면은 React.lazy로 나눈다(결정 12). 로그인도 lazy(PR-2).
 // xlsx(가져오기·내보내기)와 recharts(대시보드·통계)는 해당 화면이 열릴 때 내려받는다
 const NotFoundPageDesktop = lazy(() =>
   import('./pages/errors/NotFoundPage.desktop').then((m) => ({ default: m.NotFoundPageDesktop }))
@@ -95,8 +100,19 @@ const TransactionSearchPageDesktop = lazy(() =>
   }))
 )
 
+// 로그인 화면은 로그인한 채 여는 일이 대부분이라 첫 JS에서 뺀다(초기 로드 기준선 유지, PR-2).
+// 처음 오는 사용자만 이 작은 청크를 한 번 더 받는다
+const LoginPageDesktop = lazy(() =>
+  import('./pages/auth/LoginPage.desktop').then((m) => ({ default: m.LoginPageDesktop }))
+)
+
+// 이용약관·개인정보 처리방침: 로그인 없이 열리는 공개 문서(보호 라우트 밖)
+const LegalDocPageDesktop = lazy(() =>
+  import('./pages/legal/LegalDocPage.desktop').then((m) => ({ default: m.LegalDocPageDesktop }))
+)
+
 // 경로는 @vibe/core의 ROUTE_PATHS를 두 셸이 공유한다. 키가 하나라도 빠지면 컴파일 오류가 난다
-const screens: Record<RouteKey, React.ReactElement> = {
+const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   ledgers: (
     <Suspense fallback={<ScreenLoading />}>
       <LedgersPageDesktop />
@@ -206,7 +222,7 @@ const screens: Record<RouteKey, React.ReactElement> = {
 
 // 라우트 단위 권한. 키를 빠뜨리면 컴파일 오류가 난다. null은 가계부와 무관한 화면(가드 없음)
 // view: 모든 멤버, edit: owner·editor(입력·수정), manage: owner. 멤버가 아닌 가계부 주소는 모두 '권한 없음'
-const requiredPermission: Record<RouteKey, RequiredPermission | null> = {
+const requiredPermission: Record<ProtectedRouteKey, RequiredPermission | null> = {
   ledgers: null,
   ledgerNew: null,
   ledgerEdit: 'manage',
@@ -230,7 +246,7 @@ const requiredPermission: Record<RouteKey, RequiredPermission | null> = {
   search: null,
 }
 
-function guarded(key: RouteKey) {
+function guarded(key: ProtectedRouteKey) {
   const required = requiredPermission[key]
   return required ? (
     <LedgerRouteGuard require={required}>{screens[key]}</LedgerRouteGuard>
@@ -240,7 +256,24 @@ function guarded(key: RouteKey) {
 }
 
 export const router = createBrowserRouter([
-  { path: LOGIN_PATH, errorElement: <RouteError />, element: <LoginPageDesktop /> },
+  {
+    path: LOGIN_PATH,
+    errorElement: <RouteError />,
+    element: (
+      <Suspense fallback={<ScreenLoading />}>
+        <LoginPageDesktop />
+      </Suspense>
+    ),
+  },
+  ...PUBLIC_ROUTE_KEYS.map((key) => ({
+    path: `/${ROUTE_PATHS[key]}`,
+    errorElement: <RouteError />,
+    element: (
+      <Suspense fallback={<ScreenLoading />}>
+        <LegalDocPageDesktop docKey={key} />
+      </Suspense>
+    ),
+  })),
   {
     path: '/',
     errorElement: <RouteError />,
@@ -251,7 +284,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Navigate to={HOME_REDIRECT} replace /> },
-      ...(Object.keys(screens) as RouteKey[]).map((key) => ({
+      ...(Object.keys(screens) as ProtectedRouteKey[]).map((key) => ({
         path: ROUTE_PATHS[key],
         element: guarded(key),
       })),

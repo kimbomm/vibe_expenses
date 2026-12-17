@@ -28,9 +28,18 @@ export const ROUTE_PATHS = {
   members: 'ledgers/:ledgerId/members',
   invitations: 'invitations',
   search: 'search',
+  // 로그인 없이 열리는 공개 문서. 보호 라우트 밖(최상위)에 둔다
+  terms: 'terms',
+  privacy: 'privacy',
 } as const
 
 export type RouteKey = keyof typeof ROUTE_PATHS
+
+/** 로그인 없이 열려야 하는 경로 키. 두 셸 모두 보호 라우트 밖에서 처리한다 */
+export const PUBLIC_ROUTE_KEYS = ['terms', 'privacy'] as const
+export type PublicRouteKey = (typeof PUBLIC_ROUTE_KEYS)[number]
+/** 보호 라우트(레이아웃·인증 가드 안) 아래에 연결하는 키 */
+export type ProtectedRouteKey = Exclude<RouteKey, PublicRouteKey>
 
 /** 인덱스(`/`) 접속 시 이동할 곳 */
 export const HOME_REDIRECT = '/ledgers'
