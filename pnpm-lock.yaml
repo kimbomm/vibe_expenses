@@ -199,9 +199,9 @@ importers:
 
   packages/ui-mobile:
     dependencies:
-      '@vibe/ui-desktop':
+      '@vibe/core':
         specifier: workspace:*
-        version: link:../ui-desktop
+        version: link:../core
 
 packages:
 

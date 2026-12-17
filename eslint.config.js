@@ -60,9 +60,8 @@ export default defineConfig([
   ]),
   boundary('packages/desktop/**', ['@vibe/mobile', '@vibe/ui-mobile']),
   boundary('packages/mobile/**', ['@vibe/desktop']),
-  // ui-mobile이 ui-desktop의 Button을 임시로 쓴다(3단계에서 분리). 그 외 ui-desktop은 모바일 쪽을 못 가져온다
   boundary('packages/ui-desktop/**', ['@vibe/mobile', '@vibe/desktop', '@vibe/ui-mobile']),
-  boundary('packages/ui-mobile/**', ['@vibe/mobile', '@vibe/desktop']),
+  boundary('packages/ui-mobile/**', ['@vibe/mobile', '@vibe/desktop', '@vibe/ui-desktop']),
   {
     // 테스트·테스트 설정: Node 환경, Firestore 가짜 구현에서 any 허용
     files: ['tests/**/*.ts', 'vitest*.config.ts'],

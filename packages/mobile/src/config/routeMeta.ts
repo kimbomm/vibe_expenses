@@ -1,0 +1,53 @@
+import type { RouteKey } from '@vibe/core/config/routePaths'
+import type { RequiredPermission } from '@vibe/core/hooks/permissionGuard'
+
+export type TabKey = 'home' | 'history' | 'statistics' | 'assets'
+
+/**
+ * 셸이 라우트마다 아는 정보. router의 `handle`로 붙고 앱 바·탭 바·가드가 읽는다.
+ * - tab: 하단 탭의 루트 화면. 앱 바 제목이 가계부 이름(누르면 전환)이고 탭 바가 보인다
+ * - root: 탭은 아니지만 최상위 화면(가계부 목록). 앱 바 제목은 글자만이고 탭 바는 가계부가 있을 때만 보인다
+ * - stack: 쌓이는 화면. 앱 바에 뒤로 화살표, 탭 바 없음
+ */
+export interface ShellHandle {
+  routeKey: RouteKey | 'notFound'
+  kind: 'tab' | 'root' | 'stack'
+  title: string
+  tab?: TabKey
+  /**
+   * 라우트가 요구하는 가계부 권한. 없으면 가드를 거치지 않는다(가계부와 무관한 경로).
+   * 주소창으로 직접 열어도 이 권한이 없으면 화면(입력 UI)이 열리지 않는다
+   */
+  require?: RequiredPermission
+}
+
+/** 모든 RouteKey를 처리하도록 Record로 강제한다(키가 늘면 컴파일 오류) */
+export const ROUTE_META: Record<RouteKey, Omit<ShellHandle, 'routeKey'>> = {
+  ledgers: { kind: 'root', title: '가계부' },
+  ledgerNew: { kind: 'stack', title: '새 가계부' },
+  ledgerEdit: { kind: 'stack', title: '가계부 수정', require: 'manage' },
+  dashboard: { kind: 'tab', title: '홈', tab: 'home', require: 'view' },
+  transactions: { kind: 'tab', title: '내역', tab: 'history', require: 'view' },
+  transactionNew: { kind: 'stack', title: '거래 추가', require: 'edit' },
+  transactionEdit: { kind: 'stack', title: '거래 수정', require: 'edit' },
+  transactionImport: { kind: 'stack', title: '거래 가져오기', require: 'edit' },
+  transactionExport: { kind: 'stack', title: '거래 내보내기', require: 'view' },
+  assets: { kind: 'tab', title: '자산', tab: 'assets', require: 'view' },
+  assetNew: { kind: 'stack', title: '자산 추가', require: 'edit' },
+  assetEdit: { kind: 'stack', title: '자산 수정', require: 'edit' },
+  assetDetail: { kind: 'stack', title: '자산', require: 'view' },
+  assetExport: { kind: 'stack', title: '자산 내보내기', require: 'view' },
+  statistics: { kind: 'tab', title: '통계', tab: 'statistics', require: 'view' },
+  settings: { kind: 'stack', title: '설정' },
+  categories: { kind: 'stack', title: '카테고리', require: 'view' },
+  categoryImport: { kind: 'stack', title: '카테고리 가져오기', require: 'edit' },
+  members: { kind: 'stack', title: '멤버', require: 'view' },
+  invitations: { kind: 'stack', title: '받은 초대' },
+  search: { kind: 'stack', title: '거래 검색' },
+}
+
+export const NOT_FOUND_META: ShellHandle = {
+  routeKey: 'notFound',
+  kind: 'stack',
+  title: '',
+}
