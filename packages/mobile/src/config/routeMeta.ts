@@ -39,7 +39,7 @@ export const ROUTE_META: Record<RouteKey, Omit<ShellHandle, 'routeKey'>> = {
   assetExport: { kind: 'stack', title: '자산 내보내기', require: 'view' },
   statistics: { kind: 'tab', title: '통계', tab: 'statistics', require: 'view' },
   settings: { kind: 'stack', title: '설정' },
-  categories: { kind: 'stack', title: '카테고리', require: 'edit' },
+  categories: { kind: 'stack', title: '카테고리', require: 'view' },
   categoryImport: { kind: 'stack', title: '카테고리 가져오기', require: 'edit' },
   members: { kind: 'stack', title: '멤버', require: 'view' },
   invitations: { kind: 'stack', title: '받은 초대' },
