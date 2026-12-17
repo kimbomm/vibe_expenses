@@ -29,9 +29,10 @@ const TransactionsPageMobile = lazy(() =>
     default: m.TransactionsPageMobile,
   }))
 )
-const TransactionFormPageMobile = lazy(() =>
-  import('./pages/transactions/TransactionFormPage.mobile').then((m) => ({
-    default: m.TransactionFormPageMobile,
+// 옛 입력 화면 주소(new, :id/edit)는 내역 목록으로 보내고 시트를 연다
+const TransactionEntryRedirectMobile = lazy(() =>
+  import('./pages/transactions/TransactionEntryRedirect.mobile').then((m) => ({
+    default: m.TransactionEntryRedirectMobile,
   }))
 )
 const ImportTransactionPageMobile = lazy(() =>
@@ -121,12 +122,12 @@ const screens: Record<RouteKey, React.ReactElement> = {
   ),
   transactionNew: (
     <Suspense fallback={<ScreenLoading />}>
-      <TransactionFormPageMobile />
+      <TransactionEntryRedirectMobile mode="new" />
     </Suspense>
   ),
   transactionEdit: (
     <Suspense fallback={<ScreenLoading />}>
-      <TransactionFormPageMobile />
+      <TransactionEntryRedirectMobile mode="edit" />
     </Suspense>
   ),
   transactionImport: (

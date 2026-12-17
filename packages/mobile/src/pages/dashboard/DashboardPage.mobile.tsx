@@ -11,11 +11,13 @@ import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import { MonthPicker } from '@vibe/ui-desktop/shared-ui/MonthPicker'
 import type { Transaction } from '@vibe/core/types'
+import { useTransactionSheet } from '../../features/transaction-create/model/useTransactionSheet'
 
 export function DashboardPageMobile() {
   const { ledgerId } = useParams<{ ledgerId: string }>()
   const { ledgers } = useLedgerStore()
   const { canEdit } = useLedgerPermission(ledgerId)
+  const openCreate = useTransactionSheet((state) => state.openCreate)
 
   // 빈 배열을 상수로 정의하여 같은 참조를 유지
   const EMPTY_ARRAY: Transaction[] = []
@@ -173,14 +175,7 @@ export function DashboardPageMobile() {
             />
           )}
           {canEdit && (
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={() => {
-                // 거래 추가는 TransactionsPage에서 처리
-                window.location.href = `/ledgers/${currentLedger.id}/transactions`
-              }}
-            >
+            <Button size="lg" className="w-full" onClick={() => openCreate(currentLedger.id)}>
               <Plus className="mr-2 h-5 w-5" />
               거래 추가
             </Button>
