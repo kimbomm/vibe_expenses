@@ -1,38 +1,21 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import type { ShortcutGroup } from '@vibe/ui-desktop/shortcut'
+import { ToastHost } from '@vibe/ui-desktop/toast'
+import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { ROUTES } from '@vibe/core/config/routes'
 import { SidebarDesktop } from '../../sidebar/ui/SidebarDesktop'
 import { TopbarDesktop } from '../../topbar/ui/TopbarDesktop'
 import { useSidebarCollapsed } from '../../model/useSidebarCollapsed'
 import { useCurrentLedger } from '../../model/useCurrentLedger'
 import { useGlobalShortcuts } from '../../model/useGlobalShortcuts'
+import { TransactionDrawerHost } from '../../../../features/transaction-create/ui/desktop/TransactionDrawerHost'
+import {
+  openTransactionDrawer,
+  useTransactionDrawerStore,
+} from '../../../../features/transaction-create/model/transactionDrawerStore'
 
 // 도움말 시트는 처음 열 때 내려받는다
-const ShortcutSheet = lazy(() =>
-  import('@vibe/ui-desktop/shortcut').then((m) => ({ default: m.ShortcutSheet }))
-)
-
-// 실제로 동작하는 단축키만 적는다. N(거래 추가)·⌘Enter(저장)는 거래 입력 드로어(PR-3)에서 추가한다
-const SHORTCUT_GROUPS: ShortcutGroup[] = [
-  {
-    title: '이동',
-    items: [
-      { keys: ['G', 'H'], label: '대시보드' },
-      { keys: ['G', 'T'], label: '거래 내역' },
-      { keys: ['G', 'S'], label: '통계' },
-      { keys: ['G', 'A'], label: '자산' },
-      { keys: ['/'], label: '거래 검색' },
-    ],
-  },
-  {
-    title: '일반',
-    items: [
-      { keys: ['?'], label: '단축키 도움말' },
-      { keys: ['Esc'], label: '드로어·창 닫기' },
-    ],
-  },
-]
+const ShortcutHelp = lazy(() => import('./ShortcutHelp'))
 
 /** PC 셸 틀: 사이드바 + 상단 바 + 본문. 본문만 스크롤하고 사이드바·상단 바는 고정한다 */
 export function LayoutDesktop() {
@@ -42,8 +25,15 @@ export function LayoutDesktop() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
   const ledgerId = current?.id
+  const { canEdit } = useLedgerPermission(ledgerId)
+
+  // 로그아웃 등으로 셸이 내려가면 열려 있던 입력 요청도 지운다(다음 로그인에 되살아나지 않게)
+  const closeDrawer = useTransactionDrawerStore((s) => s.close)
+  useEffect(() => closeDrawer, [closeDrawer])
+
   useGlobalShortcuts({
     onHelp: () => setShortcutsOpen(true),
+    onNewTransaction: ledgerId && canEdit ? () => openTransactionDrawer({ ledgerId }) : undefined,
     onSearch: () =>
       navigate(`${ROUTES.search()}${ledgerId ? `?ledgerId=${encodeURIComponent(ledgerId)}` : ''}`),
     onGoto: ledgerId
@@ -86,9 +76,11 @@ export function LayoutDesktop() {
       </div>
       {shortcutsOpen ? (
         <Suspense fallback={null}>
-          <ShortcutSheet open onOpenChange={setShortcutsOpen} groups={SHORTCUT_GROUPS} />
+          <ShortcutHelp onOpenChange={setShortcutsOpen} canEdit={canEdit} />
         </Suspense>
       ) : null}
+      <TransactionDrawerHost />
+      <ToastHost />
     </div>
   )
 }

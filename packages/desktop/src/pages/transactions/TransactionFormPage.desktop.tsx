@@ -1,129 +1,66 @@
 import { useEffect } from 'react'
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { Button } from '@vibe/ui-desktop/button'
-import { ArrowLeft } from 'lucide-react'
-import { TransactionFormContentDesktop as TransactionFormContent } from '../../features/transaction-create/ui/desktop/TransactionFormContentDesktop'
+import { useNavigate, useParams } from 'react-router-dom'
+import { showToast } from '@vibe/ui-desktop/toast'
+import { ROUTES } from '@vibe/core/config/routes'
 import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
-import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
-import type { Transaction } from '@vibe/core/types'
+import { openTransactionDrawer } from '../../features/transaction-create/model/transactionDrawerStore'
+import { parseMonthFromTransactionId } from '../../features/transaction-create/lib/transactionDraft'
+import { ScreenLoading } from '../../shared/ScreenLoading'
 
+/**
+ * 옛 주소(`…/transactions/new`, `…/transactions/:id/edit`)로 들어왔을 때의 입구.
+ * PC는 거래 입력을 드로어로 하므로 화면이 따로 없다. 거래 내역으로 옮겨 가서 드로어를 연다.
+ * 권한(owner·editor)은 라우터의 LedgerRouteGuard가 먼저 확인한다
+ */
 export function TransactionFormPageDesktop() {
-  const { ledgerId, transactionId } = useParams<{
-    ledgerId: string
-    transactionId?: string
-  }>()
+  const { ledgerId, transactionId } = useParams<{ ledgerId: string; transactionId?: string }>()
   const navigate = useNavigate()
-  const location = useLocation()
-  const { user } = useAuthStore()
 
-  // 빈 배열을 상수로 정의하여 같은 참조를 유지
-  const EMPTY_ARRAY: Transaction[] = []
-
-  const transactions = useTransactionStore((state) => {
-    if (!ledgerId) return EMPTY_ARRAY
-    return state.transactions[ledgerId] || EMPTY_ARRAY
-  })
-  const fetchTransactionsByMonth = useTransactionStore((state) => state.fetchTransactionsByMonth)
-  const addTransaction = useTransactionStore((state) => state.addTransaction)
-  const updateTransaction = useTransactionStore((state) => state.updateTransaction)
-  const currentLedger = useLedgerStore((state) =>
-    ledgerId ? (state.ledgers.find((l) => l.id === ledgerId) ?? null) : null
-  )
-
-  // transactionId가 있으면 수정 모드 - useEffect보다 먼저 선언해야 함
-  const transaction = transactionId ? transactions.find((t) => t.id === transactionId) : undefined
-
-  // location.state에서 defaultDate와 defaultTransaction 가져오기
-  const defaultDate = location.state?.defaultDate as Date | null | undefined
-  const defaultTransaction = location.state?.defaultTransaction as Transaction | undefined
-
-  // 가계부별 거래내역 조회 (페이지 마운트 시)
-  // 수정 모드인 경우 해당 거래의 월을 조회, 아니면 현재 월 조회
   useEffect(() => {
-    if (!ledgerId || !currentLedger?.encryptionKey) return
+    if (!ledgerId) return
+    let cancelled = false
+    const list = ROUTES.transactions({ ledgerId })
 
-    let year: number, month: number
-    if (transactionId && transaction) {
-      year = transaction.date.getFullYear()
-      month = transaction.date.getMonth() + 1
-    } else {
-      const now = new Date()
-      year = now.getFullYear()
-      month = now.getMonth() + 1
-    }
-
-    fetchTransactionsByMonth(ledgerId, year, month)
-  }, [ledgerId, transactionId, transaction, fetchTransactionsByMonth, currentLedger?.encryptionKey])
-
-  if (!ledgerId) {
-    return <div>가계부를 선택해주세요.</div>
-  }
-
-  const handleSubmit = async (
-    data: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>
-  ) => {
-    if (!user) return
-
-    try {
-      if (transaction) {
-        await updateTransaction(transaction.id, data, user.uid)
-      } else {
-        await addTransaction(data, user.uid)
+    const run = async () => {
+      if (!transactionId) {
+        navigate(list, { replace: true })
+        openTransactionDrawer({ ledgerId })
+        return
       }
-      // 이전 페이지로 이동
-      const returnPath = location.state?.returnPath || `/ledgers/${ledgerId}/transactions`
-      navigate(returnPath)
-    } catch (error) {
-      console.error('거래 저장 실패:', error)
-      alert('거래 저장에 실패했습니다.')
+
+      // 거래 ID에 달이 들어 있어 그 달만 읽는다. 이미 불러온 거래면 읽지 않는다
+      const store = useTransactionStore
+      const find = () =>
+        store.getState().transactions[ledgerId]?.find((t) => t.id === transactionId)
+      let found = find()
+      if (!found) {
+        const month = parseMonthFromTransactionId(transactionId)
+        if (month) {
+          await store.getState().fetchTransactionsByMonth(ledgerId, month.year, month.month)
+          // 같은 달을 이미 읽는 중이면 위 호출은 바로 돌아온다. 끝날 때까지 기다린다
+          const loadingKey = `${ledgerId}_${month.year}-${month.month}`
+          if (store.getState().loading[loadingKey]) {
+            await new Promise<void>((resolve) => {
+              const unsubscribe = store.subscribe((state) => {
+                if (state.loading[loadingKey]) return
+                unsubscribe()
+                resolve()
+              })
+            })
+          }
+          found = find()
+        }
+      }
+      if (cancelled) return
+      navigate(list, { replace: true })
+      if (found) openTransactionDrawer({ ledgerId, transaction: found })
+      else showToast('거래를 찾을 수 없어요. 삭제됐거나 주소가 맞지 않아요', { tone: 'error' })
     }
-  }
+    void run()
+    return () => {
+      cancelled = true
+    }
+  }, [ledgerId, transactionId, navigate])
 
-  const handleCancel = () => {
-    const returnPath = location.state?.returnPath || `/ledgers/${ledgerId}/transactions`
-    navigate(returnPath)
-  }
-
-  return (
-    <div className="flex h-screen flex-col">
-      {/* 헤더 */}
-      <div className="flex items-center gap-4 border-b bg-background p-4">
-        <Button variant="ghost" size="icon" onClick={handleCancel}>
-          <ArrowLeft className="h-5 w-5" />
-        </Button>
-        <h2 className="text-lg font-semibold">{transaction ? '거래 수정' : '거래 추가'}</h2>
-      </div>
-      {/* 컨텐츠 */}
-      <div className="flex-1 overflow-y-auto p-4">
-        <TransactionFormContent
-          ledgerId={ledgerId}
-          transaction={transaction}
-          defaultTransaction={defaultTransaction}
-          defaultDate={defaultDate}
-          onSubmit={handleSubmit}
-          onCancel={handleCancel}
-          showButtons={true}
-        />
-      </div>
-      {/* 하단 고정 버튼 */}
-      <div className="hidden">
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={handleCancel} className="flex-1">
-            취소
-          </Button>
-          <Button
-            type="button"
-            onClick={() => {
-              const form = document.getElementById('transaction-form') as HTMLFormElement
-              form?.requestSubmit()
-            }}
-            className="flex-1"
-          >
-            {transaction ? '수정' : '추가'}
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
+  return <ScreenLoading />
 }
