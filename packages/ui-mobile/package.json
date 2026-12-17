@@ -3,11 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "모바일 디자인 시스템 컴포넌트. 1단계에서는 MobileFullscreen만 있다(임시로 ui-desktop의 Button을 쓴다, 3단계에서 분리). Just-in-Time",
+  "description": "모바일 디자인 시스템 컴포넌트(앱 바, 탭 바, 바텀시트, 버튼, 입력 등). ui-desktop을 가져오지 않는다. Just-in-Time",
   "exports": {
+    "./showToast": "./src/showToast.ts",
     "./*": "./src/*.tsx"
   },
   "dependencies": {
-    "@vibe/ui-desktop": "workspace:*"
+    "@vibe/core": "workspace:*"
   }
 }
