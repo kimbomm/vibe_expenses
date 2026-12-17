@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "PC 디자인 시스템 컴포넌트(button, card, dialog, input, label, select). 1단계에서는 모바일도 임시로 사용한다. Just-in-Time",
+  "description": "PC 디자인 시스템 컴포넌트(button, card, dialog, input, label, select, modal, drawer, confirm-dialog, shortcut, popover, sidebar, ledger-switcher, topbar, error-page). 1단계에서는 모바일도 임시로 사용한다. Just-in-Time",
   "exports": {
     ".": "./src/index.ts",
     "./button": "./src/button/index.ts",
@@ -12,7 +12,17 @@
     "./input": "./src/input/index.ts",
     "./label": "./src/label/index.ts",
     "./select": "./src/select/index.ts",
-    "./shared-ui/*": "./src/shared-ui/*.tsx"
+    "./shared-ui/*": "./src/shared-ui/*.tsx",
+    "./modal": "./src/modal/index.ts",
+    "./drawer": "./src/drawer/index.ts",
+    "./confirm-dialog": "./src/confirm-dialog/index.ts",
+    "./shortcut": "./src/shortcut/index.ts",
+    "./popover": "./src/popover/index.ts",
+    "./sidebar": "./src/sidebar/index.ts",
+    "./ledger-switcher": "./src/ledger-switcher/index.ts",
+    "./topbar": "./src/topbar/index.ts",
+    "./error-page": "./src/error-page/index.ts",
+    "./overlay": "./src/overlay/index.ts"
   },
   "dependencies": {
     "@vibe/core": "workspace:*"

@@ -64,3 +64,41 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* 모달·드로어·팝오버 진입 모션(ui-desktop). 움직임을 줄이는 설정이면 페이드만 쓴다 */
+@keyframes vibe-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vibe-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes vibe-drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@layer utilities {
+  .vibe-fade-in {
+    animation: vibe-fade-in var(--motion-base) ease-out;
+  }
+  .vibe-pop-in {
+    animation: vibe-pop-in var(--motion-base) ease-out;
+  }
+  .vibe-drawer-in {
+    animation: vibe-drawer-in var(--motion-slow) ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibe-pop-in,
+  .vibe-drawer-in {
+    animation: vibe-fade-in var(--motion-base) ease-out;
+  }
+}

@@ -12,18 +12,19 @@ if (!existsSync(manifestPath)) {
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 
 const entry = Object.entries(manifest).find(([, v]) => v.isEntry)
-// 셸 청크 찾기. 셸 파일과 화면 청크가 같은 컴포넌트(ui-mobile 등)를 정적으로 가져오면 Rollup이 그 컴포넌트를
-// 셸 청크에 합치고, 이 경우 manifest 키가 소스 경로가 아니라 `_shell-해시.js`가 된다. 그래서 키 대신
-// 엔트리가 import()하는 셸 후보 중 자기 패키지의 화면(packages/<셸>/src/)을 import()하는 쪽을 찾는다
-const shellCandidates = (entry ? (manifest[entry[0]].dynamicImports ?? []) : [])
-  .filter((k) => manifest[k].name === 'shell')
-  .map((k) => [k, manifest[k]])
-const findShell = (pkg) =>
-  shellCandidates.find(
+// 셸 청크 찾기. 보통은 shell.tsx가 청크의 facade라 manifest 키가 경로로 끝난다.
+// 그런데 셸 안 화면(lazy)이 셸 청크에 든 공유 모듈(PC 전용 컴포넌트·훅)을 정적으로 가져오면 Vite가 facade를 잃고
+// 키가 `_shell-해시.js`가 된다. 그 경우 이 청크가 import()하는 화면 경로로 어느 셸인지 판정한다
+function findShell(name) {
+  const bySrc = Object.entries(manifest).find(([k]) => k.endsWith(`packages/${name}/src/shell.tsx`))
+  if (bySrc) return bySrc
+  return Object.entries(manifest).find(
     ([k, v]) =>
-      k.endsWith(`packages/${pkg}/src/shell.tsx`) ||
-      (v.dynamicImports ?? []).some((d) => d.includes(`packages/${pkg}/src/`))
+      /(^|\/)_shell-/.test(k) &&
+      v.isDynamicEntry &&
+      (v.dynamicImports ?? []).some((d) => d.includes(`packages/${name}/`))
   )
+}
 const shells = { mobile: findShell('mobile'), desktop: findShell('desktop') }
 if (!entry || !shells.mobile || !shells.desktop) {
   console.error('[check-shells] 실패: 엔트리 또는 셸 청크를 manifest에서 찾지 못했습니다')
