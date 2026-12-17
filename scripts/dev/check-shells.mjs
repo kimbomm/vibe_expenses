@@ -12,10 +12,19 @@ if (!existsSync(manifestPath)) {
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 
 const entry = Object.entries(manifest).find(([, v]) => v.isEntry)
-const shells = {
-  mobile: Object.entries(manifest).find(([k]) => k.endsWith('packages/mobile/src/shell.tsx')),
-  desktop: Object.entries(manifest).find(([k]) => k.endsWith('packages/desktop/src/shell.tsx')),
-}
+// 셸 청크 찾기. 셸 파일과 화면 청크가 같은 컴포넌트(ui-mobile 등)를 정적으로 가져오면 Rollup이 그 컴포넌트를
+// 셸 청크에 합치고, 이 경우 manifest 키가 소스 경로가 아니라 `_shell-해시.js`가 된다. 그래서 키 대신
+// 엔트리가 import()하는 셸 후보 중 자기 패키지의 화면(packages/<셸>/src/)을 import()하는 쪽을 찾는다
+const shellCandidates = (entry ? (manifest[entry[0]].dynamicImports ?? []) : [])
+  .filter((k) => manifest[k].name === 'shell')
+  .map((k) => [k, manifest[k]])
+const findShell = (pkg) =>
+  shellCandidates.find(
+    ([k, v]) =>
+      k.endsWith(`packages/${pkg}/src/shell.tsx`) ||
+      (v.dynamicImports ?? []).some((d) => d.includes(`packages/${pkg}/src/`))
+  )
+const shells = { mobile: findShell('mobile'), desktop: findShell('desktop') }
 if (!entry || !shells.mobile || !shells.desktop) {
   console.error('[check-shells] 실패: 엔트리 또는 셸 청크를 manifest에서 찾지 못했습니다')
   process.exit(1)
