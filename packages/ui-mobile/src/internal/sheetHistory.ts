@@ -15,6 +15,9 @@ const stack: Entry[] = []
 let ignorePops = 0
 let nextId = 1
 let listening = false
+// 시트를 닫으며 걷어 낼 history.back()을 한 틱 미룬다. 개발 모드 StrictMode처럼 닫자마자 같은 틱에
+// 다시 열리면 이 back을 취소하고 이미 쌓인 항목을 재사용한다(back과 push가 엇갈리지 않는다)
+let pendingBack: ReturnType<typeof setTimeout> | null = null
 
 function onPopState() {
   // 우리가 history.back()으로 일으킨 popstate는 시트를 다시 닫지 않는다
@@ -33,8 +36,13 @@ export function pushSheetEntry(close: () => void): () => void {
     listening = true
   }
   const entry: Entry = { id: nextId++, close }
-  const state = { ...(window.history.state ?? {}), [MARKER]: entry.id }
-  window.history.pushState(state, '')
+  if (pendingBack !== null) {
+    clearTimeout(pendingBack)
+    pendingBack = null
+  } else {
+    const state = { ...(window.history.state ?? {}), [MARKER]: entry.id }
+    window.history.pushState(state, '')
+  }
   stack.push(entry)
 
   return () => {
@@ -45,7 +53,10 @@ export function pushSheetEntry(close: () => void): () => void {
     // 시트를 닫으면서 다른 화면으로 이동했다면 현재 항목은 시트 항목이 아니다.
     // (id가 아니라 표식 유무로 본다: 개발 모드 StrictMode가 효과를 두 번 실행해도 항목이 남지 않는다)
     if (window.history.state?.[MARKER] == null) return
-    ignorePops += 1
-    window.history.back()
+    pendingBack = setTimeout(() => {
+      pendingBack = null
+      ignorePops += 1
+      window.history.back()
+    }, 0)
   }
 }
