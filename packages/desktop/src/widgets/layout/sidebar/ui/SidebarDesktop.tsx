@@ -86,7 +86,6 @@ export function SidebarDesktop({
           noLedger ? '' : ROUTES.transactions({ ledgerId: id }),
           'G T'
         ),
-        scoped('assets', '자산', Wallet, noLedger ? '' : ROUTES.assets({ ledgerId: id }), 'G A'),
         scoped(
           'statistics',
           '통계',
@@ -94,10 +93,11 @@ export function SidebarDesktop({
           noLedger ? '' : ROUTES.statistics({ ledgerId: id }),
           'G S'
         ),
+        scoped('assets', '자산', Wallet, noLedger ? '' : ROUTES.assets({ ledgerId: id }), 'G A'),
       ],
       secondaryItems: [
-        scoped('categories', '카테고리', Tags, noLedger ? '' : ROUTES.categories({ ledgerId: id })),
         scoped('members', '멤버', Users, noLedger ? '' : ROUTES.members({ ledgerId: id })),
+        scoped('categories', '카테고리', Tags, noLedger ? '' : ROUTES.categories({ ledgerId: id })),
         {
           key: 'ledgers',
           label: '가계부 관리',

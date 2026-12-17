@@ -20,8 +20,8 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     items: [
       { keys: ['G', 'H'], label: '대시보드' },
       { keys: ['G', 'T'], label: '거래 내역' },
-      { keys: ['G', 'A'], label: '자산' },
       { keys: ['G', 'S'], label: '통계' },
+      { keys: ['G', 'A'], label: '자산' },
       { keys: ['/'], label: '거래 검색' },
     ],
   },
