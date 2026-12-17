@@ -1,0 +1,153 @@
+import type { Transaction, TransactionType } from '../../entities/transaction/model/types'
+
+/**
+ * 거래 입력 폼의 작성 중인 값(초안)과 그에 대한 순수 로직. 모바일 시트와 PC 드로어가 함께 쓴다.
+ * 날짜는 `yyyy-MM-dd` 문자열(시간대 이동 없이 로컬 날짜 그대로)로 둔다.
+ */
+export interface TransactionDraft {
+  type: TransactionType
+  amount: number
+  /** yyyy-MM-dd */
+  date: string
+  category1: string
+  category2: string
+  paymentMethod1: string
+  paymentMethod2: string
+  /** 선택 항목. 비우면 빈 문자열로 저장되고 화면에는 소분류 이름이 대신 보인다 */
+  description: string
+  memo: string
+}
+
+export type TransactionDraftInput = Omit<
+  Transaction,
+  'id' | 'createdAt' | 'createdBy' | 'updatedBy'
+>
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
+/** Date → yyyy-MM-dd (로컬 날짜) */
+export function toDateKey(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** yyyy-MM-dd → 로컬 정오의 Date(시간대 때문에 날짜가 하루 밀리지 않도록). 잘못된 값이면 null */
+export function fromDateKey(key: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key)
+  if (!match) return null
+  const [, y, m, d] = match
+  const date = new Date(Number(y), Number(m) - 1, Number(d), 12, 0, 0, 0)
+  if (date.getFullYear() !== Number(y) || date.getMonth() !== Number(m) - 1) return null
+  if (date.getDate() !== Number(d)) return null
+  return date
+}
+
+/** 새 거래의 초안. 날짜는 오늘(또는 지정일), 결제수단은 마지막에 쓴 값을 미리 채운다 */
+export function createEmptyDraft(options?: {
+  date?: Date
+  type?: TransactionType
+  paymentMethod1?: string
+}): TransactionDraft {
+  return {
+    type: options?.type ?? 'expense',
+    amount: 0,
+    date: toDateKey(options?.date ?? new Date()),
+    category1: '',
+    category2: '',
+    paymentMethod1: options?.paymentMethod1 ?? '',
+    paymentMethod2: '',
+    description: '',
+    memo: '',
+  }
+}
+
+/** 기존 거래(수정) 또는 복사 원본으로 초안을 만든다. 복사는 날짜를 바꿔 넘길 수 있다 */
+export function draftFromTransaction(tx: Transaction, dateOverride?: Date): TransactionDraft {
+  return {
+    type: tx.type,
+    amount: tx.amount,
+    date: toDateKey(dateOverride ?? tx.date),
+    category1: tx.category1,
+    category2: tx.category2,
+    paymentMethod1: tx.paymentMethod1 ?? '',
+    paymentMethod2: tx.paymentMethod2 ?? '',
+    description: tx.description ?? '',
+    memo: tx.memo ?? '',
+  }
+}
+
+/** 처음 값과 달라졌는지. 닫을 때 "작성 중인 내용을 버릴까요?"를 물을지 정한다 */
+export function isDraftDirty(initial: TransactionDraft, current: TransactionDraft): boolean {
+  const keys = Object.keys(initial) as Array<keyof TransactionDraft>
+  return keys.some((key) => {
+    const a = initial[key]
+    const b = current[key]
+    return typeof a === 'string' && typeof b === 'string' ? a.trim() !== b.trim() : a !== b
+  })
+}
+
+export interface TransactionDraftErrors {
+  amount?: string
+  category?: string
+  date?: string
+}
+
+/** 저장을 눌렀을 때 문구를 보일 항목. 내역·메모는 오류가 없다 */
+export function validateDraft(draft: TransactionDraft): TransactionDraftErrors {
+  const errors: TransactionDraftErrors = {}
+  if (!(draft.amount >= 1)) errors.amount = '금액을 입력해 주세요'
+  if (!draft.category1 || !draft.category2) errors.category = '카테고리를 선택해 주세요'
+  if (!fromDateKey(draft.date)) errors.date = '날짜를 확인해 주세요'
+  return errors
+}
+
+export function hasDraftErrors(errors: TransactionDraftErrors): boolean {
+  return Object.keys(errors).length > 0
+}
+
+/** 저장할 값. 수입이면 결제수단을 비우고, 내역·메모는 앞뒤 공백을 지운다 */
+export function draftToTransactionInput(
+  ledgerId: string,
+  draft: TransactionDraft
+): TransactionDraftInput {
+  const date = fromDateKey(draft.date)
+  if (!date) throw new Error('날짜 형식이 올바르지 않습니다')
+  const isExpense = draft.type === 'expense'
+  return {
+    ledgerId,
+    type: draft.type,
+    amount: draft.amount,
+    date,
+    category1: draft.category1,
+    category2: draft.category2,
+    paymentMethod1: isExpense ? draft.paymentMethod1 : '',
+    paymentMethod2: isExpense ? draft.paymentMethod2 : '',
+    description: draft.description.trim(),
+    memo: draft.memo.trim(),
+  }
+}
+
+/** 목록·검색·통계에서 제목 자리에 보일 문구. 내역이 비면 소분류 이름(CEO 결정) */
+export function getTransactionTitle(tx: Pick<Transaction, 'description' | 'category2'>): string {
+  const description = tx.description?.trim()
+  return description ? description : tx.category2
+}
+
+const RECENT_CATEGORY_SEPARATOR = '\u001f'
+
+/**
+ * 최근 쓴 카테고리 칩의 저장 형식. `useRecentChoices(ledgerId, 'category')`에는 이름 문자열 하나만
+ * 저장되므로 대분류와 소분류를 구분자로 묶는다(이름만 저장, 금액·내역은 저장하지 않음).
+ */
+export function encodeRecentCategory(category1: string, category2: string): string {
+  return `${category1}${RECENT_CATEGORY_SEPARATOR}${category2}`
+}
+
+export function decodeRecentCategory(
+  value: string
+): { category1: string; category2: string } | null {
+  const [category1, category2, ...rest] = value.split(RECENT_CATEGORY_SEPARATOR)
+  if (!category1 || !category2 || rest.length > 0) return null
+  return { category1, category2 }
+}
