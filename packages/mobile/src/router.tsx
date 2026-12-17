@@ -2,10 +2,16 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { HOME_REDIRECT, LOGIN_PATH, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
 import { ProtectedRoute } from './auth/ProtectedRoute'
+import { RouteGuard } from './auth/RouteGuard'
+import { NOT_FOUND_META, ROUTE_META } from './config/routeMeta'
 import { LayoutMobile } from './widgets/layout/main-layout/ui/LayoutMobile'
 import { RouteError } from './shared/RouteError'
 import { ScreenLoading } from './shared/ScreenLoading'
 import { LoginPageMobile } from './pages/auth/LoginPage.mobile'
+
+const NotFoundPageMobile = lazy(() =>
+  import('./pages/common/NotFoundPage.mobile').then((m) => ({ default: m.NotFoundPageMobile }))
+)
 
 // 첫 화면(로그인)과 레이아웃·인증 가드는 정적으로, 나머지 화면은 React.lazy로 나눈다(결정 12).
 // xlsx(가져오기·내보내기)와 recharts(대시보드·통계)는 해당 화면이 열릴 때 내려받는다
@@ -207,10 +213,22 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Navigate to={HOME_REDIRECT} replace /> },
+      // 권한 가드는 라우트마다 ROUTE_META.require로 건다. handle은 앱 바·탭 바가 읽는다
       ...(Object.keys(screens) as RouteKey[]).map((key) => ({
         path: ROUTE_PATHS[key],
-        element: screens[key],
+        handle: { routeKey: key, ...ROUTE_META[key] },
+        element: <RouteGuard require={ROUTE_META[key].require}>{screens[key]}</RouteGuard>,
       })),
+      // 없는 주소는 404. 앱 바(뒤로)만 있고 탭 바는 없다
+      {
+        path: '*',
+        handle: NOT_FOUND_META,
+        element: (
+          <Suspense fallback={<ScreenLoading />}>
+            <NotFoundPageMobile />
+          </Suspense>
+        ),
+      },
     ],
   },
 ])
