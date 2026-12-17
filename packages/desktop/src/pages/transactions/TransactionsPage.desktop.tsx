@@ -276,7 +276,9 @@ export function TransactionsPageDesktop() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-semibold">{transaction.description}</h3>
+                        <h3 className="truncate font-semibold">
+                          {transaction.description || transaction.category2}
+                        </h3>
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                           <span>{transaction.category1}</span>
                           <span>·</span>
