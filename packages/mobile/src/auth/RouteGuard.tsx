@@ -10,15 +10,9 @@ const NoAccessPageMobile = lazy(() =>
   import('../pages/common/NoAccessPage.mobile').then((m) => ({ default: m.NoAccessPageMobile }))
 )
 
-const GuardError = lazy(() =>
-  import('@vibe/ui-mobile/ErrorState').then((m) => ({
-    default: ({ onRetry }: { onRetry: () => void }) => (
-      <m.ErrorState
-        title="확인하지 못했어요"
-        description="가계부 정보를 불러오지 못했어요."
-        onRetry={onRetry}
-      />
-    ),
+const CheckFailedPageMobile = lazy(() =>
+  import('../pages/common/CheckFailedPage.mobile').then((m) => ({
+    default: m.CheckFailedPageMobile,
   }))
 )
 
@@ -48,7 +42,7 @@ export function RouteGuard({ require, children }: RouteGuardProps) {
     if (error && !loading) {
       return (
         <Suspense fallback={<ScreenLoading />}>
-          <GuardError onRetry={() => user?.uid && fetchLedgers(user.uid)} />
+          <CheckFailedPageMobile onRetry={() => user?.uid && fetchLedgers(user.uid)} />
         </Suspense>
       )
     }
@@ -58,7 +52,11 @@ export function RouteGuard({ require, children }: RouteGuardProps) {
   if (!guard.allowed) {
     return (
       <Suspense fallback={<ScreenLoading />}>
-        <NoAccessPageMobile reason={guard.reason} />
+        <NoAccessPageMobile
+          reason={
+            guard.reason === 'no-ledger' ? 'no-ledger' : require === 'manage' ? 'manage' : 'edit'
+          }
+        />
       </Suspense>
     )
   }
