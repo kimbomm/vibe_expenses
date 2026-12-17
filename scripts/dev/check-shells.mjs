@@ -12,10 +12,20 @@ if (!existsSync(manifestPath)) {
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 
 const entry = Object.entries(manifest).find(([, v]) => v.isEntry)
-const shells = {
-  mobile: Object.entries(manifest).find(([k]) => k.endsWith('packages/mobile/src/shell.tsx')),
-  desktop: Object.entries(manifest).find(([k]) => k.endsWith('packages/desktop/src/shell.tsx')),
+// 셸 청크 찾기. 보통은 shell.tsx가 청크의 facade라 manifest 키가 경로로 끝난다.
+// 그런데 셸 안 화면(lazy)이 셸 청크에 든 공유 모듈(PC 전용 컴포넌트·훅)을 정적으로 가져오면 Vite가 facade를 잃고
+// 키가 `_shell-해시.js`가 된다. 그 경우 이 청크가 import()하는 화면 경로로 어느 셸인지 판정한다
+function findShell(name) {
+  const bySrc = Object.entries(manifest).find(([k]) => k.endsWith(`packages/${name}/src/shell.tsx`))
+  if (bySrc) return bySrc
+  return Object.entries(manifest).find(
+    ([k, v]) =>
+      /(^|\/)_shell-/.test(k) &&
+      v.isDynamicEntry &&
+      (v.dynamicImports ?? []).some((d) => d.includes(`packages/${name}/`))
+  )
 }
+const shells = { mobile: findShell('mobile'), desktop: findShell('desktop') }
 if (!entry || !shells.mobile || !shells.desktop) {
   console.error('[check-shells] 실패: 엔트리 또는 셸 청크를 manifest에서 찾지 못했습니다')
   process.exit(1)
