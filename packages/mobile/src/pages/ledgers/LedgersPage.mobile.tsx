@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
 import { Button } from '@vibe/ui-desktop/button'
+import { EmptyState } from '@vibe/ui-mobile/EmptyState'
 import { Plus, Wallet, Users, Edit, Trash2, Settings2, Share2 } from 'lucide-react'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
@@ -29,33 +30,41 @@ export function LedgersPageMobile() {
           <h1 className="text-3xl font-bold">가계부</h1>
           <p className="mt-1 text-muted-foreground">나의 가계부를 관리하세요</p>
         </div>
-        <Button
-          size="lg"
-          className="w-full"
-          onClick={() => {
-            setEditingLedger(undefined)
-            setFormOpen(true)
-          }}
-        >
-          <Plus className="mr-2 h-5 w-5" />
-          가계부 만들기
-        </Button>
-      </div>
-
-      {loading && <div className="text-center text-muted-foreground">가계부를 불러오는 중...</div>}
-
-      {!loading && ledgers.length === 0 && (
-        <div className="text-center text-muted-foreground">
-          <p className="mb-4">아직 생성된 가계부가 없습니다.</p>
+        {(loading || ledgers.length > 0) && (
           <Button
+            size="lg"
+            className="w-full"
             onClick={() => {
               setEditingLedger(undefined)
               setFormOpen(true)
             }}
           >
-            <Plus className="mr-2 h-5 w-5" />첫 가계부 만들기
+            <Plus className="mr-2 h-5 w-5" />
+            가계부 만들기
           </Button>
-        </div>
+        )}
+      </div>
+
+      {loading && <div className="text-center text-muted-foreground">가계부를 불러오는 중...</div>}
+
+      {!loading && ledgers.length === 0 && (
+        <EmptyState
+          icon={<Wallet className="h-8 w-8" aria-hidden="true" />}
+          title="첫 가계부를 만들어 보세요"
+          description="가계부를 만들면 거래를 기록하고 가족·룸메이트와 나눠 쓸 수 있어요."
+          action={
+            <Button
+              size="lg"
+              className="h-12"
+              onClick={() => {
+                setEditingLedger(undefined)
+                setFormOpen(true)
+              }}
+            >
+              <Plus className="mr-2 h-5 w-5" />첫 가계부 만들기
+            </Button>
+          }
+        />
       )}
 
       <div className="grid gap-6">

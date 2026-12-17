@@ -29,25 +29,34 @@ export function LedgersPageDesktop() {
           <h1 className="text-3xl font-bold">가계부</h1>
           <p className="mt-1 text-muted-foreground">나의 가계부를 관리하세요</p>
         </div>
-        <Button
-          size="lg"
-          className="w-auto"
-          onClick={() => {
-            setEditingLedger(undefined)
-            setFormOpen(true)
-          }}
-        >
-          <Plus className="mr-2 h-5 w-5" />
-          가계부 만들기
-        </Button>
+        {(loading || ledgers.length > 0) && (
+          <Button
+            size="lg"
+            className="w-auto"
+            onClick={() => {
+              setEditingLedger(undefined)
+              setFormOpen(true)
+            }}
+          >
+            <Plus className="mr-2 h-5 w-5" />
+            가계부 만들기
+          </Button>
+        )}
       </div>
 
       {loading && <div className="text-center text-muted-foreground">가계부를 불러오는 중...</div>}
 
       {!loading && ledgers.length === 0 && (
-        <div className="text-center text-muted-foreground">
-          <p className="mb-4">아직 생성된 가계부가 없습니다.</p>
+        <div className="flex flex-col items-center py-20 text-center">
+          <div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-secondary text-muted-foreground">
+            <Wallet className="h-8 w-8" aria-hidden="true" />
+          </div>
+          <p className="text-title font-bold">첫 가계부를 만들어 보세요</p>
+          <p className="mt-1 text-body-d text-muted-foreground">
+            가계부를 만들면 거래를 기록하고 가족·룸메이트와 나눠 쓸 수 있어요.
+          </p>
           <Button
+            className="mt-5"
             onClick={() => {
               setEditingLedger(undefined)
               setFormOpen(true)
