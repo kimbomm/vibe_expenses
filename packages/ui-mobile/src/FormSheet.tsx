@@ -16,6 +16,10 @@ export interface FormSheetProps {
   submitDisabled?: boolean
   /** 입력한 내용이 있으면 닫기 전에 "작성 중인 내용을 버릴까요?"를 묻는다 */
   dirty?: boolean
+  /** 저장 버튼 바로 위, 시트 아래쪽에 붙는 영역(숫자 키패드 등) */
+  aboveSubmit?: ReactNode
+  /** 저장 버튼 왼쪽의 보조 버튼(예: 복사해서 새로 입력). 있으면 두 칸으로 나눈다 */
+  secondaryAction?: ReactNode
   children: ReactNode
 }
 
@@ -29,6 +33,8 @@ export function FormSheet({
   submitting = false,
   submitDisabled = false,
   dirty = false,
+  aboveSubmit,
+  secondaryAction,
   children,
 }: FormSheetProps) {
   const formId = useId()
@@ -54,9 +60,21 @@ export function FormSheet({
         kind="input"
         dismissible={!submitting}
         footer={
-          <Button type="submit" form={formId} block loading={submitting} disabled={submitDisabled}>
-            {submitLabel}
-          </Button>
+          <div className="space-y-3">
+            {aboveSubmit}
+            <div className={secondaryAction ? 'grid grid-cols-2 gap-2' : undefined}>
+              {secondaryAction}
+              <Button
+                type="submit"
+                form={formId}
+                block
+                loading={submitting}
+                disabled={submitDisabled}
+              >
+                {submitLabel}
+              </Button>
+            </div>
+          </div>
         }
       >
         <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-4">
