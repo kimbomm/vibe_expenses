@@ -29,12 +29,38 @@ interface TransactionState {
     transaction: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>,
     userId: string
   ) => Promise<string>
+  /** 수정 후 transactionId를 돌려준다. 날짜가 다른 달로 바뀌면 새 ID */
   updateTransaction: (
     id: string,
     transaction: Partial<Transaction>,
     userId: string
-  ) => Promise<void>
+  ) => Promise<string>
   deleteTransaction: (id: string) => Promise<void>
+}
+
+/**
+ * 캐시의 거래(평문)에 수정 내용을 반영한다. API가 저장하는 규칙과 맞춘다:
+ * id·ledgerId·createdAt·createdBy는 바꾸지 않고, 결제수단·메모의 빈 값은 지운다
+ */
+export function applyTransactionUpdate(
+  current: Transaction,
+  updates: Partial<Transaction>,
+  newId: string,
+  userId: string
+): Transaction {
+  const rest: Partial<Transaction> = { ...updates }
+  for (const field of ['id', 'ledgerId', 'createdAt', 'createdBy'] as const) delete rest[field]
+  // undefined인 필드는 저장할 때도 건드리지 않으므로 캐시에서도 기존 값을 둔다
+  const defined = Object.fromEntries(
+    Object.entries(rest).filter(([, value]) => value !== undefined)
+  ) as Partial<Transaction>
+  const next: Transaction = { ...current, ...defined, id: newId, updatedBy: userId }
+  for (const field of ['paymentMethod1', 'paymentMethod2', 'memo'] as const) {
+    if (field in defined && !defined[field]) next[field] = undefined
+  }
+  if (next.description == null) next.description = ''
+  if (!(next.date instanceof Date)) next.date = new Date(next.date)
+  return next
 }
 
 // 가계부의 암호화 키 가져오기
@@ -218,27 +244,22 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         ? await encryptTransactionUpdate(updates, encryptionKey)
         : updates
 
-      await updateTransactionById(ledgerId, id, dataToSave, userId)
+      const newId = await updateTransactionById(ledgerId, id, dataToSave, userId)
 
-      // 날짜가 변경되었을 수 있으므로, 관련 월들을 다시 조회
-      const transaction = transactions[ledgerId]?.find((t) => t.id === id)
-      if (transaction) {
-        const oldDate = transaction.date
-        const newDate = updates.date
-          ? updates.date instanceof Date
-            ? updates.date
-            : new Date(updates.date)
-          : oldDate
+      // 캐시 갱신: 저장한 값(평문)으로 해당 거래를 바꾼다. 달이 바뀌면 옛 달에서 빠지고
+      // 새 ID로 새 달에 들어간다. 다시 조회하지 않으므로 추가 읽기가 없다
+      set((state) => {
+        const list = state.transactions[ledgerId] || []
+        const current = list.find((t) => t.id === id)
+        if (!current) return state
+        const next = applyTransactionUpdate(current, updates, newId, userId)
+        const merged = [...list.filter((t) => t.id !== id), next].sort(
+          (a, b) => b.date.getTime() - a.date.getTime()
+        )
+        return { transactions: { ...state.transactions, [ledgerId]: merged } }
+      })
 
-        const oldMonthKey = `${oldDate.getFullYear()}-${String(oldDate.getMonth() + 1).padStart(2, '0')}`
-        const newMonthKey = `${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, '0')}`
-
-        const monthsToFetch = new Set([oldMonthKey, newMonthKey])
-        await get().fetchTransactionsByMonths(ledgerId, Array.from(monthsToFetch))
-      } else {
-        // 거래를 찾을 수 없으면 전체 조회
-        await get().fetchTransactions(ledgerId)
-      }
+      return newId
     } catch (error) {
       console.error('거래내역 수정 실패:', error)
       const errorMessage = error instanceof Error ? error.message : '거래내역 수정 실패'

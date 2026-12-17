@@ -4,15 +4,18 @@ import {
   updateAssetById,
   deleteAssetById,
   deactivateAsset as deactivateAssetApi,
+  getAssetById,
   getAssetsByLedger,
   getAssetLogsByLedger,
 } from '../api/assetApi'
 import {
   encryptAsset,
   encryptAssetUpdate,
+  decryptAsset,
   decryptAssets,
   decryptAssetLogs,
 } from '../lib/assetCrypto'
+import { pickChangedAssetFields } from '../lib/assetChanges'
 import { useLedgerStore } from '../../ledger/model/store'
 import { encrypt } from '../../../crypto/encryption'
 import type { Asset, AssetLog, NewAsset } from './types'
@@ -149,19 +152,38 @@ export const useAssetStore = create<AssetState>((set, get) => ({
   },
 
   // 자산 수정
+  // 저장된 문서를 읽어 복호화한 값과 입력값을 비교하고, 바뀐 필드만 저장한다.
+  // 바뀐 것이 없으면 쓰기·이력(assetLogs)·재조회를 하지 않는다
   updateAsset: async (ledgerId, assetId, updates, userId) => {
     try {
       const encryptionKey = getEncryptionKey(ledgerId)
 
-      // 잔액 변경 로그의 설명으로 메모를 남긴다. 평문으로 저장되지 않도록 암호화한다
+      const existing = await getAssetById(ledgerId, assetId)
+      if (!existing) {
+        throw new Error('Asset not found')
+      }
+      const current = encryptionKey ? await decryptAsset(existing, encryptionKey) : existing
+      const changes = pickChangedAssetFields(current, updates)
+      if (Object.keys(changes).length === 0) return
+
+      // 잔액 변경 로그의 설명으로 입력한 메모를 남긴다. 평문으로 저장되지 않도록 암호화한다
       const memoForLog = typeof updates.memo === 'string' ? updates.memo : undefined
       const memoPlain =
         memoForLog && encryptionKey ? await encrypt(memoForLog, encryptionKey) : memoForLog
 
-      const dataToSave = encryptionKey ? await encryptAssetUpdate(updates, encryptionKey) : updates
+      // 정보 수정 이력 설명: 복호화한 (수정 전) 이름으로 문장을 만들고 문장 전체를 암호화한다.
+      // 저장된 이름(암호문)을 문장에 끼워 넣으면 이력에 암호문이 그대로 남는다
+      const updatedText = `자산 '${current.name}' 정보 수정`
+      const updatedDescription = encryptionKey
+        ? await encrypt(updatedText, encryptionKey)
+        : updatedText
+
+      const dataToSave = encryptionKey ? await encryptAssetUpdate(changes, encryptionKey) : changes
 
       await updateAssetById(ledgerId, assetId, dataToSave, userId, {
         memoPlain,
+        existing,
+        updatedDescription,
       })
 
       // 수정 후 해당 가계부의 자산 및 로그 다시 조회

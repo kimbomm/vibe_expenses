@@ -15,7 +15,8 @@ const transactionSchema = z.object({
   category2: z.string().min(1, '카테고리를 선택해주세요'),
   paymentMethod1: z.string().optional(),
   paymentMethod2: z.string().optional(),
-  description: z.string().min(1, '내역을 입력해주세요'),
+  // 내역은 선택 항목. 비우면 빈 문자열로 저장된다
+  description: z.string(),
   memo: z.string().optional(),
 })
 
@@ -44,7 +45,7 @@ function getDefaultValues(
       category2: tx.category2,
       paymentMethod1: tx.paymentMethod1 || '',
       paymentMethod2: tx.paymentMethod2 || '',
-      description: tx.description,
+      description: tx.description || '',
       memo: tx.memo || '',
     }
   }
@@ -57,7 +58,7 @@ function getDefaultValues(
       category2: defaultTx.category2,
       paymentMethod1: defaultTx.paymentMethod1 || '',
       paymentMethod2: defaultTx.paymentMethod2 || '',
-      description: defaultTx.description,
+      description: defaultTx.description || '',
       memo: defaultTx.memo || '',
     }
   }
@@ -149,7 +150,7 @@ export function useTransactionForm({
           category2: transaction.category2,
           paymentMethod1: transaction.paymentMethod1 || '',
           paymentMethod2: transaction.paymentMethod2 || '',
-          description: transaction.description,
+          description: transaction.description || '',
           memo: transaction.memo || '',
         }
         reset(defaultValues)
@@ -165,7 +166,7 @@ export function useTransactionForm({
           category2: defaultTransaction.category2,
           paymentMethod1: defaultTransaction.paymentMethod1 || '',
           paymentMethod2: defaultTransaction.paymentMethod2 || '',
-          description: defaultTransaction.description,
+          description: defaultTransaction.description || '',
           memo: defaultTransaction.memo || '',
         }
         reset(defaultValues)
@@ -265,7 +266,7 @@ export function useTransactionForm({
       category2: data.category2,
       paymentMethod1: data.paymentMethod1,
       paymentMethod2: data.paymentMethod2,
-      description: data.description,
+      description: data.description.trim(),
       memo: data.memo,
     })
     onCancel()

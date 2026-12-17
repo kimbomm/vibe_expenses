@@ -186,24 +186,118 @@ describe('updateTransactionById: 월 경계 이동(문서 재배치)', () => {
     expect(await getTransactionById(L, id)).toBeNull()
   })
 
-  // 알려진 한계: 함수가 void라서 새 ID를 호출자에게 돌려주지 않는다.
-  it.fails('이동 후 새 transactionId를 반환한다', async () => {
+  it('이동 후 새 transactionId({YYYY-MM}_{docId})를 반환하고 그 ID로 조회된다(D2)', async () => {
     const id = await createTransaction(base, 'u1')
     const result = await updateTransactionById(L, id, { date: new Date(2026, 1, 1) }, 'u1')
-    expect(result).toMatch(/^2026-02_/)
+    expect(result).toMatch(/^2026-02_auto\d+$/)
+    expect(result).not.toBe(id)
+    const moved = await getTransactionById(L, result)
+    expect(moved).not.toBeNull()
+    expect(moved!.id).toBe(result)
   })
 
-  // 알려진 한계: 이동 경로는 문서 생성과 삭제가 트랜잭션/배치가 아니라 순차 호출이다.
-  it('이동 중 삭제가 실패하면 양쪽 월에 문서가 중복으로 남는다', async () => {
+  it('같은 달 수정은 원래 transactionId를 그대로 반환한다', async () => {
     const id = await createTransaction(base, 'u1')
-    vi.spyOn(await import('firebase/firestore'), 'deleteDoc').mockRejectedValueOnce(
-      new Error('network')
-    )
+    expect(await updateTransactionById(L, id, { date: new Date(2026, 0, 2) }, 'u1')).toBe(id)
+    expect(await updateTransactionById(L, id, { category1: '교통' }, 'u1')).toBe(id)
+  })
+
+  it('이동은 writeBatch 한 번(생성 1 + 삭제 1)으로 커밋된다(D1)', async () => {
+    const id = await createTransaction(base, 'u1')
+    fakeDb.writes = 0
+    await updateTransactionById(L, id, { date: new Date(2026, 1, 1) }, 'u1')
+    expect(fakeDb.commits).toBe(1)
+    expect(fakeDb.writes).toBe(2)
+  })
+
+  it('batch 커밋이 실패하면 원래 문서만 남고 새 월에는 아무것도 생기지 않는다(D1)', async () => {
+    const id = await createTransaction(base, 'u1')
+    fakeDb.failNextCommit = new Error('network')
     await expect(
       updateTransactionById(L, id, { date: new Date(2026, 1, 1) }, 'u1')
     ).rejects.toThrow('network')
     expect(fakeDb.list(`ledgers/${L}/transactions/2026-01/items`)).toHaveLength(1)
-    expect(fakeDb.list(`ledgers/${L}/transactions/2026-02/items`)).toHaveLength(1)
+    expect(fakeDb.list(`ledgers/${L}/transactions/2026-02/items`)).toHaveLength(0)
+    expect(await getTransactionById(L, id)).not.toBeNull()
+  })
+
+  it('이동한 문서에 id·ledgerId를 쓰지 않고, 예전에 들어간 값도 지운다(D3)', async () => {
+    const id = await createTransaction(base, 'u1')
+    const oldPath = `ledgers/${L}/transactions/2026-01/items/${id.replace('2026-01_', '')}`
+    // D3 이전 수정으로 ledgerId가 문서에 남아 있던 경우
+    fakeDb.get(oldPath)!.ledgerId = L
+    const result = await updateTransactionById(
+      L,
+      id,
+      { ...base, id, date: new Date(2026, 1, 1) } as any,
+      'u1'
+    )
+    const saved = fakeDb.get(
+      `ledgers/${L}/transactions/2026-02/items/${result.replace('2026-02_', '')}`
+    )!
+    expect(saved).not.toHaveProperty('id')
+    expect(saved).not.toHaveProperty('ledgerId')
+  })
+
+  it('이동 시 createdAt·createdBy는 원본을 유지하고 updates의 값으로 덮지 않는다', async () => {
+    const id = await createTransaction(base, 'u1')
+    const result = await updateTransactionById(
+      L,
+      id,
+      { date: new Date(2026, 1, 1), createdBy: 'hacker', createdAt: new Date(0) } as any,
+      'u2'
+    )
+    const saved = fakeDb.get(
+      `ledgers/${L}/transactions/2026-02/items/${result.replace('2026-02_', '')}`
+    )!
+    expect(saved.createdBy).toBe('u1')
+    expect(saved.createdAt).toEqual(new Date('2026-01-01T00:00:00Z'))
+    expect(saved.updatedBy).toBe('u2')
+  })
+})
+
+describe('updateTransactionById: 같은 월 수정의 D3', () => {
+  it('같은 달 수정도 id·ledgerId를 문서에 쓰지 않는다', async () => {
+    const id = await createTransaction(base, 'u1')
+    await updateTransactionById(L, id, { ...base, id, category1: '교통' } as any, 'u1')
+    const saved = fakeDb.get(
+      `ledgers/${L}/transactions/2026-01/items/${id.replace('2026-01_', '')}`
+    )!
+    expect(saved).not.toHaveProperty('id')
+    expect(saved).not.toHaveProperty('ledgerId')
+    expect(saved.category1).toBe('교통')
+  })
+})
+
+describe('내역(설명) 선택 항목', () => {
+  it('내역이 빈 문자열이어도 생성되고 빈 문자열로 저장된다', async () => {
+    const id = await createTransaction({ ...base, description: '' }, 'u1')
+    const saved = fakeDb.get(
+      `ledgers/${L}/transactions/2026-01/items/${id.replace('2026-01_', '')}`
+    )!
+    expect(saved.description).toBe('')
+    expect((await getTransactionById(L, id))!.description).toBe('')
+  })
+
+  it('내역 필드가 없는 문서도 빈 문자열로 읽힌다', async () => {
+    fakeDb.seed(`ledgers/${L}/transactions/2026-01/items/legacy`, {
+      type: 'expense',
+      amount: 'ENC',
+      date: new Date(2026, 0, 3),
+      category1: '식비',
+      category2: '점심',
+      createdBy: 'u1',
+    })
+    expect((await getTransactionById(L, '2026-01_legacy'))!.description).toBe('')
+  })
+
+  it('수정으로 내역을 비우면 빈 문자열이 저장된다', async () => {
+    const id = await createTransaction(base, 'u1')
+    await updateTransactionById(L, id, { description: '' }, 'u1')
+    const saved = fakeDb.get(
+      `ledgers/${L}/transactions/2026-01/items/${id.replace('2026-01_', '')}`
+    )!
+    expect(saved.description).toBe('')
   })
 })
 

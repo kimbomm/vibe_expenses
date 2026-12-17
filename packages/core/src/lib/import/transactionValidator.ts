@@ -179,15 +179,13 @@ export function validateTransactionRow(
     }
   }
 
-  // 내역 검증
-  const description = typeof row.description === 'string' ? row.description.trim() : ''
-  if (!description) {
-    errors.push({
-      row: rowIndex,
-      field: 'description',
-      message: '내역은 필수입니다.',
-    })
-  }
+  // 내역 (선택). 비어 있으면 빈 문자열로 저장한다. 숫자로 읽힌 셀은 문자열로 바꾼다
+  const description =
+    typeof row.description === 'string'
+      ? row.description.trim()
+      : typeof row.description === 'number'
+        ? String(row.description)
+        : ''
 
   // 결제수단 검증 (지출일 때만, 마이그레이션 모드에서는 건너뛰기)
   let paymentMethod1: string | undefined
@@ -219,7 +217,7 @@ export function validateTransactionRow(
   const memo = typeof row.memo === 'string' ? row.memo.trim() : undefined
 
   // 에러가 있으면 실패
-  if (errors.length > 0 || !type || !amount || !date || !category1 || !category2 || !description) {
+  if (errors.length > 0 || !type || !amount || !date || !category1 || !category2) {
     return { valid: false, errors }
   }
 

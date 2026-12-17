@@ -330,7 +330,7 @@ export function TransactionsPageDesktop() {
                           {formatDateString(transaction.date)}
                         </div>
                       </div>
-                      {canEdit && transaction.createdBy === user?.uid && (
+                      {canEdit && (
                         <div className="flex shrink-0 items-center gap-1">
                           <Button
                             variant="ghost"

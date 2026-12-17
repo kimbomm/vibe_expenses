@@ -77,6 +77,6 @@ export async function importCategories(
     }
   }
 
-  // 카테고리 다시 로드
-  await useCategoryStore.getState().fetchCategories(ledgerId)
+  // 카테고리 다시 로드 (캐시를 건너뛰고 서버 값을 읽는다)
+  await useCategoryStore.getState().fetchCategories(ledgerId, { force: true })
 }
