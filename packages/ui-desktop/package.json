@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "PC 디자인 시스템 컴포넌트(button, card, dialog, input, label, select, modal, drawer, confirm-dialog, shortcut, popover, sidebar, ledger-switcher, topbar, error-page). 1단계에서는 모바일도 임시로 사용한다. Just-in-Time",
+  "description": "PC 디자인 시스템 컴포넌트(button, card, dialog, input, label, select, modal, drawer, confirm-dialog, shortcut, popover, sidebar, ledger-switcher, topbar, error-page, toast, segmented-control, choice-chip). 1단계에서는 모바일도 임시로 사용한다. Just-in-Time",
   "exports": {
     ".": "./src/index.ts",
     "./button": "./src/button/index.ts",
@@ -22,7 +22,10 @@
     "./ledger-switcher": "./src/ledger-switcher/index.ts",
     "./topbar": "./src/topbar/index.ts",
     "./error-page": "./src/error-page/index.ts",
-    "./overlay": "./src/overlay/index.ts"
+    "./overlay": "./src/overlay/index.ts",
+    "./toast": "./src/toast/index.ts",
+    "./segmented-control": "./src/segmented-control/index.ts",
+    "./choice-chip": "./src/choice-chip/index.ts"
   },
   "dependencies": {
     "@vibe/core": "workspace:*"
