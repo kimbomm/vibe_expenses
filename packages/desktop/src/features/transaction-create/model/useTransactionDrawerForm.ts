@@ -1,24 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
-import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useCategoryStore } from '@vibe/core/entities/category/model/store'
 import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
 import { useRecentChoices } from '@vibe/core/hooks/useRecentChoices'
 import type { Transaction, TransactionType } from '@vibe/core/types'
+import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
+import {
+  createEmptyDraft,
+  draftFromTransaction,
+  encodeRecentCategory,
+  isDraftDirty,
+  validateDraft,
+  type TransactionDraft,
+  type TransactionDraftErrors as DraftErrors,
+} from '@vibe/core/lib/utils/transactionDraft'
 import {
   buildRecordMeta,
   buildSavePayload,
-  createEmptyDraft,
-  draftFromTransaction,
-  encodeCategoryChoice,
-  encodePaymentChoice,
   hasCategory,
-  isDraftDirty,
   resolveLastPayment,
   resolveRecentCategories,
-  validateDraft,
-  type DraftErrors,
-  type TransactionDraft,
 } from '../lib/transactionDraft'
 import type { TransactionDrawerRequest } from './transactionDrawerStore'
 
@@ -37,7 +38,7 @@ function withCurrent(options: string[], current: string): string[] {
 function initialDraftOf(request: TransactionDrawerRequest): TransactionDraft {
   if (request.transaction) return draftFromTransaction(request.transaction)
   if (request.template) return draftFromTransaction(request.template)
-  return createEmptyDraft(request.date ?? new Date())
+  return createEmptyDraft({ date: request.date ?? new Date() })
 }
 
 /**
@@ -47,7 +48,7 @@ function initialDraftOf(request: TransactionDrawerRequest): TransactionDraft {
 export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFinish: () => void) {
   const { ledgerId } = request
   const uid = useAuthStore((s) => s.user?.uid)
-  const members = useLedgerStore((s) => s.ledgers.find((l) => l.id === ledgerId)?.members)
+  const nameOf = useLedgerMemberName(ledgerId)
   const addTransaction = useTransactionStore((s) => s.addTransaction)
   const updateTransaction = useTransactionStore((s) => s.updateTransaction)
   const deleteTransaction = useTransactionStore((s) => s.deleteTransaction)
@@ -89,13 +90,13 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
   const lastPayment = useMemo(
     () =>
       useLastPayment && !touched && categories
-        ? resolveLastPayment(recentPayment.recent, categories)
+        ? resolveLastPayment(recentPayment.recent, categories) || undefined
         : undefined,
     [useLastPayment, touched, categories, recentPayment.recent]
   )
   const withDefaults = useCallback(
     (value: TransactionDraft): TransactionDraft =>
-      lastPayment && !value.paymentMethod1 ? { ...value, ...lastPayment } : value,
+      lastPayment && !value.paymentMethod1 ? { ...value, paymentMethod1: lastPayment } : value,
     [lastPayment]
   )
   const current = withDefaults(draft)
@@ -156,7 +157,7 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
     [categories, recentCategory.recent, current.type]
   )
 
-  const recordMeta = original ? buildRecordMeta(original, members) : null
+  const recordMeta = original ? buildRecordMeta(original, nameOf) : null
 
   const submit = async (keepOpen: boolean): Promise<SubmitResult> => {
     if (saving || deleting || status !== 'ready') return { status: 'skipped' }
@@ -179,20 +180,9 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
       } else {
         await addTransaction(payload, uid)
       }
-      recentCategory.push(
-        encodeCategoryChoice({
-          type: current.type,
-          category1: current.category1,
-          category2: current.category2,
-        })
-      )
+      recentCategory.push(encodeRecentCategory(current.category1, current.category2))
       if (current.type === 'expense' && current.paymentMethod1) {
-        recentPayment.push(
-          encodePaymentChoice({
-            paymentMethod1: current.paymentMethod1,
-            paymentMethod2: current.paymentMethod2,
-          })
-        )
+        recentPayment.push(current.paymentMethod1)
       }
       request.onSaved?.(payload.date)
       if (keepOpen && mode === 'create') {

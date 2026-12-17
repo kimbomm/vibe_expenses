@@ -21,6 +21,7 @@ import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { formatCurrency, formatDateString } from '@vibe/core/lib/utils'
 import { cn } from '@vibe/core/lib/utils'
 import { CalendarViewDesktop as CalendarView } from '../../widgets/transaction-calendar/ui/CalendarView.desktop'
+import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import {
   openTransactionDrawer,
   type TransactionDrawerRequest,
@@ -277,7 +278,7 @@ export function TransactionsPageDesktop() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate font-semibold">
-                          {transaction.description || transaction.category2}
+                          {getTransactionTitle(transaction)}
                         </h3>
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                           <span>{transaction.category1}</span>

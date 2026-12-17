@@ -11,9 +11,10 @@ import { Select } from '@vibe/ui-desktop/select'
 import { Kbd } from '@vibe/ui-desktop/shortcut'
 import { showToast } from '@vibe/ui-desktop/toast'
 import { ROUTES } from '@vibe/core/config/routes'
-import { formatNumber, getCategoryColor } from '@vibe/core/lib/utils'
+import { getCategoryColor } from '@vibe/core/lib/utils'
+import { formatAmountDigits, parseAmountText } from '@vibe/core/lib/utils/amountInput'
+import type { TransactionDraftErrors as DraftErrors } from '@vibe/core/lib/utils/transactionDraft'
 import { MODIFIER_KEY_LABEL } from '../../../../shared/modifierKey'
-import { parseAmountInput, type DraftErrors } from '../../lib/transactionDraft'
 import { useTransactionDrawerForm } from '../../model/useTransactionDrawerForm'
 import type { TransactionDrawerRequest } from '../../model/transactionDrawerStore'
 
@@ -210,9 +211,9 @@ export default function TransactionDrawer({ request, onClose }: TransactionDrawe
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="0"
-                value={draft.amount > 0 ? formatNumber(draft.amount) : ''}
+                value={draft.amount > 0 ? formatAmountDigits(draft.amount) : ''}
                 onChange={(event) => {
-                  form.update({ amount: parseAmountInput(event.target.value, draft.amount) })
+                  form.update({ amount: parseAmountText(event.target.value) })
                   form.clearError('amount')
                 }}
                 aria-invalid={!!errors.amount}
