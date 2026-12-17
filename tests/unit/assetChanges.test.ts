@@ -8,6 +8,7 @@ vi.mock(
 vi.mock('@vibe/core/firebase/config', () => ({ db: {} }))
 
 import { generateEncryptionKey, isEncrypted } from '@vibe/core/crypto/encryption'
+import { decryptAssetLog } from '@vibe/core/entities/asset/lib/assetCrypto'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useAssetStore } from '@vibe/core/entities/asset/model/store'
 import { pickChangedAssetFields } from '@vibe/core/entities/asset/lib/assetChanges'
@@ -71,12 +72,21 @@ describe('pickChangedAssetFields', () => {
 
 describe('useAssetStore.updateAsset: 값이 그대로면 이력을 만들지 않는다', () => {
   let assetId: string
+  let key: string
+  // 암호문(Base64, 20자 이상) 패턴. 복호화한 설명에 이런 토큰이 남으면 안 된다
+  const CIPHER_PATTERN = /[A-Za-z0-9+/]{20,}={0,2}/
+  const decryptedLogs = () =>
+    Promise.all(
+      fakeDb
+        .list(`ledgers/${L}/assetLogs`)
+        .map((p) => decryptAssetLog({ ...fakeDb.get(p)!, id: p, ledgerId: L } as any, key))
+    )
 
   beforeEach(async () => {
     fakeDb.reset()
     vi.spyOn(console, 'log').mockImplementation(() => {})
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const key = await generateEncryptionKey()
+    key = await generateEncryptionKey()
     useLedgerStore.setState({ ledgers: [{ id: L, encryptionKey: key } as any] })
     useAssetStore.setState({ assets: {}, assetLogs: {}, loading: {}, lastFetched: {}, error: null })
     assetId = await useAssetStore.getState().addAsset({ ...form, isActive: true }, 'u1')
@@ -110,6 +120,35 @@ describe('useAssetStore.updateAsset: 값이 그대로면 이력을 만들지 않
     await useAssetStore.getState().updateAsset(L, assetId, { ...form, name: '새 이름' }, 'u1')
     expect(logs().map((l) => l.type)).toEqual(['updated'])
     expect(fakeDb.get(`ledgers/${L}/assets/${assetId}`)!.balance).toBe(beforeBalance)
+  })
+
+  it('이름만 바꾼 updated 이력 설명은 통째로 암호화되고, 복호화하면 암호문 없이 수정 전 이름이 들어 있다', async () => {
+    await useAssetStore.getState().updateAsset(L, assetId, { ...form, name: '새 이름' }, 'u1')
+    const [raw] = logs()
+    expect(isEncrypted(raw.description)).toBe(true)
+    const [log] = await decryptedLogs()
+    expect(log.type).toBe('updated')
+    expect(CIPHER_PATTERN.test(log.description)).toBe(false)
+    expect(log.description).toBe(`자산 '${form.name}' 정보 수정`)
+  })
+
+  it('메모만 바꿔도 updated 이력 1건, 설명에 암호문이 없다', async () => {
+    await useAssetStore.getState().updateAsset(L, assetId, { ...form, memo: '바뀐 메모' }, 'u1')
+    const all = await decryptedLogs()
+    expect(all.map((l) => l.type)).toEqual(['updated'])
+    expect(CIPHER_PATTERN.test(all[0].description)).toBe(false)
+  })
+
+  it('잔액과 이름을 함께 바꾸면 balance_changed와 updated 두 건이 모두 남는다', async () => {
+    await useAssetStore
+      .getState()
+      .updateAsset(L, assetId, { ...form, balance: 300000, name: '새 이름' }, 'u1')
+    const all = await decryptedLogs()
+    expect(all.map((l) => l.type).sort()).toEqual(['balance_changed', 'updated'])
+    const changed = all.find((l) => l.type === 'balance_changed')!
+    expect(changed.previousBalance).toBe(form.balance)
+    expect(changed.newBalance).toBe(300000)
+    for (const l of all) expect(CIPHER_PATTERN.test(l.description)).toBe(false)
   })
 
   it('수정 경로의 문서 읽기는 1회다(현재 값 확인용)', async () => {

@@ -146,6 +146,11 @@ export async function updateAssetById(
     memoPlain?: string
     /** 호출자가 이미 읽은 현재 문서(저장된 그대로의 값). 주면 다시 읽지 않는다 */
     existing?: Asset | null
+    /**
+     * 정보 수정(updated) 이력의 설명. 호출자(스토어)가 복호화한 이름으로 문장을 만들고
+     * 통째로 암호화해 넘긴다. 없으면 저장된 이름 값을 그대로 넣는 예전 형식을 쓴다
+     */
+    updatedDescription?: string
   }
 ): Promise<void> {
   try {
@@ -202,17 +207,19 @@ export async function updateAssetById(
       })
     }
 
-    // 일반 수정 로그 (잔액/활성화 변경 외의 경우)
+    // 정보 수정 로그: 이름·분류·메모가 바뀌면 남긴다. 잔액·활성화가 함께 바뀌어도
+    // 그 이력과 별도로 한 건 더 남겨 변경이 빠지지 않게 한다
     if (
       existingAsset &&
-      updates.balance === undefined &&
-      updates.isActive === undefined &&
-      (updates.name || updates.category1 || updates.category2 || updates.memo !== undefined)
+      (updates.name !== undefined ||
+        updates.category1 !== undefined ||
+        updates.category2 !== undefined ||
+        updates.memo !== undefined)
     ) {
       await createAssetLog(ledgerId, {
         assetId,
         type: 'updated',
-        description: `자산 '${existingAsset.name}' 정보 수정`,
+        description: options?.updatedDescription ?? `자산 '${existingAsset.name}' 정보 수정`,
         createdBy: userId,
       })
     }

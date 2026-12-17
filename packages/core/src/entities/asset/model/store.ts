@@ -171,11 +171,19 @@ export const useAssetStore = create<AssetState>((set, get) => ({
       const memoPlain =
         memoForLog && encryptionKey ? await encrypt(memoForLog, encryptionKey) : memoForLog
 
+      // 정보 수정 이력 설명: 복호화한 (수정 전) 이름으로 문장을 만들고 문장 전체를 암호화한다.
+      // 저장된 이름(암호문)을 문장에 끼워 넣으면 이력에 암호문이 그대로 남는다
+      const updatedText = `자산 '${current.name}' 정보 수정`
+      const updatedDescription = encryptionKey
+        ? await encrypt(updatedText, encryptionKey)
+        : updatedText
+
       const dataToSave = encryptionKey ? await encryptAssetUpdate(changes, encryptionKey) : changes
 
       await updateAssetById(ledgerId, assetId, dataToSave, userId, {
         memoPlain,
         existing,
+        updatedDescription,
       })
 
       // 수정 후 해당 가계부의 자산 및 로그 다시 조회
