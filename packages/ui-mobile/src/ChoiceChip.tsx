@@ -29,7 +29,7 @@ export function ChoiceChip({
       type="button"
       aria-pressed={toggle ? selected : undefined}
       className={cn(
-        'inline-flex h-11 flex-none items-center gap-1.5 rounded-full border px-3.5 text-body-d font-medium whitespace-nowrap transition-colors duration-(--motion-fast) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden active:opacity-80 disabled:opacity-40',
+        'inline-flex h-11 min-w-11 flex-none items-center gap-1.5 rounded-full border px-3.5 text-body-d font-medium whitespace-nowrap transition-colors duration-(--motion-fast) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden active:opacity-80 disabled:opacity-40',
         selected
           ? 'border-primary bg-primary/10 font-bold text-primary-ink'
           : 'border-input bg-background text-foreground',
