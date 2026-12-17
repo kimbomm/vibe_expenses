@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { HOME_REDIRECT, LOGIN_PATH, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
+import type { RequiredPermission } from '@vibe/core/hooks/permissionGuard'
 import { ProtectedRoute } from './auth/ProtectedRoute'
+import { LedgerRouteGuard } from './auth/LedgerRouteGuard'
 import { LayoutDesktop } from './widgets/layout/main-layout/ui/LayoutDesktop'
 import { RouteError } from './shared/RouteError'
 import { ScreenLoading } from './shared/ScreenLoading'
@@ -9,6 +11,9 @@ import { LoginPageDesktop } from './pages/auth/LoginPage.desktop'
 
 // 첫 화면(로그인)과 레이아웃·인증 가드는 정적으로, 나머지 화면은 React.lazy로 나눈다(결정 12).
 // xlsx(가져오기·내보내기)와 recharts(대시보드·통계)는 해당 화면이 열릴 때 내려받는다
+const NotFoundPageDesktop = lazy(() =>
+  import('./pages/errors/NotFoundPage.desktop').then((m) => ({ default: m.NotFoundPageDesktop }))
+)
 const LedgersPageDesktop = lazy(() =>
   import('./pages/ledgers/LedgersPage.desktop').then((m) => ({ default: m.LedgersPageDesktop }))
 )
@@ -199,6 +204,41 @@ const screens: Record<RouteKey, React.ReactElement> = {
   ),
 }
 
+// 라우트 단위 권한. 키를 빠뜨리면 컴파일 오류가 난다. null은 가계부와 무관한 화면(가드 없음)
+// view: 모든 멤버, edit: owner·editor(입력·수정), manage: owner. 멤버가 아닌 가계부 주소는 모두 '권한 없음'
+const requiredPermission: Record<RouteKey, RequiredPermission | null> = {
+  ledgers: null,
+  ledgerNew: null,
+  ledgerEdit: 'manage',
+  dashboard: 'view',
+  transactions: 'view',
+  transactionNew: 'edit',
+  transactionEdit: 'edit',
+  transactionImport: 'edit',
+  transactionExport: 'view',
+  assets: 'view',
+  assetNew: 'edit',
+  assetEdit: 'edit',
+  assetDetail: 'view',
+  assetExport: 'view',
+  statistics: 'view',
+  settings: null,
+  categories: 'view',
+  categoryImport: 'edit',
+  members: 'view',
+  invitations: null,
+  search: null,
+}
+
+function guarded(key: RouteKey) {
+  const required = requiredPermission[key]
+  return required ? (
+    <LedgerRouteGuard require={required}>{screens[key]}</LedgerRouteGuard>
+  ) : (
+    screens[key]
+  )
+}
+
 export const router = createBrowserRouter([
   { path: LOGIN_PATH, errorElement: <RouteError />, element: <LoginPageDesktop /> },
   {
@@ -213,8 +253,17 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to={HOME_REDIRECT} replace /> },
       ...(Object.keys(screens) as RouteKey[]).map((key) => ({
         path: ROUTE_PATHS[key],
-        element: screens[key],
+        element: guarded(key),
       })),
+      // 정의되지 않은 주소는 404 (권한 없음과 다른 화면)
+      {
+        path: '*',
+        element: (
+          <Suspense fallback={<ScreenLoading />}>
+            <NotFoundPageDesktop />
+          </Suspense>
+        ),
+      },
     ],
   },
 ])
