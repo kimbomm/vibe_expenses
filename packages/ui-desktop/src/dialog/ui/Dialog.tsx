@@ -2,6 +2,7 @@ import * as React from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@vibe/core/lib/utils'
 import { Button } from '../../button'
+import { useOverlayBehavior } from '../../overlay'
 
 interface DialogProps {
   open: boolean
@@ -10,12 +11,22 @@ interface DialogProps {
 }
 
 const Dialog = ({ open, onOpenChange, children }: DialogProps) => {
+  const panelRef = React.useRef<HTMLDivElement>(null)
+  // Esc로 닫기, 포커스 가둠, 닫으면 열었던 요소로 포커스 복귀
+  useOverlayBehavior(open, () => onOpenChange(false), panelRef)
+
   if (!open) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/50" onClick={() => onOpenChange(false)} />
-      <div className="relative z-50 flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-lg bg-background shadow-lg">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        className="relative z-50 flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-lg bg-background shadow-lg outline-hidden"
+      >
         {children}
       </div>
     </div>
@@ -74,7 +85,7 @@ const DialogClose = ({ onClose }: { onClose: () => void }) => (
     onClick={onClose}
   >
     <X className="h-4 w-4" />
-    <span className="sr-only">Close</span>
+    <span className="sr-only">닫기</span>
   </Button>
 )
 
