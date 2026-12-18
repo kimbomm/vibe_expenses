@@ -66,6 +66,10 @@ export function DashboardPageMobile() {
     navigate(ROUTES.transactions({ ledgerId }), { replace: true, state })
   }
 
+  // 다른 달을 보다가 저장하면 저장한 거래의 달로 이동한다(PC와 같음)
+  const goToSavedMonth = (savedDate: Date) =>
+    setMonth(toMonthKey(savedDate.getFullYear(), savedDate.getMonth() + 1))
+
   const loading = summary.status === 'loading'
   const showEmpty = summary.status === 'ready' && summary.count === 0
   const isThisMonth = month === thisMonth
@@ -88,7 +92,7 @@ export function DashboardPageMobile() {
           description={canEdit ? '금액만 누르고 카테고리를 고르면 끝나요.' : undefined}
           action={
             canEdit ? (
-              <Button onClick={() => openCreate(ledgerId)}>
+              <Button onClick={() => openCreate(ledgerId, undefined, { onSaved: goToSavedMonth })}>
                 <Plus className="h-5 w-5" aria-hidden="true" />
                 거래 추가
               </Button>
@@ -118,7 +122,10 @@ export function DashboardPageMobile() {
       />
 
       {canEdit ? (
-        <Fab label="거래 추가" onClick={() => openCreate(ledgerId)}>
+        <Fab
+          label="거래 추가"
+          onClick={() => openCreate(ledgerId, undefined, { onSaved: goToSavedMonth })}
+        >
           <Plus className="h-6 w-6" aria-hidden="true" />
         </Fab>
       ) : null}

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useSwipeable } from 'react-swipeable'
-import { useLocation, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@vibe/ui-desktop/card'
 import { Button } from '@vibe/ui-desktop/button'
 import { Select } from '@vibe/ui-desktop/select'
@@ -40,6 +40,7 @@ export function TransactionsPageMobile() {
   const { ledgerId } = useParams()
   // 홈의 "많이 쓴 곳"에서 넘어오면 월과 카테고리 이름만 state로 받는다(PR-5에서 내역 화면을 다시 만들 때 이어받는다)
   const location = useLocation()
+  const navigate = useNavigate()
   const [routeState] = useState(() => parseTransactionsRouteState(location.state))
   const [currentMonth, setCurrentMonth] = useState(
     () => monthKeyToDate(routeState.month) ?? new Date()
@@ -148,7 +149,9 @@ export function TransactionsPageMobile() {
       // 작성자 필터 적용
       const userMatch = selectedUserId === null || t.createdBy === selectedUserId
 
-      const categoryMatch = categoryFilter === null || t.category1 === categoryFilter
+      // 홈의 "많이 쓴 곳"은 지출 합계라 지출 거래만 거른다(PC와 같음)
+      const categoryMatch =
+        categoryFilter === null || (t.type === 'expense' && t.category1 === categoryFilter)
 
       return monthMatch && userMatch && categoryMatch
     })
@@ -243,10 +246,14 @@ export function TransactionsPageMobile() {
         <div>
           <button
             type="button"
-            onClick={() => setCategoryFilter(null)}
+            onClick={() => {
+              setCategoryFilter(null)
+              // 새로고침해도 필터가 되살아나지 않게 history state를 비운다
+              navigate(location.pathname, { replace: true, state: null })
+            }}
             className="inline-flex h-11 items-center gap-1.5 rounded-full border border-primary bg-primary/10 px-3.5 text-sm font-bold text-primary-ink"
           >
-            {categoryFilter}
+            {categoryFilter} 지출
             <span className="font-normal text-muted-foreground">필터 해제</span>
           </button>
         </div>

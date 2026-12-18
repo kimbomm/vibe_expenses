@@ -57,14 +57,16 @@ export function SummaryCard({ month, summary }: SummaryCardProps) {
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
         <div
           className={
-            over ? 'h-full rounded-full bg-red-400' : 'h-full rounded-full bg-primary-bright'
+            over ? 'h-full rounded-full bg-hero-expense' : 'h-full rounded-full bg-primary-bright'
           }
           style={{ width: `${percent}%` }}
         />
       </div>
       <div className="mt-2 flex justify-between gap-3 text-label">
-        <span className={over ? 'text-red-300' : 'opacity-90'}>{caption}</span>
-        <span className="flex-none tabular-nums opacity-90">수입 {formatWon(income)}</span>
+        <span className={over ? 'text-hero-expense' : 'opacity-90'}>{caption}</span>
+        <span className="flex-none tabular-nums">
+          수입 <span className="text-hero-income">{formatWon(income)}</span>
+        </span>
       </div>
       <p className="mt-1 text-label tabular-nums opacity-90">순수입 {formatSignedWon(net)}</p>
     </section>
