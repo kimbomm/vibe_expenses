@@ -19,6 +19,8 @@ export interface ShellHandle {
    * 주소창으로 직접 열어도 이 권한이 없으면 화면(입력 UI)이 열리지 않는다
    */
   require?: RequiredPermission
+  /** true면 셸이 앱 바를 그리지 않고 화면이 자기 앱 바를 가진다(검색 입력이 앱 바에 있는 검색 화면) */
+  customBar?: boolean
 }
 
 /** 모든 RouteKey를 처리하도록 Record로 강제한다(키가 늘면 컴파일 오류) */
@@ -43,7 +45,7 @@ export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>
   categoryImport: { kind: 'stack', title: '카테고리 가져오기', require: 'edit' },
   members: { kind: 'stack', title: '멤버', require: 'view' },
   invitations: { kind: 'stack', title: '받은 초대' },
-  search: { kind: 'stack', title: '거래 검색' },
+  search: { kind: 'stack', title: '거래 검색', customBar: true },
 }
 
 export const NOT_FOUND_META: ShellHandle = {

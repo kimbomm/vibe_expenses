@@ -84,7 +84,7 @@ export type RedirectOutcome =
   | { status: 'none' | 'success' | 'empty' }
   | { status: 'error'; error: unknown }
 
-export async function consumeRedirectResult(): Promise<RedirectOutcome> {
+async function readRedirectResult(): Promise<RedirectOutcome> {
   if (sessionStorage.getItem(REDIRECT_PENDING_KEY) !== '1') return { status: 'none' }
   sessionStorage.removeItem(REDIRECT_PENDING_KEY)
   try {
@@ -93,6 +93,19 @@ export async function consumeRedirectResult(): Promise<RedirectOutcome> {
   } catch (error) {
     return { status: 'error', error }
   }
+}
+
+/** 진행 중인 확인. 개발 서버의 StrictMode는 효과를 두 번 실행하는데, 첫 호출이 표시를 지우므로 둘째 호출이 결과를 잃지 않게 같은 확인을 나눠 쓴다 */
+let inFlightRedirectResult: Promise<RedirectOutcome> | null = null
+
+export function consumeRedirectResult(): Promise<RedirectOutcome> {
+  if (!inFlightRedirectResult) {
+    // 확인이 끝나면 비운다. 이후 마운트(다시 로그인 화면)는 표시가 이미 없으므로 'none'을 받는다
+    inFlightRedirectResult = readRedirectResult().finally(() => {
+      inFlightRedirectResult = null
+    })
+  }
+  return inFlightRedirectResult
 }
 
 // 로그아웃

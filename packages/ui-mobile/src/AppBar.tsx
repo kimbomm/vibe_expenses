@@ -61,7 +61,7 @@ export function AppBar({
           </button>
         ) : (
           // 제목 글자만. 페이지 제목(h1)은 본문 화면이 가진다
-          <div className="min-w-0 truncate text-title font-bold">{title}</div>
+          <div className="min-w-0 flex-1 truncate text-title font-bold">{title}</div>
         )}
       </div>
 

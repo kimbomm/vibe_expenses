@@ -1,485 +1,234 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
-import { Button } from '@vibe/ui-desktop/button'
-import { Input } from '@vibe/ui-desktop/input'
-import { Label } from '@vibe/ui-desktop/label'
-import { Select } from '@vibe/ui-desktop/select'
-import { cn } from '@vibe/core/lib/utils'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { AppBar } from '@vibe/ui-mobile/AppBar'
+import { Button } from '@vibe/ui-mobile/Button'
+import { ChoiceChip } from '@vibe/ui-mobile/ChoiceChip'
+import { EmptyState } from '@vibe/ui-mobile/EmptyState'
+import { ErrorState } from '@vibe/ui-mobile/ErrorState'
+import { IconButton } from '@vibe/ui-mobile/IconButton'
+import { ListSkeleton } from '@vibe/ui-mobile/ListSkeleton'
+import { TextField } from '@vibe/ui-mobile/TextField'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useCategoryStore } from '@vibe/core/entities/category/model/store'
-import { getTransactionsByLedgerAndMonths } from '@vibe/core/entities/transaction/api/transactionApi'
-import { decryptTransactions } from '@vibe/core/entities/transaction/lib/transactionCrypto'
-import { formatCurrency, formatDateString } from '@vibe/core/lib/utils'
-import { generateMonthKeys } from '@vibe/core/lib/export/dateUtils'
-import type { Transaction, TransactionType } from '@vibe/core/types'
+import { useTransactionSearch } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
+import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
+import type { Transaction } from '@vibe/core/types'
+import { FilterSheet } from '../../features/transaction-search/ui/mobile/FilterSheet'
+import { useTransactionDetail } from '../../features/transaction-detail/model/useTransactionDetail'
+import { formatWon } from '../../shared/formatWon'
+import { useCurrentLedger } from '../../widgets/layout/main-layout/model/useCurrentLedger'
+import { useGoBack } from '../../widgets/layout/main-layout/model/useGoBack'
+import { TransactionList } from '../../widgets/transaction-list/ui/mobile/TransactionList'
+import { TRANSACTION_ROW_HEIGHT } from '../../widgets/transaction-list/ui/mobile/TransactionRow'
 
-type PeriodType = 'recent3' | 'recent12' | 'custom'
-
-function normalizeText(value?: string): string {
-  return (value || '').toLowerCase().trim()
-}
-
-function buildRecentMonthKeys(monthCount: number): string[] {
-  const now = new Date()
-  const start = new Date(now.getFullYear(), now.getMonth() - (monthCount - 1), 1)
-  return generateMonthKeys(
-    start.getFullYear(),
-    start.getMonth() + 1,
-    now.getFullYear(),
-    now.getMonth() + 1
-  )
-}
-
+/**
+ * 모바일 검색(쌓이는 화면, 앱 바에 입력창). 현재 가계부만 대상이다.
+ * 입력과 필터는 이미 읽은 거래를 거르므로 서버 요청이 없고, 기간 칩을 바꿀 때만 월 단위로 조회한다.
+ * 읽기: 기본 최근 3개월 = 월 3개(진입 시 1회), 12개월 = 이미 읽은 3개월을 뺀 9개월 추가.
+ */
 export function TransactionSearchPageMobile() {
-  const [searchParams] = useSearchParams()
-  const initialLedgerId = searchParams.get('ledgerId')
+  const [params] = useSearchParams()
+  const { currentLedgerId } = useCurrentLedger()
+  const ledgers = useLedgerStore((state) => state.ledgers)
+  const requested = params.get('ledgerId')
+  // 내 가계부가 아닌 id는 건너뛴다(목록을 받기 전에는 요청한 값을 그대로 쓴다)
+  const ledgerId =
+    requested && (ledgers.length === 0 || ledgers.some((l) => l.id === requested))
+      ? requested
+      : currentLedgerId
+  return ledgerId ? <SearchScreen key={ledgerId} ledgerId={ledgerId} /> : null
+}
 
-  const { user } = useAuthStore()
-  const { ledgers, fetchLedgers } = useLedgerStore()
-  const fetchCategories = useCategoryStore((state) => state.fetchCategories)
+const PERIODS = [
+  { kind: 'recent3' as const, label: '최근 3개월' },
+  { kind: 'recent12' as const, label: '최근 12개월' },
+  { kind: 'custom' as const, label: '직접 선택' },
+]
 
-  const [ledgerId, setLedgerId] = useState('')
-  const [query, setQuery] = useState('')
-  const [periodType, setPeriodType] = useState<PeriodType>('recent3')
-  const [customStartMonth, setCustomStartMonth] = useState('')
-  const [customEndMonth, setCustomEndMonth] = useState('')
+function SearchScreen({ ledgerId }: { ledgerId: string }) {
+  const goBack = useGoBack(ledgerId)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const search = useTransactionSearch(ledgerId)
+  const ledger = useLedgerStore((state) => state.ledgers.find((l) => l.id === ledgerId))
+  const members = ledger?.members
+  const nameOf = useLedgerMemberName(ledgerId)
+  const openDetail = useTransactionDetail((state) => state.openDetail)
+  const [filterOpen, setFilterOpen] = useState(false)
 
-  const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all')
-  const [category1Filter, setCategory1Filter] = useState('all')
-  const [category2Filter, setCategory2Filter] = useState('all')
-  const [payment1Filter, setPayment1Filter] = useState('all')
-  const [payment2Filter, setPayment2Filter] = useState('all')
-  const [showAdvanced, setShowAdvanced] = useState(false)
+  const { filter, status, results, totals, period } = search
+  const hasCondition = filter.query.trim() !== '' || search.activeFilterCount > 0
 
-  const [loading, setLoading] = useState(false)
-  const [searched, setSearched] = useState(false)
-  const [results, setResults] = useState<Transaction[]>([])
-  const [error, setError] = useState<string | null>(null)
+  // 거래를 쓰면 core가 검색 캐시를 비우므로 열려 있는 동안의 수정·삭제도 자동으로 다시 읽는다
+  const open = (tx: Transaction) => openDetail(ledgerId, tx)
 
-  const ledgerCategories = useCategoryStore((state) =>
-    ledgerId ? state.categories[ledgerId] : undefined
-  )
-
-  useEffect(() => {
-    if (!user?.uid) return
-    fetchLedgers(user.uid)
-  }, [user?.uid, fetchLedgers])
-
-  useEffect(() => {
-    if (ledgerId) return
-
-    const lastLedgerId = typeof window !== 'undefined' ? localStorage.getItem('lastLedgerId') : null
-    const nextLedgerId = initialLedgerId || lastLedgerId || ledgers[0]?.id || ''
-
-    if (nextLedgerId) {
-      setLedgerId(nextLedgerId)
-    }
-  }, [initialLedgerId, ledgers, ledgerId])
-
-  useEffect(() => {
-    const now = new Date()
-    const endMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-    const startDate = new Date(now.getFullYear(), now.getMonth() - 2, 1)
-    const startMonth = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}`
-    setCustomStartMonth(startMonth)
-    setCustomEndMonth(endMonth)
-  }, [])
-
-  useEffect(() => {
-    if (!ledgerId) return
-    fetchCategories(ledgerId)
-  }, [ledgerId, fetchCategories])
-
-  const category1Options = useMemo(() => {
-    if (!ledgerCategories) return []
-
-    if (typeFilter === 'income') {
-      return Object.keys(ledgerCategories.income)
-    }
-
-    if (typeFilter === 'expense') {
-      return Object.keys(ledgerCategories.expense)
-    }
-
-    return Array.from(
-      new Set([...Object.keys(ledgerCategories.income), ...Object.keys(ledgerCategories.expense)])
-    )
-  }, [ledgerCategories, typeFilter])
-
-  const category2Options = useMemo(() => {
-    if (!ledgerCategories || category1Filter === 'all') return []
-
-    const incomeOptions = ledgerCategories.income[category1Filter] || []
-    const expenseOptions = ledgerCategories.expense[category1Filter] || []
-    return Array.from(new Set([...incomeOptions, ...expenseOptions]))
-  }, [ledgerCategories, category1Filter])
-
-  const payment1Options = useMemo(() => {
-    if (!ledgerCategories) return []
-    return Object.keys(ledgerCategories.payment)
-  }, [ledgerCategories])
-
-  const payment2Options = useMemo(() => {
-    if (!ledgerCategories || payment1Filter === 'all') return []
-    return ledgerCategories.payment[payment1Filter] || []
-  }, [ledgerCategories, payment1Filter])
-
-  useEffect(() => {
-    setCategory2Filter('all')
-  }, [category1Filter])
-
-  useEffect(() => {
-    setPayment2Filter('all')
-  }, [payment1Filter])
-
-  const activeAdvancedFilterCount = [
-    typeFilter !== 'all',
-    category1Filter !== 'all',
-    category2Filter !== 'all',
-    payment1Filter !== 'all',
-    payment2Filter !== 'all',
-  ].filter(Boolean).length
-
-  const resetFilters = () => {
-    setQuery('')
-    setTypeFilter('all')
-    setCategory1Filter('all')
-    setCategory2Filter('all')
-    setPayment1Filter('all')
-    setPayment2Filter('all')
-  }
-
-  const runSearch = async () => {
-    if (!ledgerId) {
-      setError('검색할 가계부를 선택해주세요.')
-      return
-    }
-
-    setLoading(true)
-    setError(null)
-
-    try {
-      let monthKeys: string[] = []
-
-      if (periodType === 'recent3') {
-        monthKeys = buildRecentMonthKeys(3)
-      } else if (periodType === 'recent12') {
-        monthKeys = buildRecentMonthKeys(12)
-      } else {
-        if (!customStartMonth || !customEndMonth) {
-          throw new Error('시작월과 종료월을 선택해주세요.')
-        }
-
-        const [startYear, startMonth] = customStartMonth.split('-').map(Number)
-        const [endYear, endMonth] = customEndMonth.split('-').map(Number)
-        const startDate = new Date(startYear, startMonth - 1, 1)
-        const endDate = new Date(endYear, endMonth - 1, 1)
-
-        if (startDate > endDate) {
-          throw new Error('시작월은 종료월보다 같거나 빨라야 합니다.')
-        }
-
-        monthKeys = generateMonthKeys(startYear, startMonth, endYear, endMonth)
-      }
-
-      let transactions = await getTransactionsByLedgerAndMonths(ledgerId, monthKeys)
-
-      const ledger = ledgers.find((l) => l.id === ledgerId)
-      if (ledger?.encryptionKey) {
-        transactions = await decryptTransactions(transactions, ledger.encryptionKey)
-      }
-
-      const normalizedQuery = normalizeText(query)
-
-      const filtered = transactions
-        .filter((transaction) => {
-          if (typeFilter !== 'all' && transaction.type !== typeFilter) return false
-          if (category1Filter !== 'all' && transaction.category1 !== category1Filter) return false
-          if (category2Filter !== 'all' && transaction.category2 !== category2Filter) return false
-          if (payment1Filter !== 'all' && transaction.paymentMethod1 !== payment1Filter)
-            return false
-          if (payment2Filter !== 'all' && transaction.paymentMethod2 !== payment2Filter)
-            return false
-
-          if (!normalizedQuery) return true
-
-          const searchableText = normalizeText(
-            [
-              transaction.description,
-              transaction.memo,
-              transaction.category1,
-              transaction.category2,
-              transaction.paymentMethod1,
-              transaction.paymentMethod2,
-            ]
-              .filter(Boolean)
-              .join(' ')
-          )
-
-          return searchableText.includes(normalizedQuery)
-        })
-        .sort((a, b) => b.date.getTime() - a.date.getTime())
-
-      setResults(filtered)
-      setSearched(true)
-    } catch (searchError) {
-      console.error('거래 검색 실패:', searchError)
-      setError(searchError instanceof Error ? searchError.message : '검색 중 오류가 발생했습니다.')
-      setResults([])
-      setSearched(true)
-    } finally {
-      setLoading(false)
-    }
+  const sheetValue = {
+    type: filter.type,
+    category1: filter.category1,
+    category2: filter.category2,
+    payment1: filter.payment1,
+    payment2: filter.payment2,
   }
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl border bg-linear-to-r from-emerald-50 via-background to-cyan-50 p-5">
-        <h1 className="text-2xl font-bold">거래 검색</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          키워드와 기간으로 빠르게 찾고, 필요할 때만 상세 필터를 여세요.
-        </p>
-      </div>
-
-      <div className="rounded-2xl border bg-card p-4 shadow-xs">
-        <div className="grid gap-3">
-          <div className="space-y-1">
-            <Label>가계부</Label>
-            <Select value={ledgerId} onChange={(e) => setLedgerId(e.target.value)}>
-              {ledgers.map((ledger) => (
-                <option key={ledger.id} value={ledger.id}>
-                  {ledger.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="space-y-1">
-            <Label>기간</Label>
-            <Select
-              value={periodType}
-              onChange={(e) => setPeriodType(e.target.value as PeriodType)}
-            >
-              <option value="recent3">최근 3개월</option>
-              <option value="recent12">최근 12개월</option>
-              <option value="custom">직접 선택</option>
-            </Select>
-          </div>
-
-          <div className="space-y-1">
-            <Label>검색어</Label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="예: 택시, 점심, 카카오페이"
-                className="pl-9"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault()
-                    runSearch()
-                  }
+    // 셸 본문의 좌우·상하 여백을 상쇄해 앱 바와 목록이 화면 폭을 다 쓴다
+    <div className="-mx-4 -my-6">
+      <AppBar
+        variant="stack"
+        onBack={goBack}
+        title={
+          <div className="relative h-11 w-full">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              ref={inputRef}
+              type="search"
+              autoFocus
+              aria-label="거래 검색"
+              value={filter.query}
+              onChange={(event) => search.setQuery(event.target.value)}
+              placeholder="내역, 메모, 카테고리"
+              enterKeyHint="search"
+              autoComplete="off"
+              className="h-11 w-full rounded-xl border border-input bg-background pr-11 pl-9 text-base font-normal outline-hidden placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-search-cancel-button]:hidden"
+            />
+            {filter.query ? (
+              <IconButton
+                label="검색어 지우기"
+                className="absolute top-0 right-0 h-11 w-11"
+                onClick={() => {
+                  search.setQuery('')
+                  inputRef.current?.focus()
                 }}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </IconButton>
+            ) : null}
+          </div>
+        }
+        actions={
+          <IconButton
+            label={
+              search.activeFilterCount > 0 ? `필터 ${search.activeFilterCount}개 적용` : '필터'
+            }
+            onClick={() => setFilterOpen(true)}
+          >
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+            {search.activeFilterCount > 0 ? (
+              <span className="absolute top-1.5 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {search.activeFilterCount}
+              </span>
+            ) : null}
+          </IconButton>
+        }
+      />
+
+      <div className="pb-8">
+        <div className="-mx-0 flex gap-2 overflow-x-auto px-4 py-2">
+          {PERIODS.map((item) => (
+            <ChoiceChip
+              key={item.kind}
+              selected={period.kind === item.kind}
+              onClick={() => search.setPeriodKind(item.kind)}
+            >
+              {item.label}
+            </ChoiceChip>
+          ))}
+        </div>
+
+        {period.kind === 'custom' ? (
+          <div className="px-4 pb-2">
+            <div className="grid grid-cols-2 gap-2">
+              <TextField
+                label="시작 달"
+                type="month"
+                value={period.startMonth ?? ''}
+                onChange={(event) =>
+                  search.setCustomRange(event.target.value, period.endMonth ?? '')
+                }
+              />
+              <TextField
+                label="끝 달"
+                type="month"
+                value={period.endMonth ?? ''}
+                onChange={(event) =>
+                  search.setCustomRange(period.startMonth ?? '', event.target.value)
+                }
               />
             </div>
+            {search.periodError ? (
+              <p role="alert" className="mt-1.5 text-label text-expense">
+                {search.periodError}
+              </p>
+            ) : null}
           </div>
+        ) : null}
 
-          {periodType === 'custom' && (
-            <>
-              <div className="space-y-1">
-                <Label>시작월</Label>
-                <Input
-                  type="month"
-                  value={customStartMonth}
-                  onChange={(e) => setCustomStartMonth(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>종료월</Label>
-                <Input
-                  type="month"
-                  value={customEndMonth}
-                  onChange={(e) => setCustomEndMonth(e.target.value)}
-                />
-              </div>
-            </>
-          )}
-
-          <div className="">
-            <button
-              type="button"
-              className={cn(
-                'flex w-full items-center justify-between rounded-xl border px-3 py-2 text-sm transition-colors',
-                'hover:bg-accent hover:text-accent-foreground'
-              )}
-              onClick={() => setShowAdvanced((prev) => !prev)}
-            >
-              <span className="flex items-center gap-2 font-medium">
-                상세 검색
-                {activeAdvancedFilterCount > 0 && (
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary-ink">
-                    {activeAdvancedFilterCount}
-                  </span>
-                )}
+        {status === 'loading' ? (
+          <ListSkeleton rows={5} rowHeight={TRANSACTION_ROW_HEIGHT} />
+        ) : status === 'error' ? (
+          <ErrorState title="거래를 불러오지 못했어요" onRetry={search.retry} />
+        ) : status === 'idle' ? null : !hasCondition ? (
+          <EmptyState
+            icon={<Search className="h-8 w-8" aria-hidden="true" />}
+            title="무엇을 찾을까요?"
+            description="내역, 메모, 카테고리, 결제수단으로 찾을 수 있어요. 필터로 종류·카테고리를 좁혀도 돼요."
+          />
+        ) : results.length === 0 ? (
+          <EmptyState
+            icon={<Search className="h-8 w-8" aria-hidden="true" />}
+            title={
+              filter.query.trim()
+                ? `'${filter.query.trim()}'와 맞는 거래가 없어요`
+                : '맞는 거래가 없어요'
+            }
+            description="기간을 늘리거나 필터를 지워 보세요."
+            action={
+              <Button variant="outline" size="sm" onClick={search.clearAll}>
+                필터 지우기
+              </Button>
+            }
+          />
+        ) : (
+          <>
+            <div className="flex items-baseline justify-between px-4 py-2 text-label text-muted-foreground">
+              <span>
+                {ledger?.name ?? ''} · 결과 {totals.count}건
               </span>
-              {showAdvanced ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-
-          {showAdvanced && (
-            <>
-              <div className="space-y-1">
-                <Label>타입</Label>
-                <Select
-                  value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value as 'all' | TransactionType)}
-                >
-                  <option value="all">전체</option>
-                  <option value="income">수입</option>
-                  <option value="expense">지출</option>
-                </Select>
-              </div>
-
-              <div className="space-y-1">
-                <Label>카테고리(1단계)</Label>
-                <Select
-                  value={category1Filter}
-                  onChange={(e) => setCategory1Filter(e.target.value)}
-                >
-                  <option value="all">전체</option>
-                  {category1Options.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-
-              <div className="space-y-1">
-                <Label>카테고리(2단계)</Label>
-                <Select
-                  value={category2Filter}
-                  onChange={(e) => setCategory2Filter(e.target.value)}
-                >
-                  <option value="all">전체</option>
-                  {category2Options.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-
-              <div className="space-y-1">
-                <Label>결제수단(1단계)</Label>
-                <Select value={payment1Filter} onChange={(e) => setPayment1Filter(e.target.value)}>
-                  <option value="all">전체</option>
-                  {payment1Options.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-
-              <div className="space-y-1">
-                <Label>결제수단(2단계)</Label>
-                <Select value={payment2Filter} onChange={(e) => setPayment2Filter(e.target.value)}>
-                  <option value="all">전체</option>
-                  {payment2Options.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="mt-4 flex flex-col gap-2">
-          <Button className="w-full" onClick={runSearch} disabled={loading || !ledgerId}>
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                검색 중...
-              </>
-            ) : (
-              <>
-                <Search className="mr-2 h-4 w-4" />
-                검색 실행
-              </>
-            )}
-          </Button>
-          <Button variant="outline" onClick={resetFilters}>
-            필터 초기화
-          </Button>
-        </div>
+              <span className="tabular-nums">
+                {totals.expense > 0 ? `지출 −${formatWon(totals.expense)}` : ''}
+                {totals.income > 0 && totals.expense > 0 ? ' · ' : ''}
+                {totals.income > 0 ? (
+                  <span className="text-income">수입 +{formatWon(totals.income)}</span>
+                ) : null}
+              </span>
+            </div>
+            <div className="px-4">
+              <TransactionList
+                transactions={results}
+                swipeable={false}
+                nameOf={(members?.length ?? 0) > 1 ? nameOf : undefined}
+                withDate
+                withSubcategory
+                highlight={filter.query}
+                onOpen={open}
+              />
+            </div>
+          </>
+        )}
       </div>
 
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {searched && !loading && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">검색 결과</h2>
-            <span className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">
-              {results.length}건
-            </span>
-          </div>
-
-          {results.length === 0 && (
-            <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-              조건에 맞는 거래가 없습니다.
-            </div>
-          )}
-
-          {results.map((transaction) => (
-            <article key={transaction.id} className="rounded-xl border bg-card p-4 shadow-xs">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{transaction.description}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {formatDateString(transaction.date)} · {transaction.category1} &gt;{' '}
-                    {transaction.category2}
-                  </p>
-                  {(transaction.paymentMethod1 || transaction.paymentMethod2) && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      결제수단: {transaction.paymentMethod1 || '미지정'}
-                      {transaction.paymentMethod2 ? ` > ${transaction.paymentMethod2}` : ''}
-                    </p>
-                  )}
-                  {transaction.memo && (
-                    <p className="mt-2 rounded-md bg-muted px-2 py-1 text-sm text-muted-foreground">
-                      메모: {transaction.memo}
-                    </p>
-                  )}
-                </div>
-                <p
-                  className={cn(
-                    'shrink-0 text-sm font-semibold',
-                    transaction.type === 'income' ? 'text-green-600' : 'text-red-600'
-                  )}
-                >
-                  {transaction.type === 'income' ? '+' : '-'}
-                  {formatCurrency(transaction.amount)}
-                </p>
-              </div>
-            </article>
-          ))}
-        </section>
-      )}
+      <FilterSheet
+        open={filterOpen}
+        ledgerId={ledgerId}
+        value={sheetValue}
+        onClose={() => setFilterOpen(false)}
+        onApply={(next) => {
+          search.setSheetFilter(next)
+          setFilterOpen(false)
+        }}
+      />
     </div>
   )
 }

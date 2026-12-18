@@ -110,3 +110,22 @@ describe('applyTransactionUpdate', () => {
     expect(next.updatedBy).toBe('u2')
   })
 })
+
+describe('writeRevision: 검색 캐시 무효화 신호', () => {
+  it('추가·수정·삭제가 성공할 때마다 1씩 늘어난다', async () => {
+    const store = useTransactionStore.getState()
+    const start = useTransactionStore.getState().writeRevision
+    const id = await store.addTransaction(input, 'u1')
+    expect(useTransactionStore.getState().writeRevision).toBe(start + 1)
+    const newId = await store.updateTransaction(id, { amount: 1 }, 'u1')
+    expect(useTransactionStore.getState().writeRevision).toBe(start + 2)
+    await store.deleteTransaction(newId)
+    expect(useTransactionStore.getState().writeRevision).toBe(start + 3)
+  })
+
+  it('쓰기가 실패하면 늘어나지 않는다', async () => {
+    const start = useTransactionStore.getState().writeRevision
+    await expect(useTransactionStore.getState().deleteTransaction('없는-id')).rejects.toThrow()
+    expect(useTransactionStore.getState().writeRevision).toBe(start)
+  })
+})
