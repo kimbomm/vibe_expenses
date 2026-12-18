@@ -214,6 +214,7 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
     try {
       await deleteTransaction(original.id)
       invalidateSearchCache()
+      request.onDeleted?.()
       onFinish()
     } catch {
       setDeleting(false)

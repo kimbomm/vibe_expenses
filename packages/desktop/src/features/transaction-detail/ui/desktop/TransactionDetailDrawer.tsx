@@ -48,7 +48,12 @@ export default function TransactionDetailDrawer({
 
   const edit = () => {
     onClose()
-    openTransactionDrawer({ ledgerId, transaction: tx, onSaved: request.onSaved })
+    openTransactionDrawer({
+      ledgerId,
+      transaction: tx,
+      onSaved: request.onSaved,
+      onDeleted: request.onDeleted,
+    })
   }
   const copy = () => {
     onClose()

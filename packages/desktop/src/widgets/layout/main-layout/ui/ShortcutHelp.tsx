@@ -27,6 +27,9 @@ const ENTRY_SHORTCUT_GROUP: ShortcutGroup = {
   title: '거래 입력',
   items: [
     { keys: ['N'], label: '거래 추가' },
+    { keys: ['E'], label: '선택한 거래 수정 (내역 표)' },
+    { keys: ['D'], label: '선택한 거래 복사 (내역 표)' },
+    { keys: ['⌫'], label: '선택한 거래 삭제 (내역 표)' },
     { keys: [MODIFIER_KEY_LABEL, 'Enter'], label: '저장 (입력 창 안에서)', together: true },
   ],
 }

@@ -15,6 +15,8 @@ export interface TransactionDrawerRequest {
   date?: Date
   /** 저장이 끝난 뒤 저장한 거래의 날짜로 부른다(목록이 그 달로 이동하는 데 쓴다) */
   onSaved?: (date: Date) => void
+  /** 수정 중이던 거래를 삭제한 뒤 부른다 */
+  onDeleted?: () => void
 }
 
 interface TransactionDrawerState {
