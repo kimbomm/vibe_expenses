@@ -5,7 +5,26 @@ import { cn } from '@vibe/core/lib/utils'
 import { formatDateString } from '@vibe/core/lib/utils/format'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import type { Transaction } from '@vibe/core/types'
+import { splitByQuery } from '@vibe/core/features/transaction-search/lib/filterTransactions'
 import { formatWon } from '../../../shared/formatWon'
+
+/** 검색어와 맞는 글자를 강조한다. 텍스트 조각으로만 그려 `<b>` 같은 입력이 HTML로 해석되지 않는다 */
+function Highlighted({ text, query }: { text: string; query?: string }) {
+  if (!query?.trim()) return <>{text}</>
+  return (
+    <>
+      {splitByQuery(text, query).map((part, i) =>
+        part.match ? (
+          <mark key={i} className="rounded-sm bg-primary/20 text-foreground">
+            {part.text}
+          </mark>
+        ) : (
+          <span key={i}>{part.text}</span>
+        )
+      )}
+    </>
+  )
+}
 
 interface TransactionTableProps {
   transactions: Transaction[]
@@ -23,6 +42,8 @@ interface TransactionTableProps {
   onDelete: (transaction: Transaction) => void
   /** 키보드 포커스·열려 있는 행 표시용 */
   openId?: string | null
+  /** 검색어. 있으면 내역·카테고리·결제수단에서 맞는 글자를 강조한다 */
+  highlight?: string
 }
 
 const TH =
@@ -57,6 +78,7 @@ export function TransactionTable({
   onCopy,
   onDelete,
   openId,
+  highlight,
 }: TransactionTableProps) {
   const full = density === 'full'
   const bodyRef = useRef<HTMLTableSectionElement>(null)
@@ -170,14 +192,14 @@ export function TransactionTable({
                 </td>
               ) : null}
               <td className={cn(TD, 'text-body-d')} title={title}>
-                {title}
+                <Highlighted text={title} query={highlight} />
               </td>
               <td className={cn(TD, 'text-label text-muted-foreground')} title={category}>
-                {category}
+                <Highlighted text={category} query={highlight} />
               </td>
               {full ? (
                 <td className={cn(TD, 'text-label text-muted-foreground')} title={payment}>
-                  {payment || '—'}
+                  {payment ? <Highlighted text={payment} query={highlight} /> : '—'}
                 </td>
               ) : null}
               {full && showAuthor ? (

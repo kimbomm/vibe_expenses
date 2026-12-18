@@ -9,6 +9,7 @@ import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useCategories } from '@vibe/core/hooks/useCategories'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
 import type { Transaction } from '@vibe/core/types'
+import { formatWon } from '../../shared/formatWon'
 import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
 import type { TransactionFilter } from '@vibe/core/features/transaction-search/lib/filterTransactions'
 import {
@@ -153,6 +154,7 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
       <>
         <TransactionTable
           transactions={shown}
+          highlight={query}
           density={wide ? 'full' : 'compact'}
           showDate
           showAuthor={showAuthor}
@@ -286,7 +288,9 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
         <span className="flex-1" />
         {hasCondition && search.status === 'ready' ? (
           <span className="text-label text-muted-foreground tabular-nums" aria-live="polite">
-            결과 {results.length}건
+            결과 {search.totals.count}건
+            {search.totals.income > 0 ? ` · 수입 ${formatWon(search.totals.income)}` : ''}
+            {` · 지출 ${formatWon(search.totals.expense)}`}
           </span>
         ) : null}
       </div>
