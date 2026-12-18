@@ -40,7 +40,19 @@ export function AssetFormPageDesktop() {
       const find = () => useAssetStore.getState().assets[ledgerId]?.find((a) => a.id === assetId)
       let found = find()
       if (!found) {
-        await useAssetStore.getState().fetchAssets(ledgerId)
+        const store = useAssetStore
+        await store.getState().fetchAssets(ledgerId)
+        // 같은 가계부를 이미 읽는 중이면 위 호출은 바로 돌아온다. 끝날 때까지 기다린다
+        const loadingKey = `assets_${ledgerId}`
+        if (store.getState().loading[loadingKey]) {
+          await new Promise<void>((resolve) => {
+            const unsubscribe = store.subscribe((state) => {
+              if (state.loading[loadingKey]) return
+              unsubscribe()
+              resolve()
+            })
+          })
+        }
         found = find()
       }
       if (cancelled) return
