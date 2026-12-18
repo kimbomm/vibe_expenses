@@ -56,6 +56,10 @@ export default function AssetFormModal({ request, onClose }: AssetFormModalProps
   const category2Ref = useRef<HTMLSelectElement>(null)
   const balanceRef = useRef<HTMLInputElement>(null)
   const [discard, setDiscard] = useState(false)
+  const discardRef = useRef(false)
+  useEffect(() => {
+    discardRef.current = discard
+  })
 
   const requestClose = () => {
     if (form.saving) return
@@ -90,8 +94,8 @@ export default function AssetFormModal({ request, onClose }: AssetFormModalProps
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || event.isComposing) return
-      // 확인 창이 위에 떠 있으면 모달 저장은 막는다
-      if (document.querySelectorAll('[aria-modal="true"]').length > 1) return
+      // 버리기 확인 창이 위에 떠 있으면 모달 저장은 막는다(768px 미만에는 상세 드로어도 떠 있어 DOM 개수로는 알 수 없다)
+      if (discardRef.current) return
       event.preventDefault()
       void saveRef.current()
     }
