@@ -20,12 +20,16 @@ import { useLedgerStore } from '../../ledger/model/store'
 import { encrypt } from '../../../crypto/encryption'
 import type { Asset, AssetLog, NewAsset } from './types'
 
+/** 자산·로그 캐시 유지 시간. 이 안에 같은 가계부를 다시 열면 읽지 않는다(카테고리 캐시와 같은 10분) */
+export const ASSET_CACHE_TTL_MS = 10 * 60 * 1000
+
 interface AssetState {
   assets: Record<string, Asset[]> // ledgerId -> assets[]
   assetLogs: Record<string, AssetLog[]> // ledgerId -> assetLogs[]
   loading: Record<string, boolean>
   error: string | null
   lastFetched: Record<string, number> // ledgerId -> timestamp
+  logsFetched: Record<string, number> // ledgerId -> 자산 로그를 받은 시각
 
   // Actions
   fetchAssets: (ledgerId: string) => Promise<void>
@@ -54,6 +58,7 @@ export const useAssetStore = create<AssetState>((set, get) => ({
   loading: {},
   error: null,
   lastFetched: {},
+  logsFetched: {},
 
   // 자산 조회
   fetchAssets: async (ledgerId: string) => {
@@ -117,6 +122,7 @@ export const useAssetStore = create<AssetState>((set, get) => ({
       set((state) => ({
         assetLogs: { ...state.assetLogs, [ledgerId]: logs },
         loading: { ...state.loading, [loadingKey]: false },
+        logsFetched: { ...state.logsFetched, [ledgerId]: Date.now() },
         error: null,
       }))
     } catch (error) {
@@ -138,9 +144,9 @@ export const useAssetStore = create<AssetState>((set, get) => ({
       const assetId = await createAsset(dataToSave, userId)
       console.log('자산 생성 완료:', assetId)
 
-      // 생성 후 해당 가계부의 자산 및 로그 다시 조회
+      // 생성 후 자산을 다시 조회한다. 로그는 이미 받아 둔 경우에만 갱신한다(상세를 열 때 받는다)
       await get().fetchAssets(asset.ledgerId)
-      await get().fetchAssetLogs(asset.ledgerId)
+      if (get().logsFetched[asset.ledgerId]) await get().fetchAssetLogs(asset.ledgerId)
 
       return assetId
     } catch (error) {
@@ -186,9 +192,9 @@ export const useAssetStore = create<AssetState>((set, get) => ({
         updatedDescription,
       })
 
-      // 수정 후 해당 가계부의 자산 및 로그 다시 조회
+      // 수정 후 자산을 다시 조회한다. 로그는 이미 받아 둔 경우에만 갱신한다(상세를 열 때 받는다)
       await get().fetchAssets(ledgerId)
-      await get().fetchAssetLogs(ledgerId)
+      if (get().logsFetched[ledgerId]) await get().fetchAssetLogs(ledgerId)
     } catch (error) {
       console.error('자산 수정 실패:', error)
       const errorMessage = error instanceof Error ? error.message : '자산 수정 실패'
@@ -202,8 +208,18 @@ export const useAssetStore = create<AssetState>((set, get) => ({
     try {
       await deleteAssetById(ledgerId, assetId)
 
-      // 삭제 후 해당 가계부의 자산 다시 조회
-      await get().fetchAssets(ledgerId)
+      // 다시 읽지 않고 캐시에서 바로 뺀다(읽기 0). 홈 순자산이 즉시 맞는다.
+      // 변동 로그 문서는 규칙상 지울 수 없어 서버에 남지만 화면에서는 이 자산의 로그를 뺀다
+      set((state) => ({
+        assets: {
+          ...state.assets,
+          [ledgerId]: (state.assets[ledgerId] ?? []).filter((a) => a.id !== assetId),
+        },
+        assetLogs: {
+          ...state.assetLogs,
+          [ledgerId]: (state.assetLogs[ledgerId] ?? []).filter((l) => l.assetId !== assetId),
+        },
+      }))
     } catch (error) {
       console.error('자산 삭제 실패:', error)
       const errorMessage = error instanceof Error ? error.message : '자산 삭제 실패'

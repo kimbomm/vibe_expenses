@@ -3,7 +3,7 @@ import { useAssetStore } from '../../../entities/asset/model/store'
 import type { Asset } from '../../../entities/asset/model/types'
 import { useCategoryStore } from '../../../entities/category/model/store'
 import { useLedgerStore } from '../../../entities/ledger/model/store'
-import { isLiabilityCategory } from '../../../lib/utils/asset'
+import { summarizeAssets } from '../../../entities/asset/lib/assetGroups'
 
 const EMPTY: Asset[] = []
 
@@ -38,19 +38,8 @@ export function useNetWorthSummary(ledgerId: string | undefined): NetWorthSummar
   }, [ledgerId, encryptionKey, fetchedAt, fetchAssets])
 
   return useMemo(() => {
-    const active = (assetList ?? EMPTY).filter((a) => a.isActive)
-    const liabilities = active
-      .filter((a) => isLiabilityCategory(a.category1, assetCategories))
-      .reduce((sum, a) => sum + Math.abs(a.balance), 0)
-    const assets = active
-      .filter((a) => !isLiabilityCategory(a.category1, assetCategories))
-      .reduce((sum, a) => sum + Math.abs(a.balance), 0)
-    return {
-      loaded: !!fetchedAt,
-      assets,
-      liabilities,
-      net: assets - liabilities,
-      count: active.length,
-    }
+    // 자산 화면과 같은 함수로 계산한다(활성 자산만, 부채 판별 동일)
+    const { assets, liabilities, net, count } = summarizeAssets(assetList ?? EMPTY, assetCategories)
+    return { loaded: !!fetchedAt, assets, liabilities, net, count }
   }, [assetList, assetCategories, fetchedAt])
 }
