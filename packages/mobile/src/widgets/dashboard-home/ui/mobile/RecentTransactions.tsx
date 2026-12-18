@@ -61,12 +61,11 @@ export function RecentTransactions({
                 .filter(Boolean)
                 .join(' · ')
               return (
-                <li key={tx.id}>
+                <li key={tx.id} style={{ height: ROW_HEIGHT }}>
                   <button
                     type="button"
                     onClick={onOpen}
-                    style={{ height: ROW_HEIGHT }}
-                    className="flex w-full items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                    className="flex h-full w-full items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                   >
                     <span
                       aria-hidden="true"
