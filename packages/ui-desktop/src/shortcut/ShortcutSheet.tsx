@@ -3,7 +3,8 @@ import { Kbd } from './Kbd'
 
 export interface ShortcutGroup {
   title: string
-  items: { keys: string[]; label: string }[]
+  /** together: 키를 동시에 누른다(⌘ + Enter). 기본은 차례로 누른다(G 그다음 H) */
+  items: { keys: string[]; label: string; together?: boolean }[]
 }
 
 interface ShortcutSheetProps {
@@ -31,7 +32,9 @@ export function ShortcutSheet({ open, onOpenChange, groups }: ShortcutSheetProps
                     {item.keys.map((key, i) => (
                       <span key={`${key}-${i}`} className="flex items-center gap-1">
                         {i > 0 ? (
-                          <span className="text-caption text-muted-foreground">그다음</span>
+                          <span className="text-caption text-muted-foreground">
+                            {item.together ? '+' : '그다음'}
+                          </span>
                         ) : null}
                         <Kbd>{key}</Kbd>
                       </span>

@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react'
 interface ShortcutHandlers {
   onHelp: () => void
   onSearch: () => void
+  /** 거래 추가(`N`). 쓰기 권한이 없으면 넘기지 않는다 */
+  onNewTransaction?: () => void
   /** `G` 다음에 누르는 키 → 이동 */
   onGoto: Partial<Record<'h' | 't' | 'a' | 's', () => void>>
 }
@@ -17,7 +19,7 @@ function isTyping(target: EventTarget | null) {
 }
 
 /**
- * PC 전역 단축키: `?` 도움말, `/` 검색, `G` 다음 `H`·`T`·`A`·`S` 이동.
+ * PC 전역 단축키: `?` 도움말, `/` 검색, `N` 거래 추가, `G` 다음 `H`·`T`·`A`·`S` 이동.
  * 입력 칸에 글자를 치는 중이거나 드로어·모달이 열려 있으면 동작하지 않는다.
  */
 export function useGlobalShortcuts(handlers: ShortcutHandlers) {
@@ -51,6 +53,9 @@ export function useGlobalShortcuts(handlers: ShortcutHandlers) {
       } else if (key === '/') {
         event.preventDefault()
         ref.current.onSearch()
+      } else if ((key === 'n' || key === 'N') && ref.current.onNewTransaction) {
+        event.preventDefault()
+        ref.current.onNewTransaction()
       } else if (key === 'g' || key === 'G') {
         gArmedUntil = Date.now() + 1000
       }
