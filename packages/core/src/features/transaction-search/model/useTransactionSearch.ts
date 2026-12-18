@@ -30,6 +30,14 @@ function cacheKey(ledgerId: string, monthKey: string) {
   return `${ledgerId}_${monthKey}`
 }
 
+/**
+ * 검색 화면 밖(내역·홈·상세 드로어)에서 거래를 추가·수정·삭제·가져온 뒤 부른다.
+ * 검색 화면이 닫혀 있을 때는 훅의 invalidateMonths를 쓸 수 없어, 다음에 검색을 열 때 서버에서 다시 읽도록 캐시를 비운다
+ */
+export function invalidateSearchMonthCache() {
+  monthCache.clear()
+}
+
 export interface TransactionSearch {
   /** 검색어와 필터 조건 */
   filter: TransactionFilter
