@@ -1,1 +1,1 @@
-export { Topbar, TopbarSearch } from './Topbar'
+export { Topbar, TopbarSearch, TopbarSearchInput } from './Topbar'

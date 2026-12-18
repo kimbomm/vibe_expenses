@@ -41,7 +41,7 @@ export function LegalDocPageDesktop({ docKey }: { docKey: PublicRouteKey }) {
       <Topbar
         left={
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={goBack} className="h-9 gap-1">
+            <Button variant="ghost" size="sm" onClick={goBack} className="h-11 gap-1 px-4 text-sm">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               돌아가기
             </Button>
@@ -49,7 +49,12 @@ export function LegalDocPageDesktop({ docKey }: { docKey: PublicRouteKey }) {
           </div>
         }
         right={
-          <Button variant="outline" size="sm" onClick={() => window.print()} className="h-9 gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            className="h-11 gap-1 px-4 text-sm"
+          >
             <Printer className="h-4 w-4" aria-hidden="true" />
             인쇄
           </Button>
@@ -64,7 +69,7 @@ export function LegalDocPageDesktop({ docKey }: { docKey: PublicRouteKey }) {
                   href={`#${s.id}`}
                   aria-current={activeId === s.id ? 'true' : undefined}
                   className={cn(
-                    'block rounded-md px-3 py-2 text-body-d focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                    'flex min-h-11 items-center rounded-md px-3 py-2 text-body-d focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
                     activeId === s.id
                       ? 'bg-accent font-bold text-primary-ink'
                       : 'text-muted-foreground hover:bg-accent'

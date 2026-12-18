@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Keyboard, LogOut, Mail, Settings } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
 import { Popover } from '@vibe/ui-desktop/popover'
-import { Topbar, TopbarSearch } from '@vibe/ui-desktop/topbar'
+import { Topbar, TopbarSearchInput } from '@vibe/ui-desktop/topbar'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
 import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
 import { ROUTES } from '@vibe/core/config/routes'
 import { LOGIN_PATH } from '@vibe/core/config/routePaths'
+import {
+  TOPBAR_SEARCH_INPUT_ID,
+  useSearchQueryStore,
+} from '../../../../features/transaction-search/model/searchQueryStore'
 
 interface TopbarDesktopProps {
   ledgerId: string | null
@@ -29,6 +33,9 @@ function Avatar({ name, photoURL }: { name: string; photoURL?: string | null }) 
 
 export function TopbarDesktop({ ledgerId, onOpenShortcuts }: TopbarDesktopProps) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const query = useSearchQueryStore((s) => s.query)
+  const setQuery = useSearchQueryStore((s) => s.setQuery)
   const { user, signOut } = useAuthStore()
   const { pendingCount, fetchPendingCount } = useInvitationStore()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -36,6 +43,17 @@ export function TopbarDesktop({ ledgerId, onOpenShortcuts }: TopbarDesktopProps)
   useEffect(() => {
     if (user?.email) fetchPendingCount(user.email)
   }, [user?.email, fetchPendingCount])
+
+  // 검색 화면을 떠나면 검색어를 비운다(다른 화면 상단 바에 지난 검색어가 남지 않게)
+  const onSearchScreen = location.pathname === ROUTES.search()
+  useEffect(() => {
+    if (!onSearchScreen) setQuery('')
+  }, [onSearchScreen, setQuery])
+
+  const goSearch = () => {
+    if (onSearchScreen) return
+    navigate(`${ROUTES.search()}${ledgerId ? `?ledgerId=${encodeURIComponent(ledgerId)}` : ''}`)
+  }
 
   const handleSignOut = async () => {
     setMenuOpen(false)
@@ -52,12 +70,11 @@ export function TopbarDesktop({ ledgerId, onOpenShortcuts }: TopbarDesktopProps)
   return (
     <Topbar
       left={
-        <TopbarSearch
-          onClick={() =>
-            navigate(
-              `${ROUTES.search()}${ledgerId ? `?ledgerId=${encodeURIComponent(ledgerId)}` : ''}`
-            )
-          }
+        <TopbarSearchInput
+          id={TOPBAR_SEARCH_INPUT_ID}
+          value={query}
+          onChange={setQuery}
+          onSubmit={goSearch}
         />
       }
       right={
