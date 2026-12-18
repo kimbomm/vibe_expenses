@@ -16,7 +16,9 @@ describe('resolveAuthDomain', () => {
     expect(resolveAuthDomain({ ...base, hostname: 'proj--preview-abc.web.app' })).toBe(
       'proj.firebaseapp.com'
     )
-    expect(resolveAuthDomain({ ...base, hostname: 'evil-proj.web.app' })).toBe('proj.firebaseapp.com')
+    expect(resolveAuthDomain({ ...base, hostname: 'evil-proj.web.app' })).toBe(
+      'proj.firebaseapp.com'
+    )
   })
 
   it('추가 도메인을 쉼표로 받는다', () => {

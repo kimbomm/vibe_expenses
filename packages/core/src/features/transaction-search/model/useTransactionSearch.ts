@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLedgerStore } from '../../../entities/ledger/model/store'
 import { getTransactionsByLedgerAndMonth } from '../../../entities/transaction/api/transactionApi'
+import { useTransactionStore } from '../../../entities/transaction/model/store'
 import { decryptTransactions } from '../../../entities/transaction/lib/transactionCrypto'
 import type { Transaction } from '../../../entities/transaction/model/types'
 import {
@@ -24,7 +25,7 @@ export type SearchStatus = 'idle' | 'loading' | 'ready' | 'error'
 export const SEARCH_MONTH_CACHE_TTL_MS = 5 * 60 * 1000
 
 /** 검색이 읽은 달의 복호화된 거래. 세션 동안만 메모리에 둔다(저장소·로그·분석으로 보내지 않는다) */
-const monthCache = new Map<string, { at: number; items: Transaction[] }>()
+const monthCache = new Map<string, { at: number; rev: number; items: Transaction[] }>()
 
 function cacheKey(ledgerId: string, monthKey: string) {
   return `${ledgerId}_${monthKey}`
@@ -36,6 +37,15 @@ function cacheKey(ledgerId: string, monthKey: string) {
  */
 export function invalidateSearchMonthCache() {
   monthCache.clear()
+}
+
+/** 읽어 둔 달을 그대로 써도 되는지: TTL 안이고, 읽은 뒤 거래 쓰기가 없었어야 한다 */
+export function isSearchMonthFresh(
+  entry: { at: number; rev: number } | undefined,
+  writeRevision: number,
+  now: number
+): boolean {
+  return !!entry && entry.rev === writeRevision && now - entry.at < SEARCH_MONTH_CACHE_TTL_MS
 }
 
 export interface TransactionSearch {
@@ -81,6 +91,8 @@ export function useTransactionSearch(ledgerId: string | undefined): TransactionS
   const encryptionKey = useLedgerStore((state) =>
     ledgerId ? state.ledgers.find((l) => l.id === ledgerId)?.encryptionKey : undefined
   )
+  // 거래 쓰기가 일어날 때마다 바뀐다. 읽어 둔 달이 그 뒤에 바뀌었을 수 있으므로 캐시를 쓰지 않는다
+  const writeRevision = useTransactionStore((state) => state.writeRevision)
   const [filter, setFilter] = useState<TransactionFilter>(EMPTY_TRANSACTION_FILTER)
   const [period, setPeriod] = useState<SearchPeriod>({ kind: 'recent3' })
   const [loaded, setLoaded] = useState<{ base: string; items: Transaction[]; read: number } | null>(
@@ -106,7 +118,7 @@ export function useTransactionSearch(ledgerId: string | undefined): TransactionS
   const monthKeys = useMemo(() => resolveSearchMonthKeys(period), [period])
   const baseKey =
     ledgerId && encryptionKey && monthKeys.length > 0 ? `${ledgerId}|${monthKeys.join(',')}` : null
-  const requestKey = baseKey ? `${baseKey}|${tick}` : null
+  const requestKey = baseKey ? `${baseKey}|${tick}|${writeRevision}` : null
 
   useEffect(() => {
     if (!ledgerId || !encryptionKey || !requestKey) return
@@ -116,7 +128,7 @@ export function useTransactionSearch(ledgerId: string | undefined): TransactionS
     const now = Date.now()
     const missing = monthKeys.filter((m) => {
       const entry = monthCache.get(cacheKey(ledgerId, m))
-      return force || !entry || now - entry.at >= SEARCH_MONTH_CACHE_TTL_MS
+      return force || !isSearchMonthFresh(entry, writeRevision, now)
     })
 
     const run = async () => {
@@ -129,7 +141,7 @@ export function useTransactionSearch(ledgerId: string | undefined): TransactionS
         })
       )
       for (const { monthKey, items } of fetched) {
-        monthCache.set(cacheKey(ledgerId, monthKey), { at: Date.now(), items })
+        monthCache.set(cacheKey(ledgerId, monthKey), { at: Date.now(), rev: writeRevision, items })
       }
       return monthKeys.flatMap((m) => monthCache.get(cacheKey(ledgerId, m))?.items ?? [])
     }
@@ -148,7 +160,7 @@ export function useTransactionSearch(ledgerId: string | undefined): TransactionS
     return () => {
       cancelled = true
     }
-  }, [ledgerId, encryptionKey, baseKey, requestKey, monthKeys])
+  }, [ledgerId, encryptionKey, baseKey, requestKey, monthKeys, writeRevision])
 
   // 같은 기간을 다시 읽는 동안(수정·삭제 뒤)에는 이전 결과를 그대로 보여 준다
   const loadedNow = loaded && loaded.base === baseKey ? loaded : null
