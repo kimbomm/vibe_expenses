@@ -12,7 +12,6 @@ import { TextField } from '@vibe/ui-mobile/TextField'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useTransactionSearch } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
-import { monthKeyOf } from '@vibe/core/features/transaction-search/lib/searchPeriod'
 import type { Transaction } from '@vibe/core/types'
 import { FilterSheet } from '../../features/transaction-search/ui/mobile/FilterSheet'
 import { useTransactionDetail } from '../../features/transaction-detail/model/useTransactionDetail'
@@ -59,16 +58,8 @@ function SearchScreen({ ledgerId }: { ledgerId: string }) {
   const { filter, status, results, totals, period } = search
   const hasCondition = filter.query.trim() !== '' || search.activeFilterCount > 0
 
-  // 수정·삭제 뒤에는 영향받는 달만 다시 읽는다
-  const afterChange = (tx: Transaction) => (savedDate?: Date) =>
-    search.invalidateMonths(
-      [monthKeyOf(tx.date), savedDate ? monthKeyOf(savedDate) : ''].filter(Boolean)
-    )
-  const open = (tx: Transaction) =>
-    openDetail(ledgerId, tx, {
-      onSaved: (savedDate) => afterChange(tx)(savedDate),
-      onDeleted: () => afterChange(tx)(),
-    })
+  // 거래를 쓰면 core가 검색 캐시를 비우므로 열려 있는 동안의 수정·삭제도 자동으로 다시 읽는다
+  const open = (tx: Transaction) => openDetail(ledgerId, tx)
 
   const sheetValue = {
     type: filter.type,
@@ -85,8 +76,11 @@ function SearchScreen({ ledgerId }: { ledgerId: string }) {
         variant="stack"
         onBack={goBack}
         title={
-          <div className="flex h-11 w-full items-center gap-2 rounded-xl border border-input bg-background pl-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset">
-            <Search className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
+          <div className="relative h-11 w-full">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <input
               ref={inputRef}
               type="search"
@@ -97,12 +91,12 @@ function SearchScreen({ ledgerId }: { ledgerId: string }) {
               placeholder="내역, 메모, 카테고리"
               enterKeyHint="search"
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent text-base font-normal outline-hidden placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-xl border border-input bg-background pr-11 pl-9 text-base font-normal outline-hidden placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-search-cancel-button]:hidden"
             />
             {filter.query ? (
               <IconButton
                 label="검색어 지우기"
-                className="h-11 w-11"
+                className="absolute top-0 right-0 h-11 w-11"
                 onClick={() => {
                   search.setQuery('')
                   inputRef.current?.focus()

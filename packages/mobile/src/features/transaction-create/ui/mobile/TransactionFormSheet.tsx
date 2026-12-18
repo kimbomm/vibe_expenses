@@ -377,12 +377,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
             <span className="w-14 flex-none pt-3 text-label whitespace-nowrap text-muted-foreground">
               결제수단
             </span>
-            <div
-              className={cn(
-                'flex min-w-0 flex-1 gap-2',
-                paymentsExpanded ? 'flex-wrap' : 'overflow-x-auto'
-              )}
-            >
+            <div className="flex min-w-0 flex-1 flex-wrap gap-2">
               {visiblePayments.map((name) => (
                 <ChoiceChip
                   key={name}
