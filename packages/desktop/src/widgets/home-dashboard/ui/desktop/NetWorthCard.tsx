@@ -11,7 +11,7 @@ interface NetWorthCardProps {
   onRetry: () => void
 }
 
-const BODY = 'flex min-h-[148px] flex-col px-5 pb-5'
+const BODY = 'flex min-h-[96px] flex-col px-5 pb-5 lg:min-h-[148px]'
 
 export function NetWorthCard({
   netWorth,
