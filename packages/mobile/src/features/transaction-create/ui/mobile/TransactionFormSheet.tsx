@@ -40,7 +40,7 @@ import {
 } from '@vibe/core/lib/utils/transactionDraft'
 import type { CategoryMap } from '@vibe/core/types'
 import type { TransactionSheetRequest } from '../../model/useTransactionSheet'
-import { CategoryPickerSheet } from './CategoryPickerSheet'
+import { CategoryPickerSheet } from '../../../../shared/CategoryPickerSheet'
 
 const TYPE_OPTIONS = [
   { value: 'expense', label: '지출' },

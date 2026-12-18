@@ -13,6 +13,7 @@ import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { usePrefetchLedgerCategories } from '@vibe/core/hooks/usePrefetchLedgerCategories'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
+import { useAssetSheet } from '../../../../features/asset-create/model/useAssetSheet'
 import { useTransactionSheet } from '../../../../features/transaction-create/model/useTransactionSheet'
 import { useTransactionDetail } from '../../../../features/transaction-detail/model/useTransactionDetail'
 import { NOT_FOUND_META, type ShellHandle, type TabKey } from '../../../../config/routeMeta'
@@ -28,6 +29,12 @@ const LogoutAction = lazy(() => import('./LogoutAction').then((m) => ({ default:
 const TransactionSheetHost = lazy(() =>
   import('../../../../features/transaction-create/ui/mobile/TransactionSheetHost').then((m) => ({
     default: m.TransactionSheetHost,
+  }))
+)
+// 자산 입력 시트도 처음 열릴 때만 내려받는다
+const AssetSheetHost = lazy(() =>
+  import('../../../../features/asset-create/ui/mobile/AssetSheetHost').then((m) => ({
+    default: m.AssetSheetHost,
   }))
 )
 // 거래 상세·삭제 확인 시트도 처음 열릴 때만 내려받는다
@@ -81,6 +88,7 @@ export function LayoutMobile() {
   // 거래 입력 시트: 처음 요청이 오면 청크를 내려받고, 이후에는 마운트해 둔다
   const sheetMounted = useTransactionSheet((state) => state.opened)
   const detailMounted = useTransactionDetail((state) => state.opened)
+  const assetSheetMounted = useAssetSheet((state) => state.opened)
 
   useEffect(() => {
     if (user?.uid) fetchLedgers(user.uid)
@@ -94,7 +102,7 @@ export function LayoutMobile() {
   usePrefetchLedgerCategories(currentLedgerId)
 
   const currentLedger = ledgers.find((ledger) => ledger.id === currentLedgerId)
-  const showTabBar = handle.kind !== 'stack' && !!currentLedgerId
+  const showTabBar = (handle.kind !== 'stack' || !!handle.keepTabBar) && !!currentLedgerId
   const isRootBar = handle.kind !== 'stack'
   // 보기 전용 띠는 볼 수 있는 가계부 화면에서만(입력 화면은 권한 없음 안내가 대신한다), 셸에서 한 번만 보여 한 화면에 안내가 하나만 있게 한다
   const showViewerBanner = role === 'viewer' && handle.require === 'view'
@@ -107,7 +115,8 @@ export function LayoutMobile() {
 
   const handleSelectTab = (key: string) => {
     if (!currentLedgerId) return
-    if (key === handle.tab) return
+    // 쌓이는 화면(자산 상세)에서 같은 탭을 누르면 그 탭의 루트(목록)로 돌아간다
+    if (key === handle.tab && handle.kind !== 'stack') return
     // 탭 이동은 기록을 쌓지 않는다. 뒤로가기는 탭 사이를 오가지 않고 앱을 나간다
     navigate(tabPath(key as TabKey, currentLedgerId), { replace: true })
   }
@@ -223,6 +232,11 @@ export function LayoutMobile() {
       {detailMounted ? (
         <Suspense fallback={null}>
           <TransactionDetailHost />
+        </Suspense>
+      ) : null}
+      {assetSheetMounted ? (
+        <Suspense fallback={null}>
+          <AssetSheetHost />
         </Suspense>
       ) : null}
       <ToastHost />
