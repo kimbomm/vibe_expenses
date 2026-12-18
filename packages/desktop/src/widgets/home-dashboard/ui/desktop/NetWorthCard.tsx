@@ -1,6 +1,6 @@
 import type { NetWorthSummary } from '@vibe/core/features/home-summary/model/useNetWorthSummary'
 import { Button } from '@vibe/ui-desktop/button'
-import { formatSignedWon, formatWon } from '../../../../shared/formatWon'
+import { formatWon } from '../../../../shared/formatWon'
 import { HomeCard, SkeletonBar } from './HomeSection'
 
 interface NetWorthCardProps {
@@ -34,7 +34,7 @@ export function NetWorthCard({ netWorth, canEdit, onOpenAssets }: NetWorthCardPr
         <div className={BODY}>
           <div className="h-[18px] text-label text-muted-foreground">순자산</div>
           <div className="mt-1 h-8 truncate text-[22px] leading-8 font-bold tabular-nums xl:text-[24px]">
-            {formatSignedWon(netWorth.net)}
+            {formatWon(netWorth.net, netWorth.net < 0 ? '−' : undefined)}
           </div>
           <div className="mt-2 text-caption leading-5 text-muted-foreground">
             자산 {formatWon(netWorth.assets)} · 부채 {formatWon(netWorth.liabilities)}

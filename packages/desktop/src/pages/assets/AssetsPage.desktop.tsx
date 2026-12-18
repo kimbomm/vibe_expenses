@@ -1,265 +1,189 @@
-import { useState, useEffect, useMemo } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { Card, CardContent, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
+import { useCallback, useEffect, useState } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { Download, Eye, Plus } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
-import { Plus, Wallet, TrendingUp, TrendingDown, Edit, Trash2, Download } from 'lucide-react'
-import { useAssetStore } from '@vibe/core/entities/asset/model/store'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
-import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
+import { Kbd } from '@vibe/ui-desktop/shortcut'
 import { useCategoryStore } from '@vibe/core/entities/category/model/store'
-import { formatCurrency } from '@vibe/core/lib/utils'
+import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useAssetList } from '@vibe/core/hooks/useAssetList'
+import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { cn } from '@vibe/core/lib/utils'
-import { isLiabilityCategory } from '@vibe/core/lib/utils/asset'
-import { AssetFormDesktop as AssetForm } from '../../features/asset-create/ui/desktop/AssetFormDesktop'
 import { ExportAssetModalDesktop as ExportAssetModal } from '../../features/asset-export/ui/desktop/ExportAssetModalDesktop'
-import { ROUTES } from '@vibe/core/config/routes'
-import type { Asset } from '@vibe/core/types'
+import { openAssetForm } from '../../features/asset-create/model/assetFormStore'
+import { AssetFormHost } from '../../features/asset-create/ui/desktop/AssetFormHost'
+import { AssetDetail } from '../../features/asset-detail/ui/desktop/AssetDetail'
+import { formatWon } from '../../shared/formatWon'
+import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
+import { AssetTable, AssetTableSkeleton } from '../../widgets/asset-table/ui/AssetTable.desktop'
+
+/** 상세를 여는 주소 파라미터. 선택은 같은 화면 안의 상태라 행을 눌러도 화면이 다시 만들어지지 않는다 */
+export const SELECTED_ASSET_PARAM = 'asset'
+
+const CARD = 'rounded-xl border bg-card p-5 text-card-foreground'
+const LABEL = 'h-[18px] text-label text-muted-foreground'
+const AMOUNT = 'mt-1 h-8 truncate text-[22px] leading-8 font-bold tabular-nums xl:text-[24px]'
+
+function isTyping(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  return (
+    target.isContentEditable ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+    target.getAttribute('role') === 'textbox'
+  )
+}
 
 export function AssetsPageDesktop() {
-  const { ledgerId } = useParams()
-  const navigate = useNavigate()
-  const [formOpen, setFormOpen] = useState(false)
+  const { ledgerId } = useParams<{ ledgerId: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [exportOpen, setExportOpen] = useState(false)
-  const [editingAsset, setEditingAsset] = useState<Asset | undefined>()
+  const wide = useMediaQuery(WIDE_QUERY)
 
-  const { user } = useAuthStore()
-  const { canEdit } = useLedgerPermission(ledgerId)
-
-  // 빈 배열을 상수로 정의하여 같은 참조를 유지
-  const EMPTY_ASSETS: Asset[] = useMemo(() => [], [])
-
-  const storeAssets = useAssetStore((state) => {
-    if (!ledgerId) return EMPTY_ASSETS
-    return state.assets[ledgerId] || EMPTY_ASSETS
-  })
-  const fetchAssets = useAssetStore((state) => state.fetchAssets)
-  const fetchAssetLogs = useAssetStore((state) => state.fetchAssetLogs)
-  const addAsset = useAssetStore((state) => state.addAsset)
-  const updateAsset = useAssetStore((state) => state.updateAsset)
-  const deleteAsset = useAssetStore((state) => state.deleteAsset)
-  const currentLedger = useLedgerStore((state) =>
-    ledgerId ? (state.ledgers.find((l) => l.id === ledgerId) ?? null) : null
+  const { canEdit, isViewer } = useLedgerPermission(ledgerId)
+  const encryptionKey = useLedgerStore((s) =>
+    ledgerId ? s.ledgers.find((l) => l.id === ledgerId)?.encryptionKey : undefined
   )
 
-  // 카테고리 정보 가져오기 (부채 카테고리 감지용)
-  const assetCategories = useCategoryStore((state) =>
-    ledgerId ? state.categories[ledgerId]?.asset : undefined
-  )
+  const { status, groups, summary, retry } = useAssetList(ledgerId)
+  const fetchCategories = useCategoryStore((s) => s.fetchCategories)
 
-  // 가계부별 자산 조회 (페이지 마운트 시)
+  // 카테고리(부채 판별·그룹 순서)는 10분 캐시. 자산은 useAssetList가 10분 캐시로 읽는다
   useEffect(() => {
-    if (!ledgerId || !currentLedger?.encryptionKey) return
+    if (!ledgerId || !encryptionKey) return
+    void fetchCategories(ledgerId)
+  }, [ledgerId, encryptionKey, fetchCategories])
 
-    fetchAssets(ledgerId)
-    fetchAssetLogs(ledgerId)
-  }, [ledgerId, fetchAssets, fetchAssetLogs, currentLedger?.encryptionKey])
+  const selectedId = searchParams.get(SELECTED_ASSET_PARAM)
 
-  const assets = storeAssets.filter((a) => a.isActive)
-
-  // 카테고리별 그룹핑
-  const assetsByCategory = assets.reduce(
-    (acc, asset) => {
-      if (!acc[asset.category1]) {
-        acc[asset.category1] = []
-      }
-      acc[asset.category1].push(asset)
-      return acc
+  const select = useCallback(
+    (assetId: string | null) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (assetId) next.set(SELECTED_ASSET_PARAM, assetId)
+          else next.delete(SELECTED_ASSET_PARAM)
+          return next
+        },
+        { replace: true }
+      )
     },
-    {} as Record<string, typeof assets>
+    [setSearchParams]
   )
 
-  // 총 자산 계산 (카테고리 기반 - 동적 부채 카테고리 감지)
-  const totalAssets = assets
-    .filter((a) => !isLiabilityCategory(a.category1, assetCategories))
-    .reduce((sum, a) => sum + Math.abs(a.balance), 0)
-  const totalLiabilities = assets
-    .filter((a) => isLiabilityCategory(a.category1, assetCategories))
-    .reduce((sum, a) => sum + Math.abs(a.balance), 0)
-  const netWorth = totalAssets - totalLiabilities
+  const addAsset = useCallback(() => {
+    if (!ledgerId || !canEdit) return
+    openAssetForm({ ledgerId, onSaved: (id) => select(id) })
+  }, [ledgerId, canEdit, select])
+
+  // 자산 화면의 `N`은 거래가 아니라 자산 추가다. 전역 단축키보다 먼저 받아(캡처) 전역 동작을 막는다
+  useEffect(() => {
+    if (!canEdit) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'n' && event.key !== 'N') return
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
+      if (isTyping(event.target)) return
+      if (document.querySelector('[aria-modal="true"]')) return
+      event.preventDefault()
+      event.stopPropagation()
+      addAsset()
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => document.removeEventListener('keydown', onKeyDown, true)
+  }, [canEdit, addAsset])
+
+  if (!ledgerId) return null
+
+  const loaded = status === 'ready'
+  const failed = status === 'error'
+  const showDetail = !!selectedId && loaded
+
+  const detail = showDetail ? (
+    <AssetDetail
+      variant={wide ? 'panel' : 'drawer'}
+      ledgerId={ledgerId}
+      assetId={selectedId}
+      canEdit={canEdit}
+      onClose={() => select(null)}
+      onEdit={(asset, focusBalance) => openAssetForm({ ledgerId, asset, focusBalance })}
+      onDeleted={() => select(null)}
+    />
+  ) : null
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-row items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">자산 현황</h1>
-          <p className="mt-1 text-muted-foreground">나의 자산을 관리하세요</p>
-        </div>
-        <div className="flex flex-row gap-2">
-          <Button
-            size="lg"
-            variant="outline"
-            className="flex-initial"
-            onClick={() => setExportOpen(true)}
-          >
-            <Download className="mr-2 h-5 w-5" />
-            내보내기
+    <div className="space-y-4">
+      <div className="flex flex-row flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-bold">자산</h1>
+        <span className="flex-1" />
+        <Button variant="outline" onClick={() => setExportOpen(true)}>
+          <Download className="h-4 w-4" aria-hidden="true" />
+          내보내기
+        </Button>
+        {canEdit ? (
+          <Button onClick={addAsset}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            자산 추가
+            <Kbd className="border-white/40 bg-transparent text-primary-foreground">N</Kbd>
           </Button>
-          {canEdit && (
-            <Button
-              size="lg"
-              className="flex-initial"
-              onClick={() => {
-                setEditingAsset(undefined)
-                setFormOpen(true)
-              }}
-            >
-              <Plus className="mr-2 h-5 w-5" />
-              자산 추가
-            </Button>
+        ) : null}
+      </div>
+
+      {isViewer ? (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-lg bg-warning-soft px-4 py-3 text-label font-medium text-warning"
+        >
+          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+          보기 전용 가계부예요. 자산을 추가하거나 고칠 수 없어요.
+        </div>
+      ) : null}
+
+      <div className="grid grid-cols-3 gap-4">
+        <div className={CARD}>
+          <div className={LABEL}>총 자산</div>
+          <div className={AMOUNT}>{loaded ? formatWon(summary.assets) : ' '}</div>
+        </div>
+        <div className={CARD}>
+          <div className={LABEL}>총 부채</div>
+          <div className={AMOUNT}>{loaded ? formatWon(summary.liabilities) : ' '}</div>
+        </div>
+        <div className={cn(CARD, 'border-transparent bg-hero text-white')}>
+          <div className={cn(LABEL, 'text-white/80')}>순자산</div>
+          <div className={AMOUNT}>
+            {loaded ? formatWon(summary.net, summary.net < 0 ? '−' : undefined) : ' '}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-start gap-4">
+        <div className="min-w-0 flex-1 overflow-hidden rounded-xl border bg-card">
+          {failed ? (
+            <div role="alert" className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+              <p className="text-body-d font-medium">자산을 불러오지 못했어요</p>
+              <Button variant="outline" onClick={() => retry()}>
+                다시 시도
+              </Button>
+            </div>
+          ) : !loaded ? (
+            <AssetTableSkeleton />
+          ) : summary.count === 0 ? (
+            <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+              <p className="text-body-d font-medium">등록한 자산이 없어요</p>
+              {canEdit ? (
+                <Button onClick={addAsset}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  자산 추가
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <AssetTable groups={groups} selectedId={selectedId} onOpen={(a) => select(a.id)} />
           )}
         </div>
+        {wide ? detail : null}
       </div>
+      {wide ? null : detail}
 
-      {/* 자산 요약 */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">총 자산</CardTitle>
-            <TrendingUp className="h-4 w-4 shrink-0 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-right text-2xl font-bold text-green-600">
-              {formatCurrency(totalAssets)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">총 부채</CardTitle>
-            <TrendingDown className="h-4 w-4 shrink-0 text-red-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-right text-2xl font-bold text-red-600">
-              {formatCurrency(totalLiabilities)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">순자산</CardTitle>
-            <Wallet className="h-4 w-4 shrink-0 text-primary-ink" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-right text-2xl font-bold">{formatCurrency(netWorth)}</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* 자산 목록 (카테고리별) */}
-      <div className="space-y-6">
-        {Object.entries(assetsByCategory).map(([category, categoryAssets]) => (
-          <Card key={category}>
-            <CardHeader>
-              <CardTitle>{category}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {categoryAssets.map((asset) => (
-                  <div
-                    key={asset.id}
-                    className="relative flex flex-row items-center justify-between gap-3 rounded-lg border p-3"
-                  >
-                    <button
-                      type="button"
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                      onClick={() => {
-                        if (!ledgerId) return
-                        navigate(ROUTES.assetDetail({ ledgerId, assetId: asset.id }))
-                      }}
-                    >
-                      <div className="shrink-0 rounded-lg bg-primary/10 p-2">
-                        <Wallet className="h-5 w-5 text-primary-ink" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="truncate font-semibold">{asset.name}</h4>
-                        <p className="text-sm text-muted-foreground">{asset.category2}</p>
-                      </div>
-                    </button>
-                    <div className="flex items-center justify-end gap-2">
-                      <div className="min-w-[120px] shrink-0 text-right">
-                        <div
-                          className={cn(
-                            'text-lg font-bold',
-                            isLiabilityCategory(asset.category1, assetCategories)
-                              ? 'text-red-600'
-                              : 'text-green-600'
-                          )}
-                        >
-                          {formatCurrency(Math.abs(asset.balance))}
-                        </div>
-                      </div>
-                      {canEdit && (
-                        <div className="flex shrink-0 items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-10 w-10"
-                            onClick={() => {
-                              setEditingAsset(asset)
-                              setFormOpen(true)
-                            }}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-10 w-10"
-                            onClick={async () => {
-                              if (ledgerId && confirm('정말 삭제하시겠습니까?')) {
-                                try {
-                                  await deleteAsset(ledgerId, asset.id)
-                                } catch (error) {
-                                  console.error('자산 삭제 실패:', error)
-                                  alert('자산 삭제에 실패했습니다.')
-                                }
-                              }
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* 자산 내보내기 모달 */}
-      {ledgerId && (
-        <ExportAssetModal open={exportOpen} onOpenChange={setExportOpen} ledgerId={ledgerId} />
-      )}
-
-      {/* 자산 추가/수정 폼 */}
-      {ledgerId && user && (
-        <AssetForm
-          open={formOpen}
-          onOpenChange={setFormOpen}
-          ledgerId={ledgerId}
-          asset={editingAsset}
-          onSubmit={async (data) => {
-            try {
-              if (editingAsset) {
-                await updateAsset(ledgerId, editingAsset.id, data, user.uid)
-              } else {
-                await addAsset({ ...data, isActive: true }, user.uid)
-              }
-              setFormOpen(false)
-              setEditingAsset(undefined)
-            } catch (error) {
-              console.error('자산 저장 실패:', error)
-              alert('자산 저장에 실패했습니다.')
-            }
-          }}
-        />
-      )}
+      <ExportAssetModal open={exportOpen} onOpenChange={setExportOpen} ledgerId={ledgerId} />
+      <AssetFormHost />
     </div>
   )
 }
