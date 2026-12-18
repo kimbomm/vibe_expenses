@@ -102,3 +102,38 @@ describe('저장 값', () => {
     expect(draftToAssetUpdate(a, { ...draftFromAsset(a), balance: 5 }).balance).toBe(5)
   })
 })
+
+// AES-GCM 암호문처럼 보이는 base64 문자열(40자 이상). 복호화에 실패하면 이 값이 그대로 남는다
+const CIPHER = 'Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6'
+
+describe('복호화되지 못한 값(D4)', () => {
+  it('수정 초안은 암호문 이름·메모를 빈 칸으로 둔다', () => {
+    const draft = draftFromAsset(asset({ name: CIPHER, memo: CIPHER }))
+    expect(draft.name).toBe('')
+    expect(draft.memo).toBe('')
+    expect(JSON.stringify(draft)).not.toContain(CIPHER)
+  })
+
+  it('이름이 빈 칸이면 저장 검증에서 막힌다(새 이름을 입력해야 한다)', () => {
+    const draft = draftFromAsset(asset({ name: CIPHER }))
+    expect(validateAssetDraft(draft).name).toBeDefined()
+    expect(isAssetDraftDirty(draft, draft)).toBe(false)
+    expect(isAssetDraftDirty(draft, { ...draft, name: '새 이름' })).toBe(true)
+  })
+
+  it('새 이름을 입력하면 그 이름으로 저장 값이 만들어진다', () => {
+    const a = asset({ name: CIPHER })
+    expect(draftToAssetUpdate(a, { ...draftFromAsset(a), name: ' 새 이름 ' }).name).toBe('새 이름')
+  })
+
+  it('암호문 메모는 사용자가 건드리지 않으면 memo를 보내지 않아 지우지 않는다', () => {
+    const a = asset({ memo: CIPHER })
+    expect(draftToAssetUpdate(a, draftFromAsset(a))).not.toHaveProperty('memo')
+    expect(draftToAssetUpdate(a, { ...draftFromAsset(a), memo: '새 메모' }).memo).toBe('새 메모')
+  })
+
+  it('읽을 수 있는 메모를 비우면 지운다(빈 문자열 전달)', () => {
+    const a = asset({ memo: '생활비' })
+    expect(draftToAssetUpdate(a, { ...draftFromAsset(a), memo: '' }).memo).toBe('')
+  })
+})

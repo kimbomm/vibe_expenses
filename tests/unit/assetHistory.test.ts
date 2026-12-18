@@ -96,3 +96,15 @@ describe('buildAssetHistory', () => {
     expect(item.note).toBe('월급 입금')
   })
 })
+
+describe('이름 표시', () => {
+  it('암호문이거나 비면 안내 문구, 읽을 수 있으면 그대로', async () => {
+    const { assetDisplayName, UNREADABLE_ASSET_NAME } = await import(
+      '@vibe/core/entities/asset/lib/assetHistory'
+    )
+    expect(UNREADABLE_ASSET_NAME).toBe('이름을 읽을 수 없어요')
+    expect(assetDisplayName(CIPHER)).toBe(UNREADABLE_ASSET_NAME)
+    expect(assetDisplayName('')).toBe(UNREADABLE_ASSET_NAME)
+    expect(assetDisplayName('월급 통장')).toBe('월급 통장')
+  })
+})

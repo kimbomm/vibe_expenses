@@ -5,6 +5,7 @@ import { useLedgerStore } from '../../../entities/ledger/model/store'
 import { isLiabilityCategory } from '../../../lib/utils/asset'
 import { useAssetList } from '../../../hooks/useAssetList'
 import {
+  assetDisplayName,
   buildAssetHistory,
   readableAssetText,
   type AssetHistoryItem,
@@ -45,8 +46,9 @@ export function useAssetDetail(ledgerId: string | undefined, assetId: string | u
     if (ledgerId) void fetchAssetLogs(ledgerId)
   }, [ledgerId, fetchAssetLogs])
 
+  // 비활성 자산은 없는 것으로 본다(목록·순자산과 같은 기준)
   const asset = useMemo(
-    () => (assetId ? list.assets.find((a) => a.id === assetId) : undefined),
+    () => (assetId ? list.assets.find((a) => a.id === assetId && a.isActive) : undefined),
     [list.assets, assetId]
   )
   const history: AssetHistoryItem[] = useMemo(
@@ -65,8 +67,10 @@ export function useAssetDetail(ledgerId: string | undefined, assetId: string | u
   return {
     status,
     asset,
-    /** 복호화되지 못한 이름이 화면에 나가지 않도록 거른 이름. 읽을 수 없으면 빈 문자열 */
-    displayName: asset ? readableAssetText(asset.name) : '',
+    /** 복호화되지 못한 이름이 화면에 나가지 않도록 거른 이름. 읽을 수 없으면 안내 문구 */
+    displayName: asset ? assetDisplayName(asset.name) : '',
+    /** 이름을 읽을 수 있는지(삭제 확인 문구 등에서 이름을 넣을지 정한다) */
+    nameReadable: asset ? readableAssetText(asset.name) !== '' : false,
     displayMemo: asset ? readableAssetText(asset.memo) : '',
     isLiability: asset ? isLiabilityCategory(asset.category1, list.assetCategories) : false,
     history,
