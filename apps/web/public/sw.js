@@ -45,6 +45,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request
 
+  // Firebase Auth 같은 도메인 로그인 경로(/__/auth/handler, /__/auth/iframe 등)는 건드리지 않는다.
+  // OAuth code·state가 붙은 URL이 Cache Storage에 남지 않도록 브라우저 기본 처리로 넘긴다
+  if (new URL(request.url).pathname.startsWith('/__/')) {
+    return
+  }
+
   if (request.method !== 'GET') {
     return
   }

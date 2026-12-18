@@ -36,7 +36,7 @@ export const useAuthStore = create<AuthState>((set) => {
         // onAuthStateChanged가 자동으로 user를 설정하지만, 즉시 업데이트
         set({ user, loading: false })
       } catch (error) {
-        console.error('로그인 실패:', error)
+        console.error('로그인 실패:', (error as { code?: string } | null)?.code ?? 'unknown')
         set({ loading: false })
         throw error
       }

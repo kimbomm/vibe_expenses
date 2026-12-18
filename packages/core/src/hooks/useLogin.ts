@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuthStore } from '../entities/user/model/store'
-import { consumeRedirectError, isInAppBrowser } from '../entities/user/api/authApi'
+import { consumeRedirectResult, isInAppBrowser } from '../entities/user/api/authApi'
 import { usePostLoginTarget } from './usePostLoginTarget'
 
 /** 사용자가 직접 창을 닫은 경우. 오류로 보여 주지 않는다 */
@@ -39,15 +39,31 @@ export function useLogin() {
   )
 
   // 리다이렉트 로그인에서 돌아온 경우 실패 결과를 안내한다
+  const [redirectEmpty, setRedirectEmpty] = useState(false)
   useEffect(() => {
     let cancelled = false
-    void consumeRedirectError().then((e) => {
-      if (e && !cancelled) fail(e)
+    void consumeRedirectResult().then((outcome) => {
+      if (cancelled) return
+      if (outcome.status === 'error') fail(outcome.error)
+      if (outcome.status === 'empty') setRedirectEmpty(true)
     })
     return () => {
       cancelled = true
     }
   }, [fail])
+
+  // 결과가 비었는데 인증 확인이 끝나도 사용자가 없으면 조용한 실패다(오류 없이 로그인 화면으로 돌아온 경우)
+  useEffect(() => {
+    if (redirectEmpty && !authLoading && !user) {
+      setRedirectEmpty(false)
+      setError({
+        title: '로그인을 마치지 못했어요',
+        description: inApp
+          ? '앱 안에서는 Google 로그인이 막혀요. 기본 브라우저(Safari·Chrome)로 열어 주세요.'
+          : '다시 시도해 주세요. 계속 안 되면 Safari·Chrome 같은 브라우저에서 열어 보세요.',
+      })
+    }
+  }, [redirectEmpty, authLoading, user, inApp])
 
   const login = useCallback(async () => {
     setSigningIn(true)

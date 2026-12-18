@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth } from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
+import { resolveAuthDomain } from './authDomain'
 
 // 에뮬레이터 모드: 개발 서버(DEV)이면서 VITE_USE_EMULATOR=true 일 때만 켜진다.
 // 운영 빌드는 DEV가 false라 아래 분기와 연결 코드가 번들에서 제거된다 (pnpm check:bundle로 검사)
@@ -19,7 +20,13 @@ const firebaseConfig = useEmulator
     }
   : {
       apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
-      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+      // 접속한 호스트가 허용 목록(<projectId>.web.app 등)에 있으면 그 호스트를 쓴다(리다이렉트 로그인용)
+      authDomain: resolveAuthDomain({
+        hostname: typeof location === 'undefined' ? undefined : location.hostname,
+        envAuthDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+        projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'kookbomm-expenses',
+        extraDomains: import.meta.env.VITE_AUTH_EXTRA_DOMAINS,
+      }),
       projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'kookbomm-expenses',
       storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
       messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',

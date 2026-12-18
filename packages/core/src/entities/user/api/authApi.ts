@@ -59,7 +59,7 @@ async function startRedirect(): Promise<never> {
  * - standalone(홈 화면 앱): 팝업이 별도 창으로 열리지 않거나 앱 밖으로 나가 돌아오지 못하는 경우가 있어 처음부터 리다이렉트
  * - 팝업이 막히거나(auth/popup-blocked) 환경이 지원하지 않으면(operation-not-supported) 리다이렉트로 재시도
  * 리다이렉트로 시작하면 페이지가 이동하므로 이 함수는 끝나지 않는다. 결과는 돌아온 뒤
- * onAuthStateChanged가 알려 주고, 오류는 consumeRedirectError()로 확인한다
+ * onAuthStateChanged가 알려 주고, 실패는 consumeRedirectResult()로 확인한다
  */
 export async function signInWithGoogle(): Promise<User> {
   if (isStandaloneDisplay()) return startRedirect()
@@ -74,17 +74,24 @@ export async function signInWithGoogle(): Promise<User> {
 }
 
 /**
- * 리다이렉트 로그인에서 돌아왔을 때 실패했다면 그 오류를 돌려준다(없으면 null).
- * 로그인 화면이 마운트될 때 한 번 호출한다. 리다이렉트를 시작한 적이 없으면 아무것도 하지 않는다
+ * 리다이렉트 로그인에서 돌아온 결과를 한 번 확인한다. 로그인 화면이 마운트될 때 호출한다.
+ * - 'none': 리다이렉트를 시작한 적이 없다
+ * - 'success': 로그인됐다
+ * - 'empty': 시작했는데 결과가 없다(저장소 파티셔닝 등으로 조용히 실패한 경우)
+ * - 'error': 오류가 났다(error에 담김)
  */
-export async function consumeRedirectError(): Promise<unknown | null> {
-  if (sessionStorage.getItem(REDIRECT_PENDING_KEY) !== '1') return null
+export type RedirectOutcome =
+  | { status: 'none' | 'success' | 'empty' }
+  | { status: 'error'; error: unknown }
+
+export async function consumeRedirectResult(): Promise<RedirectOutcome> {
+  if (sessionStorage.getItem(REDIRECT_PENDING_KEY) !== '1') return { status: 'none' }
   sessionStorage.removeItem(REDIRECT_PENDING_KEY)
   try {
-    await getRedirectResult(auth)
-    return null
+    const result = await getRedirectResult(auth)
+    return { status: result ? 'success' : 'empty' }
   } catch (error) {
-    return error
+    return { status: 'error', error }
   }
 }
 
