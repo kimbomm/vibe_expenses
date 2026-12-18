@@ -1,5 +1,6 @@
 import type { Transaction, TransactionType } from '../../../entities/transaction/model/types'
 import { getTransactionTitle } from '../../../lib/utils/transactionDraft'
+import { isReadableAmount } from '../../../lib/utils/amount'
 
 /**
  * 내역·검색이 함께 쓰는 거래 거름 조건. 모두 이미 불러온 거래를 클라이언트에서 거르므로 서버 요청이 없다.
@@ -81,19 +82,24 @@ export function filterTransactions(
 }
 
 export interface TransactionTotals {
+  /** 건수(금액을 읽을 수 없는 거래 포함) */
   count: number
   income: number
   expense: number
+  /** 금액을 읽을 수 없어 합계에서 뺀 거래 수 */
+  unreadableCount: number
 }
 
 export function sumTransactions(transactions: readonly Transaction[]): TransactionTotals {
   let income = 0
   let expense = 0
+  let unreadableCount = 0
   for (const tx of transactions) {
-    if (tx.type === 'income') income += tx.amount
+    if (!isReadableAmount(tx.amount)) unreadableCount += 1
+    else if (tx.type === 'income') income += tx.amount
     else expense += tx.amount
   }
-  return { count: transactions.length, income, expense }
+  return { count: transactions.length, income, expense, unreadableCount }
 }
 
 export interface HighlightSegment {

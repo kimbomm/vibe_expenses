@@ -1,4 +1,5 @@
 import type { Transaction } from '../../../entities/transaction/model/types'
+import { isReadableAmount } from '../../../lib/utils/amount'
 
 export interface TopCategory {
   category: string
@@ -14,8 +15,11 @@ export interface MonthSummary {
   net: number
   /** 지출 / 수입 (0 이상, 수입이 0이면 null). 1을 넘으면 수입보다 더 쓴 것 */
   spentRatio: number | null
+  /** 그 달 거래 건수(금액을 읽을 수 없는 거래 포함) */
   count: number
-  /** 수입·지출 각각의 건수 */
+  /** 금액을 읽을 수 없어(복호화 실패) 합계에서 뺀 거래 수. 0보다 크면 합계가 불완전하다 */
+  unreadableCount: number
+  /** 수입·지출 각각의 건수(금액을 읽을 수 없는 거래 포함) */
   incomeCount: number
   expenseCount: number
   /** 날짜 내림차순 최근 거래 */
@@ -44,14 +48,18 @@ export function summarizeMonth(
   let expense = 0
   let incomeCount = 0
   let expenseCount = 0
+  let unreadableCount = 0
   const byCategory = new Map<string, number>()
   for (const tx of monthTx) {
+    const readable = isReadableAmount(tx.amount)
+    if (!readable) unreadableCount += 1
     if (tx.type === 'income') {
-      income += tx.amount
       incomeCount += 1
+      if (readable) income += tx.amount
     } else {
-      expense += tx.amount
       expenseCount += 1
+      if (!readable) continue
+      expense += tx.amount
       byCategory.set(tx.category1, (byCategory.get(tx.category1) ?? 0) + tx.amount)
     }
   }
@@ -78,6 +86,7 @@ export function summarizeMonth(
     net: income - expense,
     spentRatio: income > 0 ? expense / income : null,
     count: monthTx.length,
+    unreadableCount,
     incomeCount,
     expenseCount,
     recent,

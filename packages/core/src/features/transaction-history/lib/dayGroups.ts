@@ -1,9 +1,13 @@
 import type { Transaction } from '../../../entities/transaction/model/types'
+import { isReadableAmount } from '../../../lib/utils/amount'
 
 export interface DaySummary {
   income: number
   expense: number
+  /** 그 날 거래 건수(금액을 읽을 수 없는 거래 포함) */
   count: number
+  /** 금액을 읽을 수 없어 합계에서 뺀 거래 수 */
+  unreadableCount: number
 }
 
 /** 날짜(로컬) → 'YYYY-MM-DD' */
@@ -16,8 +20,9 @@ export function summarizeByDay(transactions: readonly Transaction[]): Map<string
   const map = new Map<string, DaySummary>()
   for (const tx of transactions) {
     const key = dayKey(tx.date)
-    const entry = map.get(key) ?? { income: 0, expense: 0, count: 0 }
-    if (tx.type === 'income') entry.income += tx.amount
+    const entry = map.get(key) ?? { income: 0, expense: 0, count: 0, unreadableCount: 0 }
+    if (!isReadableAmount(tx.amount)) entry.unreadableCount += 1
+    else if (tx.type === 'income') entry.income += tx.amount
     else entry.expense += tx.amount
     entry.count += 1
     map.set(key, entry)
