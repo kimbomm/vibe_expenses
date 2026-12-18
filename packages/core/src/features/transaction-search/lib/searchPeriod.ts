@@ -22,6 +22,11 @@ export function toMonthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`
 }
 
+/** Date → 'YYYY-MM'(로컬) */
+export function monthKeyOf(date: Date): string {
+  return toMonthKey(date.getFullYear(), date.getMonth() + 1)
+}
+
 function parseMonth(value: string | undefined): { year: number; month: number } | null {
   const match = value ? MONTH_PATTERN.exec(value) : null
   return match ? { year: Number(match[1]), month: Number(match[2]) } : null
