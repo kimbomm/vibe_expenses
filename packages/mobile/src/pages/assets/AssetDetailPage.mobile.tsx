@@ -46,7 +46,7 @@ function AssetDetailScreen({ ledgerId, assetId }: { ledgerId: string; assetId: s
   const deleteAsset = useAssetStore((state) => state.deleteAsset)
   const openEdit = useAssetSheet((state) => state.openEdit)
   const detail = useAssetDetail(ledgerId, assetId)
-  const { status, asset, displayName, displayMemo, isLiability, history } = detail
+  const { status, asset, displayName, nameReadable, displayMemo, isLiability, history } = detail
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -54,7 +54,7 @@ function AssetDetailScreen({ ledgerId, assetId }: { ledgerId: string; assetId: s
   const [deleted, setDeleted] = useState(false)
   const [showAll, setShowAll] = useState(false)
 
-  const title = asset ? displayName || '이름을 읽을 수 없어요' : '자산'
+  const title = asset ? displayName : '자산'
   const goToList = () => navigate(ROUTES.assets({ ledgerId }), { replace: true })
 
   const confirmDelete = async () => {
@@ -224,7 +224,7 @@ function AssetDetailScreen({ ledgerId, assetId }: { ledgerId: string; assetId: s
             open={confirming}
             onClose={() => setConfirming(false)}
             onConfirm={() => void confirmDelete()}
-            title={`'${displayName || '이 자산'}'을(를) 삭제할까요?`}
+            title={nameReadable ? `'${displayName}'을(를) 삭제할까요?` : '이 자산을 삭제할까요?'}
             description="자산이 목록과 순자산에서 사라지고 되돌릴 수 없어요."
             confirmLabel="삭제"
             destructive

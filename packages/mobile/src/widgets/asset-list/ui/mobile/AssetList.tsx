@@ -28,7 +28,7 @@ export function AssetList({ groups, swipeable, onOpen, onEdit }: AssetListProps)
           <div className="flex items-baseline justify-between gap-3 border-b bg-background px-4 pt-4 pb-1.5 text-label">
             <span className="flex min-w-0 items-center gap-1.5 font-bold">
               <span className="truncate">{group.category1}</span>
-              {group.isLiability ? <LiabilityBadge /> : null}
+              {group.isLiability && !group.category1.includes('부채') ? <LiabilityBadge /> : null}
             </span>
             <span className="flex-none text-muted-foreground tabular-nums">
               {formatWon(group.total)}

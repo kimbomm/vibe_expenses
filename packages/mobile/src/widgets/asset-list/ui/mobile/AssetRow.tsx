@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react'
-import { readableAssetText } from '@vibe/core/entities/asset/lib/assetHistory'
+import { assetDisplayName } from '@vibe/core/entities/asset/lib/assetHistory'
 import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
 import type { Asset } from '@vibe/core/types'
 import { formatWon } from '../../../../shared/formatWon'
@@ -28,7 +28,7 @@ interface AssetRowProps {
 export function AssetRow({ asset, isLiability, onOpen }: AssetRowProps) {
   const color = getCategoryColor(asset.category1)
   // 복호화되지 못한 이름(암호문)은 화면에 내지 않는다
-  const name = readableAssetText(asset.name) || '이름을 읽을 수 없어요'
+  const name = assetDisplayName(asset.name)
   return (
     <button
       type="button"

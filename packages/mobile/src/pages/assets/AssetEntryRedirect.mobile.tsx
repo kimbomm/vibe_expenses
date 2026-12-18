@@ -30,7 +30,7 @@ function AssetEditRedirectMobile() {
   const { ledgerId, assetId } = useParams<{ ledgerId: string; assetId: string }>()
   const { status, assets, retry } = useAssetList(ledgerId)
   const openEdit = useAssetSheet((state) => state.openEdit)
-  const asset = assets.find((a) => a.id === assetId)
+  const asset = assets.find((a) => a.id === assetId && a.isActive)
 
   useEffect(() => {
     if (ledgerId && status === 'ready' && asset) openEdit(ledgerId, asset)
