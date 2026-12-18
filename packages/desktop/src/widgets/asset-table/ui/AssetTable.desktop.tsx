@@ -95,7 +95,7 @@ function GroupRows({
             <span className="min-w-0 truncate" title={group.category1}>
               {group.category1}
             </span>
-            {group.liability ? <DebtBadge /> : null}
+            {group.liability && group.category1 !== '부채' ? <DebtBadge /> : null}
             <span className="shrink-0 font-normal text-muted-foreground">
               {group.assets.length}개
             </span>

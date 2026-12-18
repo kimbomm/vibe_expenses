@@ -26,7 +26,7 @@ const BASE_SHORTCUT_GROUPS: ShortcutGroup[] = [
 const ENTRY_SHORTCUT_GROUP: ShortcutGroup = {
   title: '거래 입력',
   items: [
-    { keys: ['N'], label: '거래 추가' },
+    { keys: ['N'], label: '거래 추가 (자산 화면에서는 자산 추가)' },
     { keys: ['E'], label: '선택한 거래 수정 (내역 표)' },
     { keys: ['D'], label: '선택한 거래 복사 (내역 표)' },
     { keys: ['⌫'], label: '선택한 거래 삭제 (내역 표)' },
