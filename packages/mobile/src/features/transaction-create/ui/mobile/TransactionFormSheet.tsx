@@ -362,7 +362,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
 
         {isExpense && !categoriesLoaded && !categoriesFailed ? (
           // 결제수단 줄 자리를 미리 잡아 로딩 전후로 시트 높이가 변하지 않게 한다
-          <div aria-hidden="true" className="flex gap-2 pl-12">
+          <div aria-hidden="true" className="flex gap-2 pl-16">
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
@@ -374,7 +374,9 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
 
         {isExpense && categoriesLoaded && paymentNames.length > 0 ? (
           <div className="flex items-start gap-2">
-            <span className="w-10 flex-none pt-3 text-label text-muted-foreground">결제</span>
+            <span className="w-14 flex-none pt-3 text-label whitespace-nowrap text-muted-foreground">
+              결제수단
+            </span>
             <div
               className={cn(
                 'flex min-w-0 flex-1 gap-2',
@@ -508,9 +510,11 @@ function CategoryRow({
   onManage,
   children,
 }: CategoryRowProps) {
+  // 최근 쓴 카테고리가 없으면 "전체 보기"만 남는데, 위의 "카테고리 선택" 칩과 같은 동작이라 줄을 만들지 않는다
+  if (!hasRecent && !loading && !failed && !empty) return null
   return (
     <div className="flex items-start gap-2">
-      <span className="w-10 flex-none pt-3 text-label text-muted-foreground">
+      <span className="w-14 flex-none pt-3 text-label whitespace-nowrap text-muted-foreground">
         {hasRecent ? '최근' : ''}
       </span>
       <div className="min-w-0 flex-1">
