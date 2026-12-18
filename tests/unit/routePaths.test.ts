@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { matchPath } from 'react-router-dom'
-import { HOME_REDIRECT, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
+import { HOME_REDIRECT, PUBLIC_ROUTE_KEYS, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
 import { ROUTES, buildPath } from '@vibe/core/config/routes'
 
 const patterns = Object.values(ROUTE_PATHS).map((p) => `/${p}`)
@@ -45,6 +45,17 @@ describe('공유 경로 표', () => {
   it('옛 항목(LEDGER_DETAIL 등)이 없다', () => {
     expect(Object.keys(ROUTES)).not.toContain('LEDGER_DETAIL')
     expect(Object.keys(ROUTES).sort()).toEqual(Object.keys(ROUTE_PATHS).sort())
+  })
+
+  it('약관·개인정보는 공개 경로이고 최상위 절대 경로로 열린다', () => {
+    expect([...PUBLIC_ROUTE_KEYS].sort()).toEqual(['privacy', 'terms'])
+    expect(ROUTES.terms()).toBe('/terms')
+    expect(ROUTES.privacy()).toBe('/privacy')
+    // 공개 경로는 보호 라우트의 자식 경로와 겹치지 않는다
+    for (const key of PUBLIC_ROUTE_KEYS) {
+      const others = Object.values(ROUTE_PATHS).filter((p) => p !== ROUTE_PATHS[key])
+      expect(others.some((p) => matchPath({ path: `/${p}`, end: true }, ROUTES[key]()))).toBe(false)
+    }
   })
 
   it('딥링크 주소가 기대한 라우트에 매칭된다', () => {

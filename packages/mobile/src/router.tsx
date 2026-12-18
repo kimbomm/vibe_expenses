@@ -1,19 +1,35 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { HOME_REDIRECT, LOGIN_PATH, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
+import {
+  HOME_REDIRECT,
+  LOGIN_PATH,
+  PUBLIC_ROUTE_KEYS,
+  ROUTE_PATHS,
+  type ProtectedRouteKey,
+} from '@vibe/core/config/routePaths'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { RouteGuard } from './auth/RouteGuard'
 import { NOT_FOUND_META, ROUTE_META } from './config/routeMeta'
 import { LayoutMobile } from './widgets/layout/main-layout/ui/LayoutMobile'
 import { RouteError } from './shared/RouteError'
 import { ScreenLoading } from './shared/ScreenLoading'
-import { LoginPageMobile } from './pages/auth/LoginPage.mobile'
+
+// 로그인 화면은 로그인한 채 여는 일이 대부분이라 첫 JS에서 뺀다(초기 로드 기준선 유지, PR-2).
+// 처음 오는 사용자만 이 작은 청크를 한 번 더 받는다
+const LoginPageMobile = lazy(() =>
+  import('./pages/auth/LoginPage.mobile').then((m) => ({ default: m.LoginPageMobile }))
+)
+
+// 이용약관·개인정보 처리방침: 로그인 없이 열리는 공개 문서(보호 라우트 밖)
+const LegalDocPageMobile = lazy(() =>
+  import('./pages/legal/LegalDocPage.mobile').then((m) => ({ default: m.LegalDocPageMobile }))
+)
 
 const NotFoundPageMobile = lazy(() =>
   import('./pages/common/NotFoundPage.mobile').then((m) => ({ default: m.NotFoundPageMobile }))
 )
 
-// 첫 화면(로그인)과 레이아웃·인증 가드는 정적으로, 나머지 화면은 React.lazy로 나눈다(결정 12).
+// 레이아웃·인증 가드는 정적으로, 나머지 화면은 React.lazy로 나눈다(결정 12). 로그인도 lazy(PR-2).
 // xlsx(가져오기·내보내기)와 recharts(대시보드·통계)는 해당 화면이 열릴 때 내려받는다
 const LedgersPageMobile = lazy(() =>
   import('./pages/ledgers/LedgersPage.mobile').then((m) => ({ default: m.LedgersPageMobile }))
@@ -94,7 +110,7 @@ const TransactionSearchPageMobile = lazy(() =>
 )
 
 // 경로는 @vibe/core의 ROUTE_PATHS를 두 셸이 공유한다. 키가 하나라도 빠지면 컴파일 오류가 난다
-const screens: Record<RouteKey, React.ReactElement> = {
+const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   ledgers: (
     <Suspense fallback={<ScreenLoading />}>
       <LedgersPageMobile />
@@ -203,7 +219,24 @@ const screens: Record<RouteKey, React.ReactElement> = {
 }
 
 export const router = createBrowserRouter([
-  { path: LOGIN_PATH, errorElement: <RouteError />, element: <LoginPageMobile /> },
+  {
+    path: LOGIN_PATH,
+    errorElement: <RouteError />,
+    element: (
+      <Suspense fallback={<ScreenLoading />}>
+        <LoginPageMobile />
+      </Suspense>
+    ),
+  },
+  ...PUBLIC_ROUTE_KEYS.map((key) => ({
+    path: `/${ROUTE_PATHS[key]}`,
+    errorElement: <RouteError />,
+    element: (
+      <Suspense fallback={<ScreenLoading />}>
+        <LegalDocPageMobile docKey={key} />
+      </Suspense>
+    ),
+  })),
   {
     path: '/',
     errorElement: <RouteError />,
@@ -215,7 +248,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to={HOME_REDIRECT} replace /> },
       // 권한 가드는 라우트마다 ROUTE_META.require로 건다. handle은 앱 바·탭 바가 읽는다
-      ...(Object.keys(screens) as RouteKey[]).map((key) => ({
+      ...(Object.keys(screens) as ProtectedRouteKey[]).map((key) => ({
         path: ROUTE_PATHS[key],
         handle: { routeKey: key, ...ROUTE_META[key] },
         element: <RouteGuard require={ROUTE_META[key].require}>{screens[key]}</RouteGuard>,
