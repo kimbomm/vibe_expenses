@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useSwipeable } from 'react-swipeable'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { Card } from '@vibe/ui-desktop/card'
 import { Button } from '@vibe/ui-desktop/button'
 import { Select } from '@vibe/ui-desktop/select'
@@ -23,6 +23,10 @@ import { useTransactionStore } from '@vibe/core/entities/transaction/model/store
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { formatCurrency, formatDateString } from '@vibe/core/lib/utils'
+import {
+  monthKeyToDate,
+  parseTransactionsRouteState,
+} from '@vibe/core/config/transactionsRouteState'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import { cn } from '@vibe/core/lib/utils'
 import { CalendarViewMobile as CalendarView } from '../../widgets/transaction-calendar/ui/CalendarView.mobile'
@@ -34,7 +38,13 @@ import { daySwipeDelta } from '../../config/swipeNavigation'
 
 export function TransactionsPageMobile() {
   const { ledgerId } = useParams()
-  const [currentMonth, setCurrentMonth] = useState(new Date())
+  // 홈의 "많이 쓴 곳"에서 넘어오면 월과 카테고리 이름만 state로 받는다(PR-5에서 내역 화면을 다시 만들 때 이어받는다)
+  const location = useLocation()
+  const [routeState] = useState(() => parseTransactionsRouteState(location.state))
+  const [currentMonth, setCurrentMonth] = useState(
+    () => monthKeyToDate(routeState.month) ?? new Date()
+  )
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(routeState.category ?? null)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
@@ -138,9 +148,11 @@ export function TransactionsPageMobile() {
       // 작성자 필터 적용
       const userMatch = selectedUserId === null || t.createdBy === selectedUserId
 
-      return monthMatch && userMatch
+      const categoryMatch = categoryFilter === null || t.category1 === categoryFilter
+
+      return monthMatch && userMatch && categoryMatch
     })
-  }, [ledgerId, currentMonth, storeTransactions, selectedUserId])
+  }, [ledgerId, currentMonth, storeTransactions, selectedUserId, categoryFilter])
 
   // 선택된 날짜의 거래 목록 (날짜 클릭 시)
   const transactions = useMemo(() => {
@@ -226,6 +238,19 @@ export function TransactionsPageMobile() {
           </Button>
         </div>
       </div>
+
+      {categoryFilter ? (
+        <div>
+          <button
+            type="button"
+            onClick={() => setCategoryFilter(null)}
+            className="inline-flex h-11 items-center gap-1.5 rounded-full border border-primary bg-primary/10 px-3.5 text-sm font-bold text-primary-ink"
+          >
+            {categoryFilter}
+            <span className="font-normal text-muted-foreground">필터 해제</span>
+          </button>
+        </div>
+      ) : null}
 
       {/* 작성자 필터 */}
       {currentLedger && filterMembers.length > 0 && (
