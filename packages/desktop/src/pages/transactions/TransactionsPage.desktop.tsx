@@ -46,7 +46,6 @@ import {
   type TransactionDrawerRequest,
 } from '../../features/transaction-create/model/transactionDrawerStore'
 import { openTransactionDetail } from '../../features/transaction-detail/model/transactionDetailStore'
-import { invalidateSearchMonthCache } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import { ImportTransactionModalDesktop as ImportTransactionModal } from '../../features/transaction-import/ui/desktop/ImportTransactionModalDesktop'
 import { ExportTransactionModalDesktop as ExportTransactionModal } from '../../features/transaction-export/ui/desktop/ExportTransactionModalDesktop'
 import { CalendarViewDesktop as CalendarView } from '../../widgets/transaction-calendar/ui/CalendarView.desktop'
@@ -187,7 +186,6 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
     setDeleting(true)
     try {
       await deleteTransaction(deleteTarget.id)
-      invalidateSearchMonthCache()
       setDeleteTarget(null)
       showToast('삭제했어요')
     } catch {
@@ -444,15 +442,7 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
         </section>
       </div>
 
-      <ImportTransactionModal
-        open={importOpen}
-        onOpenChange={(open) => {
-          setImportOpen(open)
-          // 가져온 거래가 검색 결과에도 보이도록 검색 캐시를 비운다
-          if (!open) invalidateSearchMonthCache()
-        }}
-        ledgerId={ledgerId}
-      />
+      <ImportTransactionModal open={importOpen} onOpenChange={setImportOpen} ledgerId={ledgerId} />
       <ExportTransactionModal open={exportOpen} onOpenChange={setExportOpen} ledgerId={ledgerId} />
       <ConfirmDialog
         open={deleteTarget !== null}

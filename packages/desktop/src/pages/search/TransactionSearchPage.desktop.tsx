@@ -12,10 +12,7 @@ import type { Transaction } from '@vibe/core/types'
 import { formatWon } from '../../shared/formatWon'
 import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
 import type { TransactionFilter } from '@vibe/core/features/transaction-search/lib/filterTransactions'
-import {
-  monthKeyOf,
-  type SearchPeriodKind,
-} from '@vibe/core/features/transaction-search/lib/searchPeriod'
+import { type SearchPeriodKind } from '@vibe/core/features/transaction-search/lib/searchPeriod'
 import { useTransactionSearch } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import { useSearchQueryStore } from '../../features/transaction-search/model/searchQueryStore'
 import { openTransactionDetail } from '../../features/transaction-detail/model/transactionDetailStore'
@@ -92,20 +89,8 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
   const shown = results.slice(0, visibleCount)
   const showAuthor = (members?.length ?? 0) > 1
 
-  // 수정·삭제 뒤에는 영향받는 달만 다시 읽는다
-  const afterChange =
-    (tx: Transaction) =>
-    (savedDate?: Date): void =>
-      search.invalidateMonths(
-        [monthKeyOf(tx.date), savedDate ? monthKeyOf(savedDate) : ''].filter(Boolean)
-      )
-  const openDetail = (transaction: Transaction) =>
-    openTransactionDetail({
-      ledgerId,
-      transaction,
-      onSaved: (savedDate) => afterChange(transaction)(savedDate),
-      onDeleted: () => afterChange(transaction)(),
-    })
+  // 수정·삭제·복사는 스토어 쓰기 revision이 바뀌어 core 훅이 영향받은 달을 자동으로 다시 읽는다
+  const openDetail = (transaction: Transaction) => openTransactionDetail({ ledgerId, transaction })
 
   const clearAll = () => {
     search.clearAll()

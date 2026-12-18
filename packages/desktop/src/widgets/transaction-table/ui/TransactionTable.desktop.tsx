@@ -15,7 +15,10 @@ function Highlighted({ text, query }: { text: string; query?: string }) {
     <>
       {splitByQuery(text, query).map((part, i) =>
         part.match ? (
-          <mark key={i} className="rounded-sm bg-primary/20 text-foreground">
+          <mark
+            key={i}
+            className="rounded-sm bg-primary/25 text-foreground underline decoration-primary decoration-2 underline-offset-2"
+          >
             {part.text}
           </mark>
         ) : (
