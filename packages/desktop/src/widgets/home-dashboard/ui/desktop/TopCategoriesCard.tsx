@@ -61,8 +61,11 @@ export function TopCategoriesCard({
                       'block h-full rounded-full',
                       getCategoryColor(item.category).bgClass
                     )}
-                    style={{ width: `${Math.max(Math.round(item.share * 100), 2)}%` }}
+                    style={{ width: `${item.share * 100}%`, minWidth: 4 }}
                   />
+                </span>
+                <span className="w-10 shrink-0 text-right text-caption text-muted-foreground tabular-nums">
+                  {Math.round(item.share * 100)}%
                 </span>
                 <span className="w-28 shrink-0 text-right text-label tabular-nums">
                   {formatWon(item.amount)}
