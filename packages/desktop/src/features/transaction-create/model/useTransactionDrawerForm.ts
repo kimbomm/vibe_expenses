@@ -20,6 +20,7 @@ import {
   hasCategory,
   resolveLastPayment,
   resolveRecentCategories,
+  toCopyDraft,
 } from '../lib/transactionDraft'
 import type { TransactionDrawerRequest } from './transactionDrawerStore'
 
@@ -37,7 +38,7 @@ function withCurrent(options: string[], current: string): string[] {
 
 function initialDraftOf(request: TransactionDrawerRequest): TransactionDraft {
   if (request.transaction) return draftFromTransaction(request.transaction)
-  if (request.template) return draftFromTransaction(request.template)
+  if (request.template) return toCopyDraft(draftFromTransaction(request.template))
   return createEmptyDraft({ date: request.date ?? new Date() })
 }
 
@@ -221,9 +222,10 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
   const copyAsNew = () => {
     setOriginal(undefined)
     setUseLastPayment(false)
+    const copy = toCopyDraft(current)
     setTouched(true)
-    setDraft(current)
-    setBaseline(current)
+    setDraft(copy)
+    setBaseline(copy)
     setErrors({})
     setFocusAmountSignal((n) => n + 1)
   }

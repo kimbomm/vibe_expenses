@@ -80,3 +80,8 @@ export function buildRecordMeta(
   const base = `${nameOf(tx.createdBy)} 작성 · ${formatDateString(tx.createdAt, 'M월 d일')}`
   return tx.updatedBy ? `${base} · 마지막 수정 ${nameOf(tx.updatedBy)}` : base
 }
+
+/** 복사해서 새로 입력할 초안. 날짜만 오늘로 바꾸고 나머지 값은 그대로 둔다 */
+export function toCopyDraft(draft: TransactionDraft, today: Date = new Date()): TransactionDraft {
+  return { ...draft, date: toDateKey(today) }
+}

@@ -5,6 +5,7 @@ import {
   parseMonthFromTransactionId,
   resolveLastPayment,
   resolveRecentCategories,
+  toCopyDraft,
 } from '../../packages/desktop/src/features/transaction-create/lib/transactionDraft'
 import { draftFromTransaction, encodeRecentCategory } from '@vibe/core/lib/utils/transactionDraft'
 import { resolveMemberName } from '@vibe/core/lib/utils/memberName'
@@ -115,5 +116,14 @@ describe('buildRecordMeta', () => {
     expect(buildRecordMeta(tx, (id) => resolveMemberName(undefined, id))).toBe(
       '멤버 작성 · 12월 15일 · 마지막 수정 멤버'
     )
+  })
+})
+
+describe('toCopyDraft', () => {
+  it('날짜만 오늘로 바꾸고 나머지 값은 그대로 둔다', () => {
+    const draft = draftFromTransaction(tx)
+    const copy = toCopyDraft(draft, new Date(2026, 11, 18, 8))
+    expect(copy.date).toBe('2026-12-18')
+    expect({ ...copy, date: draft.date }).toEqual(draft)
   })
 })
