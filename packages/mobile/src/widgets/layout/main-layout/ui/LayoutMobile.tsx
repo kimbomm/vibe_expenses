@@ -151,7 +151,7 @@ export function LayoutMobile() {
           : 'flex min-h-dvh flex-col bg-background'
       }
     >
-      {isRootBar ? (
+      {handle.customBar ? null : isRootBar ? (
         <AppBar
           variant="root"
           title={handle.kind === 'tab' ? (currentLedger?.name ?? '한지갑') : handle.title}
