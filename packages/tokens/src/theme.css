@@ -30,6 +30,8 @@
     --expense: #dc2626; /* 초과·오류 글자 */
     --warning: #b45309; /* 조회 전용·예산 80% */
     --warning-soft: #fffbeb;
+    --hero-expense: #f87171; /* hero 위 초과 글자·막대(5.9:1). 라이트·다크 같은 값, hero 안에서만 */
+    --hero-income: #4ade80; /* hero 위 수입 글자(9.4:1). 라이트·다크 같은 값, hero 안에서만 */
     --ad-bg: #f8fafc; /* 광고 지면 */
     --scrim: rgb(2 8 23 / 0.45);
     --chart-1: #4170e6;
@@ -110,6 +112,8 @@
   /* 3-0 신규 색: bg-income, text-expense, bg-hero, bg-scrim, fill-chart-1 ... */
   --color-primary-bright: var(--primary-bright);
   --color-hero: var(--hero);
+  --color-hero-expense: var(--hero-expense);
+  --color-hero-income: var(--hero-income);
   --color-income: var(--income);
   --color-expense: var(--expense);
   --color-warning: var(--warning);
