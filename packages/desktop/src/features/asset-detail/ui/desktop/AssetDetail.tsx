@@ -108,8 +108,8 @@ export function AssetDetail({
 }: AssetDetailProps) {
   const detail = useAssetDetail(ledgerId, assetId)
   const liability = detail.isLiability
-  // 옛 데이터의 비활성 자산은 목록·합계처럼 상세에서도 없는 것으로 본다
-  const asset = detail.asset?.isActive ? detail.asset : undefined
+  // 옛 데이터의 비활성 자산은 core가 없는 것으로 돌려준다
+  const asset = detail.asset
   const nameOf = useLedgerMemberName(ledgerId)
   const deleteAsset = useAssetStore((s) => s.deleteAsset)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -130,7 +130,7 @@ export function AssetDetail({
     }
   }
 
-  const title = asset ? detail.displayName || '이름을 읽을 수 없어요' : '자산 상세'
+  const title = asset ? detail.displayName : '자산 상세'
 
   const body = asset ? (
     <>
@@ -197,7 +197,7 @@ export function AssetDetail({
       open={confirmDelete}
       onOpenChange={setConfirmDelete}
       title={
-        detail.displayName ? `'${detail.displayName}'을(를) 삭제할까요?` : '이 자산을 삭제할까요?'
+        detail.nameReadable ? `'${detail.displayName}'을(를) 삭제할까요?` : '이 자산을 삭제할까요?'
       }
       description="자산이 목록과 순자산에서 사라지고 되돌릴 수 없어요."
       confirmLabel="삭제"

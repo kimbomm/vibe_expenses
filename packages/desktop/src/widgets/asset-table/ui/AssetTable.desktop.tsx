@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react'
-import { readableAssetText } from '@vibe/core/entities/asset/lib/assetHistory'
+import { assetDisplayName } from '@vibe/core/entities/asset/lib/assetHistory'
 import { cn } from '@vibe/core/lib/utils'
 import { formatDateString } from '@vibe/core/lib/utils/format'
 import type { Asset } from '@vibe/core/types'
@@ -12,8 +12,6 @@ interface AssetTableProps {
   selectedId: string | null
   onOpen: (asset: Asset) => void
 }
-
-const UNREADABLE_NAME = '이름을 읽을 수 없어요'
 
 const TH =
   'h-9 px-3 text-left text-caption font-medium whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4'
@@ -117,7 +115,7 @@ function GroupRows({
         const kind = `${asset.category1} · ${asset.category2}`
         const selected = selectedId === asset.id
         // 복호화에 실패한 이름(암호문)은 화면·aria-label·title 어디에도 내지 않는다
-        const name = readableAssetText(asset.name) || UNREADABLE_NAME
+        const name = assetDisplayName(asset.name)
         return (
           <tr
             key={asset.id}
