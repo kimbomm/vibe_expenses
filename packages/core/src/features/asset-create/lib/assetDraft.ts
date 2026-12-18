@@ -1,4 +1,5 @@
 import type { Asset } from '../../../entities/asset/model/types'
+import { readableAssetText } from '../../../entities/asset/lib/assetHistory'
 import { MAX_TRANSACTION_AMOUNT } from '../../../lib/utils/amountInput'
 
 /**
@@ -25,15 +26,16 @@ export function createEmptyAssetDraft(): AssetDraft {
 
 /**
  * 기존 자산(수정)으로 초안을 만든다. 옛 데이터에 음수 잔액이 있어도 부호를 떼어 보여 준다
- * (자산 화면은 부채 여부를 종류로 판단하고 금액은 절댓값으로 다룬다)
+ * (자산 화면은 부채 여부를 종류로 판단하고 금액은 절댓값으로 다룬다).
+ * 복호화되지 못한 이름·메모(암호문)는 빈 칸으로 둔다(D4). 이름은 필수라 새로 입력해야 저장된다
  */
 export function draftFromAsset(asset: Asset): AssetDraft {
   return {
-    name: asset.name,
+    name: readableAssetText(asset.name),
     category1: asset.category1,
     category2: asset.category2,
     balance: Math.min(Math.abs(Number(asset.balance) || 0), MAX_ASSET_BALANCE),
-    memo: asset.memo ?? '',
+    memo: readableAssetText(asset.memo),
   }
 }
 
@@ -96,13 +98,15 @@ export function draftToNewAsset(ledgerId: string, draft: AssetDraft) {
  * 수정할 값(updateAsset). 이름·종류·메모는 그대로 넘기고(store가 바뀐 필드만 골라 저장한다),
  * 잔액은 현재 값과 **절댓값이 같으면 넘기지 않는다** — 옛 데이터의 음수 잔액을 부호만 달리 저장해
  * 변동 이력이 생기는 것을 막는다. 금액이 바뀌면 입력한 양수 그대로 저장한다.
+ * 저장된 메모가 복호화되지 못했고(암호문) 사용자가 메모 칸을 비운 채면 memo를 넘기지 않아
+ * 원래 값을 지우지 않는다(메모를 새로 쓰면 그 값으로 덮는다). 이름은 검증에서 비어 있을 수 없다.
  */
 export function draftToAssetUpdate(asset: Asset, draft: AssetDraft) {
   const updates: {
     name: string
     category1: string
     category2: string
-    memo: string
+    memo?: string
     balance?: number
   } = {
     name: draft.name.trim(),
@@ -111,5 +115,6 @@ export function draftToAssetUpdate(asset: Asset, draft: AssetDraft) {
     memo: draft.memo.trim(),
   }
   if (Math.abs(Number(asset.balance) || 0) !== draft.balance) updates.balance = draft.balance
+  if (asset.memo && !readableAssetText(asset.memo) && !draft.memo.trim()) delete updates.memo
   return updates
 }

@@ -26,6 +26,14 @@ function readableAmount(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
+/** 이름이 복호화되지 못했을 때 화면에 보이는 문구. 두 셸이 함께 쓴다 */
+export const UNREADABLE_ASSET_NAME = '이름을 읽을 수 없어요'
+
+/** 화면에 낼 자산 이름. 암호문이거나 비어 있으면 안내 문구 */
+export function assetDisplayName(name: string | null | undefined): string {
+  return readableAssetText(name) || UNREADABLE_ASSET_NAME
+}
+
 export interface AssetHistoryItem {
   id: string
   type: AssetLogType
