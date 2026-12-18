@@ -12,6 +12,8 @@ export interface MonthRef {
 export interface MonthSummary {
   income: number
   expense: number
+  incomeCount: number
+  expenseCount: number
   /** 수입 - 지출 */
   net: number
   /** 수입 대비 지출 비율(0 이상, 반올림). 수입이 없으면 null */
@@ -66,13 +68,22 @@ export function filterByMonth(transactions: Transaction[], { year, month }: Mont
 export function summarizeMonth(monthTransactions: Transaction[]): MonthSummary {
   let income = 0
   let expense = 0
+  let incomeCount = 0
+  let expenseCount = 0
   for (const t of monthTransactions) {
-    if (t.type === 'income') income += t.amount
-    else if (t.type === 'expense') expense += t.amount
+    if (t.type === 'income') {
+      income += t.amount
+      incomeCount += 1
+    } else if (t.type === 'expense') {
+      expense += t.amount
+      expenseCount += 1
+    }
   }
   return {
     income,
     expense,
+    incomeCount,
+    expenseCount,
     net: income - expense,
     spentPercent: income > 0 ? Math.round((expense / income) * 100) : null,
     overspent: expense > income,

@@ -77,7 +77,13 @@ describe('summarizeMonth', () => {
       tx({ type: 'income', amount: 3_200_000 }),
       tx({ type: 'expense', amount: 1_280_000 }),
     ])
-    expect(s).toMatchObject({ income: 3_200_000, expense: 1_280_000, net: 1_920_000 })
+    expect(s).toMatchObject({
+      income: 3_200_000,
+      expense: 1_280_000,
+      net: 1_920_000,
+      incomeCount: 1,
+      expenseCount: 1,
+    })
     expect(s.spentPercent).toBe(40)
     expect(s.overspent).toBe(false)
   })

@@ -18,6 +18,25 @@ import {
   type TopCategory,
 } from './dashboardSummary'
 
+/** 같은 조회가 이미 진행 중이면(StrictMode 이중 실행 등) 끝날 때까지 기다린다 */
+function waitUntilIdle(
+  store: {
+    getState: () => { loading: Record<string, boolean> }
+    subscribe: (listener: (state: { loading: Record<string, boolean> }) => void) => () => void
+  },
+  loadingKey: string
+): Promise<void> {
+  if (!store.getState().loading[loadingKey]) return Promise.resolve()
+  return new Promise((resolve) => {
+    const unsubscribe = store.subscribe((state) => {
+      if (!state.loading[loadingKey]) {
+        unsubscribe()
+        resolve()
+      }
+    })
+  })
+}
+
 const EMPTY_TRANSACTIONS: Transaction[] = []
 const EMPTY_ASSETS: Asset[] = []
 
@@ -70,11 +89,14 @@ export function useHomeDashboard(ledgerId: string | undefined, month: MonthRef):
   useEffect(() => {
     if (!ledgerId || !encryptionKey) return
     let cancelled = false
-    fetchTransactionsByMonth(ledgerId, month.year, month.month).then(() => {
-      if (cancelled) return
-      // 스토어는 실패해도 throw하지 않고 error에 넣는다. 시작할 때 null로 비우므로 남아 있으면 실패
-      setTxResult({ key: monthKey, ok: useTransactionStore.getState().error === null })
-    })
+    const loadingKey = `${ledgerId}_${month.year}-${month.month}`
+    fetchTransactionsByMonth(ledgerId, month.year, month.month)
+      .then(() => waitUntilIdle(useTransactionStore, loadingKey))
+      .then(() => {
+        if (cancelled) return
+        // 스토어는 실패해도 throw하지 않고 error에 넣는다. 시작할 때 null로 비우므로 남아 있으면 실패
+        setTxResult({ key: monthKey, ok: useTransactionStore.getState().error === null })
+      })
     return () => {
       cancelled = true
     }
@@ -92,13 +114,15 @@ export function useHomeDashboard(ledgerId: string | undefined, month: MonthRef):
   useEffect(() => {
     if (!ledgerId || !encryptionKey || assetsCached) return
     let cancelled = false
-    fetchAssets(ledgerId).then(() => {
-      if (cancelled) return
-      setAssetResult({
-        key: ledgerId,
-        ok: useAssetStore.getState().lastFetched[ledgerId] !== undefined,
+    fetchAssets(ledgerId)
+      .then(() => waitUntilIdle(useAssetStore, `assets_${ledgerId}`))
+      .then(() => {
+        if (cancelled) return
+        setAssetResult({
+          key: ledgerId,
+          ok: useAssetStore.getState().lastFetched[ledgerId] !== undefined,
+        })
       })
-    })
     return () => {
       cancelled = true
     }
@@ -120,10 +144,10 @@ export function useHomeDashboard(ledgerId: string | undefined, month: MonthRef):
   )
 
   const status: HomeLoadStatus =
-    txResult?.key !== monthKey ? 'loading' : txResult.ok ? 'ready' : 'error'
+    txResult === null || txResult.key !== monthKey ? 'loading' : txResult.ok ? 'ready' : 'error'
   const assetStatus: HomeLoadStatus = assetsCached
     ? 'ready'
-    : assetResult?.key === ledgerId && !assetResult.ok
+    : assetResult !== null && assetResult.key === ledgerId && !assetResult.ok
       ? 'error'
       : 'loading'
 
