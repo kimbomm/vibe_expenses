@@ -9,6 +9,8 @@ import { useSidebarCollapsed } from '../../model/useSidebarCollapsed'
 import { useCurrentLedger } from '../../model/useCurrentLedger'
 import { useGlobalShortcuts } from '../../model/useGlobalShortcuts'
 import { TransactionDrawerHost } from '../../../../features/transaction-create/ui/desktop/TransactionDrawerHost'
+import { TransactionDetailHost } from '../../../../features/transaction-detail/ui/desktop/TransactionDetailHost'
+import { useTransactionDetailStore } from '../../../../features/transaction-detail/model/transactionDetailStore'
 import {
   openTransactionDrawer,
   useTransactionDrawerStore,
@@ -29,7 +31,9 @@ export function LayoutDesktop() {
 
   // 로그아웃 등으로 셸이 내려가면 열려 있던 입력 요청도 지운다(다음 로그인에 되살아나지 않게)
   const closeDrawer = useTransactionDrawerStore((s) => s.close)
+  const closeDetail = useTransactionDetailStore((s) => s.close)
   useEffect(() => closeDrawer, [closeDrawer])
+  useEffect(() => closeDetail, [closeDetail])
 
   useGlobalShortcuts({
     onHelp: () => setShortcutsOpen(true),
@@ -79,6 +83,7 @@ export function LayoutDesktop() {
           <ShortcutHelp onOpenChange={setShortcutsOpen} canEdit={canEdit} />
         </Suspense>
       ) : null}
+      <TransactionDetailHost />
       <TransactionDrawerHost />
       <ToastHost />
     </div>

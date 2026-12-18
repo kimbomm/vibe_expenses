@@ -16,8 +16,8 @@ interface RecentTransactionsCardProps {
   nameOf: (userId: string | undefined | null) => string
   onOpenAll: () => void
   onAdd: () => void
-  /** 수정 가능한 사람(owner·editor)만 넘긴다 */
-  onEdit?: (transaction: Transaction) => void
+  /** 행을 누르면 거래 상세를 연다(viewer도 읽기 전용으로 볼 수 있다) */
+  onOpen?: (transaction: Transaction) => void
 }
 
 const ROW_COUNT = 3
@@ -46,7 +46,7 @@ export function RecentTransactionsCard({
   nameOf,
   onOpenAll,
   onAdd,
-  onEdit,
+  onOpen,
 }: RecentTransactionsCardProps) {
   return (
     <HomeCard title="최근 거래" action={{ label: '거래 내역으로', onClick: onOpenAll }}>
@@ -112,18 +112,18 @@ export function RecentTransactionsCard({
                 : transactions.map((t) => (
                     <tr
                       key={t.id}
-                      onClick={onEdit ? () => onEdit(t) : undefined}
+                      onClick={onOpen ? () => onOpen(t) : undefined}
                       className={cn(
                         ROW_H,
                         'border-b last:border-b-0',
-                        onEdit && 'cursor-pointer hover:bg-accent'
+                        onOpen && 'cursor-pointer hover:bg-accent'
                       )}
                     >
                       <td className={cn(TD, 'text-label whitespace-nowrap text-muted-foreground')}>
                         {format(t.date, 'MM.dd')}
                       </td>
                       <td className={cn(TD, 'text-body-d')}>
-                        {onEdit ? (
+                        {onOpen ? (
                           <button
                             type="button"
                             className="block max-w-full truncate rounded text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"

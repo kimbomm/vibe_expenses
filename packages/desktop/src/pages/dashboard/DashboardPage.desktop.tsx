@@ -12,6 +12,7 @@ import { useNetWorthSummary } from '@vibe/core/features/home-summary/model/useNe
 import type { TransactionsRouteState } from '@vibe/core/config/transactionsRouteState'
 import type { Transaction } from '@vibe/core/types'
 import { openTransactionDrawer } from '../../features/transaction-create/model/transactionDrawerStore'
+import { openTransactionDetail } from '../../features/transaction-detail/model/transactionDetailStore'
 import { HomeSummaryCards } from '../../widgets/home-dashboard/ui/desktop/HomeSummaryCards'
 import { TopCategoriesCard } from '../../widgets/home-dashboard/ui/desktop/TopCategoriesCard'
 import { NetWorthCard } from '../../widgets/home-dashboard/ui/desktop/NetWorthCard'
@@ -57,8 +58,9 @@ export function DashboardPageDesktop() {
   const showInviteNotice = isOwner && (currentLedger?.members.length ?? 0) <= 1
 
   const openAdd = () => openTransactionDrawer({ ledgerId, onSaved: handleSaved })
-  const openEdit = (transaction: Transaction) =>
-    openTransactionDrawer({ ledgerId, transaction, onSaved: handleSaved })
+  // 행을 누르면 상세 드로어(내역 화면과 같다). 수정·복사·삭제는 상세 안에서 한다
+  const openDetail = (transaction: Transaction) =>
+    openTransactionDetail({ ledgerId, transaction, onSaved: handleSaved })
   // 라우터 state에는 카테고리 이름과 월만 담는다(금액·내역 등 복호화한 값은 넣지 않는다)
   const openCategory = (category: string) =>
     navigate(ROUTES.transactions({ ledgerId }), {
@@ -165,7 +167,7 @@ export function DashboardPageDesktop() {
         nameOf={nameOf}
         onOpenAll={() => navigate(ROUTES.transactions({ ledgerId }))}
         onAdd={openAdd}
-        onEdit={canEdit ? openEdit : undefined}
+        onOpen={openDetail}
       />
     </div>
   )
