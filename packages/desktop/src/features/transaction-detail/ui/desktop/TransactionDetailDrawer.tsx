@@ -11,7 +11,7 @@ import { formatDateString } from '@vibe/core/lib/utils/format'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import { formatWon } from '../../../../shared/formatWon'
 import { openTransactionDrawer } from '../../../transaction-create/model/transactionDrawerStore'
-import { invalidateSearchCache } from '../../../transaction-search/model/searchCache'
+import { invalidateSearchMonthCache } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import type { TransactionDetailRequest } from '../../model/transactionDetailStore'
 
 interface TransactionDetailDrawerProps {
@@ -63,7 +63,7 @@ export default function TransactionDetailDrawer({
     setDeleting(true)
     try {
       await deleteTransaction(tx.id)
-      invalidateSearchCache()
+      invalidateSearchMonthCache()
       onClose()
       request.onDeleted?.()
       showToast('삭제했어요')

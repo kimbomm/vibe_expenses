@@ -1,17 +1,14 @@
 import { useMemo } from 'react'
 import { eachDayOfInterval, endOfMonth, format, getDay, isSameDay, startOfMonth } from 'date-fns'
 import { cn } from '@vibe/core/lib/utils'
-import {
-  compactWon,
-  dateKeyOf,
-  type TransactionTotals,
-} from '../../../features/transaction-list/lib/transactionFilters'
+import { dayKey, type DaySummary } from '@vibe/core/features/transaction-history/lib/dayGroups'
+import { compactWon } from '../../../shared/compactWon'
 
 interface CalendarViewProps {
   /** 보여 줄 달(그 달의 아무 날짜) */
   month: Date
   /** 'yyyy-MM-dd' → 그날 수입·지출 합계 */
-  totals: Map<string, TransactionTotals>
+  totals: Map<string, DaySummary>
   selectedDate: Date | null
   /** 이미 고른 날짜를 다시 누르면 선택을 풀도록 같은 날짜를 그대로 넘긴다 */
   onSelectDate: (date: Date) => void
@@ -58,7 +55,7 @@ export function CalendarViewDesktop({
           <div key={`lead-${i}`} className="h-16" aria-hidden="true" />
         ))}
         {days.map((day) => {
-          const summary = totals.get(dateKeyOf(day))
+          const summary = totals.get(dayKey(day))
           const isToday = isSameDay(day, today)
           const isSelected = selectedDate !== null && isSameDay(day, selectedDate)
           const label = [

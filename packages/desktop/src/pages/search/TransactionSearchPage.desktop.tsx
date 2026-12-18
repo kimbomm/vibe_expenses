@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
@@ -10,17 +10,13 @@ import { useCategories } from '@vibe/core/hooks/useCategories'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
 import type { Transaction } from '@vibe/core/types'
 import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
+import type { TransactionFilter } from '@vibe/core/features/transaction-search/lib/filterTransactions'
 import {
-  EMPTY_FILTER,
-  countActiveFilters,
-  filterTransactions,
-  sortByDateDesc,
-  type TransactionFilter,
-} from '../../features/transaction-list/lib/transactionFilters'
-import { monthKeyOf, type SearchPeriod } from '../../features/transaction-search/lib/searchPeriod'
+  monthKeyOf,
+  type SearchPeriodKind,
+} from '@vibe/core/features/transaction-search/lib/searchPeriod'
+import { useTransactionSearch } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import { useSearchQueryStore } from '../../features/transaction-search/model/searchQueryStore'
-import { useTransactionSearch } from '../../features/transaction-search/model/useTransactionSearch'
-import { invalidateSearchCache } from '../../features/transaction-search/model/searchCache'
 import { openTransactionDetail } from '../../features/transaction-detail/model/transactionDetailStore'
 import {
   TransactionTable,
@@ -29,9 +25,7 @@ import {
 
 const PAGE_SIZE = 100
 
-type PeriodChip = 'recent3' | 'recent12' | 'custom'
-
-const PERIOD_CHIPS: { value: PeriodChip; label: string }[] = [
+const PERIOD_CHIPS: { value: SearchPeriodKind; label: string }[] = [
   { value: 'recent3', label: '최근 3개월' },
   { value: 'recent12', label: '최근 12개월' },
   { value: 'custom', label: '직접 선택' },
@@ -68,20 +62,14 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
   const members = useLedgerStore((state) => state.ledgers.find((l) => l.id === ledgerId)?.members)
   const wide = useMediaQuery(WIDE_QUERY)
 
-  const [chip, setChip] = useState<PeriodChip>('recent3')
-  const [customStart, setCustomStart] = useState(() => {
-    const now = new Date()
-    return monthKeyOf(new Date(now.getFullYear(), now.getMonth() - 2, 1))
-  })
-  const [customEnd, setCustomEnd] = useState(() => monthKeyOf(new Date()))
-  const [filter, setFilter] = useState<TransactionFilter>(EMPTY_FILTER)
   const [expanded, setExpanded] = useState<{ key: string; count: number } | null>(null)
 
-  const period: SearchPeriod =
-    chip === 'custom'
-      ? { kind: 'custom', start: customStart, end: customEnd }
-      : { kind: 'recent', months: chip === 'recent3' ? 3 : 12 }
-  const search = useTransactionSearch(ledgerId, period)
+  // 기간(칩)·필터·월별 조회와 캐시는 core 훅이 맡는다. 상단 바 검색어는 입력 중 서버 요청 없이 그대로 넘긴다
+  const search = useTransactionSearch(ledgerId)
+  const { filter, period, setQuery: applyQuery } = search
+  useEffect(() => {
+    applyQuery(query)
+  }, [query, applyQuery])
 
   const { getExpenseCategory1List, getIncomeCategory1List, getPaymentMethod1List } =
     useCategories(ledgerId)
@@ -95,34 +83,31 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
         : Array.from(new Set([...expenseCategories, ...incomeCategories]))
   const paymentOptions = getPaymentMethod1List()
 
-  const hasCondition = query.trim() !== '' || countActiveFilters(filter) > 0
-  const results = useMemo(
-    () =>
-      hasCondition
-        ? sortByDateDesc(filterTransactions(search.transactions, { ...filter, query }))
-        : [],
-    [hasCondition, search.transactions, filter, query]
-  )
+  const hasCondition = query.trim() !== '' || search.activeFilterCount > 0
+  const results = hasCondition ? search.results : []
   // 조건이 바뀌면 처음 100건부터 다시 보인다
-  const conditionKey = JSON.stringify([query, filter, chip, customStart, customEnd])
+  const conditionKey = JSON.stringify([filter, period])
   const visibleCount = expanded && expanded.key === conditionKey ? expanded.count : PAGE_SIZE
   const shown = results.slice(0, visibleCount)
   const showAuthor = (members?.length ?? 0) > 1
 
-  const refreshAfterChange = () => {
-    invalidateSearchCache()
-    search.retry()
-  }
+  // 수정·삭제 뒤에는 영향받는 달만 다시 읽는다
+  const afterChange =
+    (tx: Transaction) =>
+    (savedDate?: Date): void =>
+      search.invalidateMonths(
+        [monthKeyOf(tx.date), savedDate ? monthKeyOf(savedDate) : ''].filter(Boolean)
+      )
   const openDetail = (transaction: Transaction) =>
     openTransactionDetail({
       ledgerId,
       transaction,
-      onSaved: refreshAfterChange,
-      onDeleted: refreshAfterChange,
+      onSaved: (savedDate) => afterChange(transaction)(savedDate),
+      onDeleted: () => afterChange(transaction)(),
     })
 
   const clearAll = () => {
-    setFilter(EMPTY_FILTER)
+    search.clearAll()
     setQuery('')
   }
 
@@ -204,30 +189,32 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
         {PERIOD_CHIPS.map((option) => (
           <ChoiceChip
             key={option.value}
-            selected={chip === option.value}
-            onClick={() => setChip(option.value)}
+            selected={period.kind === option.value}
+            onClick={() => search.setPeriodKind(option.value)}
           >
             {option.label}
           </ChoiceChip>
         ))}
-        {chip === 'custom' ? (
+        {period.kind === 'custom' ? (
           <>
             <Input
               type="month"
               aria-label="시작월"
               className="h-8 w-40"
-              value={customStart}
-              max={customEnd || undefined}
-              onChange={(event) => setCustomStart(event.target.value)}
+              value={period.startMonth ?? ''}
+              max={period.endMonth || undefined}
+              onChange={(event) => search.setCustomRange(event.target.value, period.endMonth ?? '')}
             />
             <span aria-hidden="true">~</span>
             <Input
               type="month"
               aria-label="끝월"
               className="h-8 w-40"
-              value={customEnd}
-              min={customStart || undefined}
-              onChange={(event) => setCustomEnd(event.target.value)}
+              value={period.endMonth ?? ''}
+              min={period.startMonth || undefined}
+              onChange={(event) =>
+                search.setCustomRange(period.startMonth ?? '', event.target.value)
+              }
             />
           </>
         ) : null}
@@ -243,7 +230,9 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
           <ChoiceChip
             key={option.value}
             selected={filter.type === option.value}
-            onClick={() => setFilter((prev) => ({ ...prev, type: option.value, category1: null }))}
+            onClick={() =>
+              search.setSheetFilter({ type: option.value, category1: null, category2: null })
+            }
           >
             {option.label}
           </ChoiceChip>
@@ -254,10 +243,10 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
             className="h-8 rounded-full pr-8 pl-3 text-label font-medium"
             value={filter.category1 ?? ''}
             onChange={(event) =>
-              setFilter((prev) => ({
-                ...prev,
+              search.setSheetFilter({
                 category1: event.target.value === '' ? null : event.target.value,
-              }))
+                category2: null,
+              })
             }
           >
             <option value="">전체 카테고리</option>
@@ -274,10 +263,10 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
             className="h-8 rounded-full pr-8 pl-3 text-label font-medium"
             value={filter.payment1 ?? ''}
             onChange={(event) =>
-              setFilter((prev) => ({
-                ...prev,
+              search.setSheetFilter({
                 payment1: event.target.value === '' ? null : event.target.value,
-              }))
+                payment2: null,
+              })
             }
           >
             <option value="">전체 결제수단</option>

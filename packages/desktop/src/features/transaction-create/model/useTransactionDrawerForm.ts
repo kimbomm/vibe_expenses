@@ -5,7 +5,7 @@ import { useTransactionStore } from '@vibe/core/entities/transaction/model/store
 import { useRecentChoices } from '@vibe/core/hooks/useRecentChoices'
 import type { Transaction, TransactionType } from '@vibe/core/types'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
-import { invalidateSearchCache } from '../../transaction-search/model/searchCache'
+import { invalidateSearchMonthCache } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import {
   createEmptyDraft,
   draftFromTransaction,
@@ -182,7 +182,7 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
       } else {
         await addTransaction(payload, uid)
       }
-      invalidateSearchCache()
+      invalidateSearchMonthCache()
       recentCategory.push(encodeRecentCategory(current.category1, current.category2))
       if (current.type === 'expense' && current.paymentMethod1) {
         recentPayment.push(current.paymentMethod1)
@@ -213,7 +213,7 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
     setDeleting(true)
     try {
       await deleteTransaction(original.id)
-      invalidateSearchCache()
+      invalidateSearchMonthCache()
       request.onDeleted?.()
       onFinish()
     } catch {

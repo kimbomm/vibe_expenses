@@ -30,21 +30,23 @@ import type { Transaction } from '@vibe/core/types'
 import { formatWon } from '../../shared/formatWon'
 import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
 import {
-  EMPTY_FILTER,
+  EMPTY_TRANSACTION_FILTER,
   filterTransactions,
-  inMonth,
-  sortByDateDesc,
-  summarizeTransactions,
-  totalsByDate,
+  sumTransactions,
   type TransactionFilter,
-} from '../../features/transaction-list/lib/transactionFilters'
-import { useMonthTransactions } from '../../features/transaction-list/model/useMonthTransactions'
+} from '@vibe/core/features/transaction-search/lib/filterTransactions'
+import { monthKeyOf } from '@vibe/core/features/transaction-search/lib/searchPeriod'
+import {
+  summarizeByDay,
+  transactionsOnDay,
+} from '@vibe/core/features/transaction-history/lib/dayGroups'
+import { useLedgerMonth } from '@vibe/core/features/transaction-history/model/useLedgerMonth'
 import {
   openTransactionDrawer,
   type TransactionDrawerRequest,
 } from '../../features/transaction-create/model/transactionDrawerStore'
 import { openTransactionDetail } from '../../features/transaction-detail/model/transactionDetailStore'
-import { invalidateSearchCache } from '../../features/transaction-search/model/searchCache'
+import { invalidateSearchMonthCache } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import { ImportTransactionModalDesktop as ImportTransactionModal } from '../../features/transaction-import/ui/desktop/ImportTransactionModalDesktop'
 import { ExportTransactionModalDesktop as ExportTransactionModal } from '../../features/transaction-export/ui/desktop/ExportTransactionModalDesktop'
 import { CalendarViewDesktop as CalendarView } from '../../widgets/transaction-calendar/ui/CalendarView.desktop'
@@ -100,8 +102,8 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
   const [calendarOpen, setCalendarOpen] = useState(true)
   const [filter, setFilter] = useState<TransactionFilter>(() =>
     routeFilter.category
-      ? { ...EMPTY_FILTER, type: 'expense', category1: routeFilter.category }
-      : EMPTY_FILTER
+      ? { ...EMPTY_TRANSACTION_FILTER, type: 'expense', category1: routeFilter.category }
+      : EMPTY_TRANSACTION_FILTER
   )
   const [importOpen, setImportOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
@@ -116,32 +118,25 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
 
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
-  // 선택한 달 한 개만 조회한다. 달을 바꿀 때만 읽고 5분 안에 다시 열면 캐시를 쓴다
+  // 선택한 달 한 개만 조회한다. 달을 바꿀 때만 읽고 5분 안에 다시 열면 캐시를 쓴다(홈과 같은 core 캐시)
   const {
-    transactions: storeTransactions,
+    transactions: monthTransactions,
     status,
     retry,
-  } = useMonthTransactions(ledgerId, year, monthIndex)
-  const monthTransactions = useMemo(
-    () => inMonth(storeTransactions, year, monthIndex),
-    [storeTransactions, year, monthIndex]
-  )
+  } = useLedgerMonth(ledgerId, monthKeyOf(month))
   const filtered = useMemo(
-    () => sortByDateDesc(filterTransactions(monthTransactions, filter)),
+    () => filterTransactions(monthTransactions, filter),
     [monthTransactions, filter]
   )
-  const dayTotals = useMemo(() => totalsByDate(filtered), [filtered])
+  const dayTotals = useMemo(() => summarizeByDay(filtered), [filtered])
 
   const showAuthor = (members?.length ?? 0) > 1
   const dayMode = calendarOpen && selectedDate !== null
   const tableList = useMemo(
-    () =>
-      dayMode && selectedDate
-        ? filtered.filter((tx) => isSameDay(tx.date, selectedDate))
-        : filtered,
+    () => (dayMode && selectedDate ? transactionsOnDay(filtered, selectedDate) : filtered),
     [dayMode, selectedDate, filtered]
   )
-  const listTotals = useMemo(() => summarizeTransactions(tableList), [tableList])
+  const listTotals = useMemo(() => sumTransactions(tableList), [tableList])
 
   const categoryOptions = useMemo(() => {
     const names = new Set<string>()
@@ -152,7 +147,7 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
     return Array.from(names).sort((a, b) => a.localeCompare(b, 'ko'))
   }, [monthTransactions, filter.type, filter.category1])
 
-  const hasFilter = filter.type !== 'all' || filter.category1 !== null || filter.authorId !== null
+  const hasFilter = filter.type !== 'all' || filter.category1 !== null || filter.createdBy !== null
   const loadingMonth = status === 'loading' && monthTransactions.length === 0
   const failedMonth = status === 'error' && monthTransactions.length === 0
 
@@ -165,7 +160,7 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
     clearRouteState()
   }
   const resetFilter = () => {
-    setFilter(EMPTY_FILTER)
+    setFilter(EMPTY_TRANSACTION_FILTER)
     clearRouteState()
   }
 
@@ -192,7 +187,7 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
     setDeleting(true)
     try {
       await deleteTransaction(deleteTarget.id)
-      invalidateSearchCache()
+      invalidateSearchMonthCache()
       setDeleteTarget(null)
       showToast('삭제했어요')
     } catch {
@@ -205,7 +200,7 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
 
   const monthTitle = `${year}년 ${monthIndex + 1}월`
   const density = !calendarOpen && wide ? 'full' : 'compact'
-  const monthTotals = summarizeTransactions(filtered)
+  const monthTotals = sumTransactions(filtered)
 
   let listHeading = `${monthIndex + 1}월 전체`
   if (dayMode && selectedDate) listHeading = format(selectedDate, 'M월 d일 EEEE', { locale: ko })
@@ -343,18 +338,18 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
         {showAuthor && members ? (
           <>
             <ChoiceChip
-              selected={filter.authorId === null}
-              onClick={() => changeFilter({ authorId: null })}
+              selected={filter.createdBy === null}
+              onClick={() => changeFilter({ createdBy: null })}
             >
               전체
             </ChoiceChip>
             {members.map((member) => (
               <ChoiceChip
                 key={member.userId}
-                selected={filter.authorId === member.userId}
+                selected={filter.createdBy === member.userId}
                 onClick={() =>
                   changeFilter({
-                    authorId: filter.authorId === member.userId ? null : member.userId,
+                    createdBy: filter.createdBy === member.userId ? null : member.userId,
                   })
                 }
               >
@@ -454,7 +449,7 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
         onOpenChange={(open) => {
           setImportOpen(open)
           // 가져온 거래가 검색 결과에도 보이도록 검색 캐시를 비운다
-          if (!open) invalidateSearchCache()
+          if (!open) invalidateSearchMonthCache()
         }}
         ledgerId={ledgerId}
       />
