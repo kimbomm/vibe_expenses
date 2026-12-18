@@ -6,7 +6,7 @@ import {
   encrypt,
   decrypt,
   encryptNumber,
-  decryptNumber,
+  decryptAmountField,
   isEncrypted,
   preloadKey,
 } from '../../../crypto/encryption'
@@ -33,26 +33,26 @@ export async function encryptTransaction(
 }
 
 /**
- * 거래 데이터 복호화 (조회 후)
+ * 거래 데이터 복호화 (조회 후).
+ * 금액을 읽을 수 없으면(다른 키·손상된 값·숫자가 아닌 값) amount는 NaN이다. 0으로 바꾸지 않는다:
+ * 합계는 isReadableAmount로 걸러 내고 화면은 "금액을 읽을 수 없어요"로 표시한다
  */
 export async function decryptTransaction(
   transaction: Transaction,
   encryptionKey: string
 ): Promise<Transaction> {
-  if (!encryptionKey) return transaction
+  if (!encryptionKey) {
+    // 키가 없으면 글자 필드는 그대로 두지만, 금액은 암호문 글자가 숫자 자리에 남지 않게 NaN으로 바꾼다
+    return { ...transaction, amount: await decryptAmountField(transaction.amount) }
+  }
 
-  // amount가 문자열(암호화됨)인지 숫자인지 확인
-  const amountIsEncrypted =
-    typeof transaction.amount === 'string' && isEncrypted(transaction.amount as unknown as string)
   const description = transaction.description ?? ''
   const descriptionIsEncrypted = isEncrypted(description)
   const memoIsEncrypted = transaction.memo && isEncrypted(transaction.memo)
 
   return {
     ...transaction,
-    amount: amountIsEncrypted
-      ? await decryptNumber(transaction.amount as unknown as string, encryptionKey)
-      : transaction.amount,
+    amount: await decryptAmountField(transaction.amount, encryptionKey),
     description: descriptionIsEncrypted ? await decrypt(description, encryptionKey) : description,
     memo: memoIsEncrypted ? await decrypt(transaction.memo!, encryptionKey) : transaction.memo,
   }
@@ -65,7 +65,8 @@ export async function decryptTransactions(
   transactions: Transaction[],
   encryptionKey: string
 ): Promise<Transaction[]> {
-  if (!encryptionKey || transactions.length === 0) return transactions
+  if (transactions.length === 0) return transactions
+  if (!encryptionKey) return Promise.all(transactions.map((t) => decryptTransaction(t, '')))
 
   // 키를 미리 로드하여 캐싱 (첫 번째 복호화 딜레이 방지)
   await preloadKey(encryptionKey)

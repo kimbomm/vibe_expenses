@@ -1,13 +1,16 @@
 import { format as formatDate } from 'date-fns'
 import { ko } from 'date-fns/locale'
+import { isReadableAmount, UNREADABLE_AMOUNT_LABEL } from './amount'
 
-// 숫자 포맷팅 (천단위 구분)
+// 숫자 포맷팅 (천단위 구분). 읽을 수 없는 금액(NaN 등)은 안내 문구
 export function formatNumber(value: number): string {
+  if (!isReadableAmount(value)) return UNREADABLE_AMOUNT_LABEL
   return new Intl.NumberFormat('ko-KR').format(value)
 }
 
 // 통화 포맷팅
 export function formatCurrency(value: number, currency: string = 'KRW'): string {
+  if (!isReadableAmount(value)) return UNREADABLE_AMOUNT_LABEL
   if (currency === 'KRW') {
     return `₩${formatNumber(value)}`
   }
