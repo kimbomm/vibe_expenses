@@ -1,5 +1,5 @@
 import { cn } from '@vibe/core/lib/utils'
-import type { MonthSummary } from '@vibe/core/features/home-dashboard/model/dashboardSummary'
+import type { MonthSummary } from '@vibe/core/features/home-summary/lib/summarizeMonth'
 import { formatSignedWon, formatWon } from '../../../../shared/formatWon'
 import { SkeletonBar } from './HomeSection'
 
@@ -7,13 +7,14 @@ import { SkeletonBar } from './HomeSection'
 const CARD = 'rounded-xl border p-5'
 const LABEL = 'h-[18px] text-label'
 const AMOUNT = 'mt-1 h-8 truncate text-[22px] leading-8 font-bold tabular-nums xl:text-[24px]'
-const SUB = 'mt-2 h-5 text-caption leading-5'
 
 function heroCaption(summary: MonthSummary): string {
   if (summary.income === 0 && summary.expense === 0) return '이번 달 기록이 없어요'
   if (summary.income === 0) return '수입 기록이 없어요'
-  if (summary.overspent) return `수입보다 ${formatWon(summary.expense - summary.income)} 더 썼어요`
-  return `수입의 ${summary.spentPercent}%를 썼어요`
+  if (summary.expense > summary.income) {
+    return `수입보다 ${formatWon(summary.expense - summary.income)} 더 썼어요`
+  }
+  return `수입의 ${Math.round((summary.expense / summary.income) * 100)}%를 썼어요`
 }
 
 export function HomeSummaryCards({ summary }: { summary: MonthSummary | null }) {
@@ -26,12 +27,10 @@ export function HomeSummaryCards({ summary }: { summary: MonthSummary | null }) 
             <div className={cn(AMOUNT, 'text-income')}>
               {summary.income > 0 ? formatWon(summary.income, '+') : formatWon(0)}
             </div>
-            <div className={cn(SUB, 'text-muted-foreground')}>{summary.incomeCount}건</div>
           </>
         ) : (
           <>
             <SkeletonBar className={cn(AMOUNT, 'w-32 !truncate')} />
-            <SkeletonBar className={cn(SUB, 'w-10')} />
           </>
         )}
       </div>
@@ -43,12 +42,10 @@ export function HomeSummaryCards({ summary }: { summary: MonthSummary | null }) 
             <div className={AMOUNT}>
               {summary.expense > 0 ? formatWon(summary.expense, '−') : formatWon(0)}
             </div>
-            <div className={cn(SUB, 'text-muted-foreground')}>{summary.expenseCount}건</div>
           </>
         ) : (
           <>
             <SkeletonBar className={cn(AMOUNT, 'w-32 !truncate')} />
-            <SkeletonBar className={cn(SUB, 'w-10')} />
           </>
         )}
       </div>
@@ -60,14 +57,18 @@ export function HomeSummaryCards({ summary }: { summary: MonthSummary | null }) 
           <>
             <div className={AMOUNT}>{formatSignedWon(summary.net)}</div>
             <div className="mt-2 flex h-5 items-center" aria-hidden="true">
-              {summary.spentPercent !== null ? (
+              {summary.spentRatio !== null ? (
                 <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
                   <div
                     className={cn(
                       'h-full rounded-full',
-                      summary.overspent ? 'bg-expense' : 'bg-primary-bright'
+                      summary.spentRatio !== null && summary.spentRatio > 1
+                        ? 'bg-expense'
+                        : 'bg-primary-bright'
                     )}
-                    style={{ width: `${Math.min(summary.spentPercent, 100)}%` }}
+                    style={{
+                      width: `${Math.min(Math.round((summary.spentRatio ?? 0) * 100), 100)}%`,
+                    }}
                   />
                 </div>
               ) : null}

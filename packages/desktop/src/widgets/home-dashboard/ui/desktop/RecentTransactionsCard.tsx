@@ -20,10 +20,10 @@ interface RecentTransactionsCardProps {
   onEdit?: (transaction: Transaction) => void
 }
 
-const ROW_COUNT = 4
+const ROW_COUNT = 3
 const ROW_H = 'h-12'
-/** 머리 40px + 행 48px × 4 */
-const TABLE_MIN_H = 'min-h-[232px]'
+/** 머리 40px + 행 48px × 3 */
+const TABLE_MIN_H = 'min-h-[184px]'
 
 const COLS = (
   <colgroup>
@@ -52,11 +52,11 @@ export function RecentTransactionsCard({
     <HomeCard title="최근 거래" action={{ label: '거래 내역으로', onClick: onOpenAll }}>
       <div className={TABLE_MIN_H}>
         {failed ? (
-          <div className="flex h-[232px] items-center justify-center text-body-d text-muted-foreground">
+          <div className="flex h-[184px] items-center justify-center text-body-d text-muted-foreground">
             불러오지 못했어요
           </div>
         ) : transactions !== null && transactions.length === 0 ? (
-          <div className="flex h-[232px] flex-col items-center justify-center gap-3">
+          <div className="flex h-[184px] flex-col items-center justify-center gap-3">
             <p className="text-body-d text-muted-foreground">
               {isCurrentMonth ? '첫 거래를 기록해 보세요' : '이 달에는 거래가 없어요'}
             </p>

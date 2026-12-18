@@ -29,7 +29,10 @@ import {
 } from '../../features/transaction-create/model/transactionDrawerStore'
 import { ImportTransactionModalDesktop as ImportTransactionModal } from '../../features/transaction-import/ui/desktop/ImportTransactionModalDesktop'
 import { ExportTransactionModalDesktop as ExportTransactionModal } from '../../features/transaction-export/ui/desktop/ExportTransactionModalDesktop'
-import { parseTransactionsRouteState } from '@vibe/core/features/home-dashboard/model/transactionsRouteState'
+import {
+  monthKeyToDate,
+  parseTransactionsRouteState,
+} from '@vibe/core/config/transactionsRouteState'
 import type { Transaction } from '@vibe/core/types'
 
 export function TransactionsPageDesktop() {
@@ -38,10 +41,8 @@ export function TransactionsPageDesktop() {
   const navigate = useNavigate()
   // 홈의 "많이 쓴 곳"에서 넘어오면 그 달과 지출 카테고리로 연다(라우터 state에는 이름·월만 있다)
   const [routeFilter] = useState(() => parseTransactionsRouteState(location.state))
-  const [categoryFilter, setCategoryFilter] = useState<string | null>(routeFilter?.category ?? null)
-  const [currentMonth, setCurrentMonth] = useState(
-    routeFilter ? new Date(routeFilter.month.year, routeFilter.month.month - 1, 1) : new Date()
-  )
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(routeFilter.category ?? null)
+  const [currentMonth, setCurrentMonth] = useState(monthKeyToDate(routeFilter.month) ?? new Date())
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)

@@ -7,20 +7,24 @@ import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
 import { ROUTES } from '@vibe/core/config/routes'
-import {
-  currentMonth,
-  isSameMonth,
-  shiftMonth,
-  type MonthRef,
-} from '@vibe/core/features/home-dashboard/model/dashboardSummary'
-import { useHomeDashboard } from '@vibe/core/features/home-dashboard/model/useHomeDashboard'
-import { buildTransactionsRouteState } from '@vibe/core/features/home-dashboard/model/transactionsRouteState'
+import { useHomeSummary } from '@vibe/core/features/home-summary/model/useHomeSummary'
+import { useNetWorthSummary } from '@vibe/core/features/home-summary/model/useNetWorthSummary'
+import type { TransactionsRouteState } from '@vibe/core/config/transactionsRouteState'
 import type { Transaction } from '@vibe/core/types'
 import { openTransactionDrawer } from '../../features/transaction-create/model/transactionDrawerStore'
 import { HomeSummaryCards } from '../../widgets/home-dashboard/ui/desktop/HomeSummaryCards'
 import { TopCategoriesCard } from '../../widgets/home-dashboard/ui/desktop/TopCategoriesCard'
 import { NetWorthCard } from '../../widgets/home-dashboard/ui/desktop/NetWorthCard'
 import { RecentTransactionsCard } from '../../widgets/home-dashboard/ui/desktop/RecentTransactionsCard'
+
+/** 'YYYY-MM' 키. delta개월 이동 */
+function monthKeyOf(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+function shiftMonthKey(key: string, delta: number): string {
+  const [year, month] = key.split('-').map(Number)
+  return monthKeyOf(new Date(year, month - 1 + delta, 1))
+}
 
 export function DashboardPageDesktop() {
   const { ledgerId } = useParams<{ ledgerId: string }>()
@@ -30,24 +34,26 @@ export function DashboardPageDesktop() {
   )
   const { canEdit, isViewer, isOwner } = useLedgerPermission(ledgerId)
   const nameOf = useLedgerMemberName(ledgerId)
-  const [month, setMonth] = useState<MonthRef>(() => currentMonth())
-  const dashboard = useHomeDashboard(ledgerId, month)
+  const thisMonth = monthKeyOf(new Date())
+  const [month, setMonth] = useState(thisMonth)
+  const summary = useHomeSummary(ledgerId, month)
+  const netWorth = useNetWorthSummary(ledgerId)
 
-  const thisMonth = currentMonth()
-  const isCurrentMonth = isSameMonth(month, thisMonth)
-  const canGoNext = month.year * 12 + month.month < thisMonth.year * 12 + thisMonth.month
+  const isCurrentMonth = month === thisMonth
+  const canGoNext = month < thisMonth
+  const [yearNum, monthNum] = month.split('-').map(Number)
 
   // 거래 입력 드로어에서 저장하면 그 거래의 달로 이동해 방금 입력한 거래가 보이게 한다
   const handleSaved = useCallback((date: Date) => {
-    setMonth({ year: date.getFullYear(), month: date.getMonth() + 1 })
+    setMonth(monthKeyOf(date))
   }, [])
 
   if (!ledgerId) {
     return <Navigate to={ROUTES.ledgers()} replace />
   }
 
-  const loading = dashboard.status === 'loading'
-  const failed = dashboard.status === 'error'
+  const loading = summary.status === 'loading'
+  const failed = summary.status === 'error'
   const showInviteNotice = isOwner && (currentLedger?.members.length ?? 0) <= 1
 
   const openAdd = () => openTransactionDrawer({ ledgerId, onSaved: handleSaved })
@@ -56,7 +62,7 @@ export function DashboardPageDesktop() {
   // 라우터 state에는 카테고리 이름과 월만 담는다(금액·내역 등 복호화한 값은 넣지 않는다)
   const openCategory = (category: string) =>
     navigate(ROUTES.transactions({ ledgerId }), {
-      state: buildTransactionsRouteState(category, month),
+      state: { category, month } satisfies TransactionsRouteState,
     })
 
   return (
@@ -68,19 +74,19 @@ export function DashboardPageDesktop() {
             variant="ghost"
             size="icon"
             aria-label="이전 달"
-            onClick={() => setMonth((m) => shiftMonth(m, -1))}
+            onClick={() => setMonth((m) => shiftMonthKey(m, -1))}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <b className="min-w-[7.5rem] text-center text-body-m tabular-nums" aria-live="polite">
-            {month.year}년 {month.month}월
+            {yearNum}년 {monthNum}월
           </b>
           <Button
             variant="ghost"
             size="icon"
             aria-label="다음 달"
             disabled={!canGoNext}
-            onClick={() => setMonth((m) => shiftMonth(m, 1))}
+            onClick={() => setMonth((m) => shiftMonthKey(m, 1))}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -129,32 +135,30 @@ export function DashboardPageDesktop() {
           className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3"
         >
           <span className="text-body-d">이 달 거래를 불러오지 못했어요</span>
-          <Button size="sm" variant="outline" onClick={dashboard.retry}>
+          <Button size="sm" variant="outline" onClick={summary.retry}>
             다시 시도
           </Button>
         </div>
       ) : null}
 
-      <HomeSummaryCards summary={loading || failed ? null : dashboard.summary} />
+      <HomeSummaryCards summary={loading || failed ? null : summary} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TopCategoriesCard
-          categories={loading ? null : dashboard.topCategories}
+          categories={loading ? null : summary.topCategories}
           failed={failed}
           onSelect={openCategory}
           onOpenStatistics={() => navigate(ROUTES.statistics({ ledgerId }))}
         />
         <NetWorthCard
-          netWorth={dashboard.netWorth}
-          status={dashboard.assetStatus}
+          netWorth={netWorth}
           canEdit={canEdit}
           onOpenAssets={() => navigate(ROUTES.assets({ ledgerId }))}
-          onRetry={dashboard.retry}
         />
       </div>
 
       <RecentTransactionsCard
-        transactions={loading ? null : dashboard.recent}
+        transactions={loading ? null : summary.recent}
         failed={failed}
         isCurrentMonth={isCurrentMonth}
         canEdit={canEdit}

@@ -1,5 +1,5 @@
 import { cn, getCategoryColor } from '@vibe/core/lib/utils'
-import type { TopCategory } from '@vibe/core/features/home-dashboard/model/dashboardSummary'
+import type { TopCategory } from '@vibe/core/features/home-summary/lib/summarizeMonth'
 import { formatWon } from '../../../../shared/formatWon'
 import { HomeCard, SkeletonBar } from './HomeSection'
 
@@ -61,7 +61,7 @@ export function TopCategoriesCard({
                       'block h-full rounded-full',
                       getCategoryColor(item.category).bgClass
                     )}
-                    style={{ width: `${Math.max(item.percent, 2)}%` }}
+                    style={{ width: `${Math.max(Math.round(item.share * 100), 2)}%` }}
                   />
                 </span>
                 <span className="w-28 shrink-0 text-right text-label tabular-nums">
