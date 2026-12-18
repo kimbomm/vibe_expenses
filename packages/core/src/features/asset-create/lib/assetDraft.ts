@@ -1,6 +1,7 @@
 import type { Asset } from '../../../entities/asset/model/types'
 import { readableAssetText } from '../../../entities/asset/lib/assetHistory'
 import { MAX_TRANSACTION_AMOUNT } from '../../../lib/utils/amountInput'
+import { isReadableAmount } from '../../../lib/utils/amount'
 
 /**
  * 자산 입력 폼의 작성 중인 값(초안)과 그에 대한 순수 로직. 모바일 시트와 PC 모달이 함께 쓴다.
@@ -27,14 +28,17 @@ export function createEmptyAssetDraft(): AssetDraft {
 /**
  * 기존 자산(수정)으로 초안을 만든다. 옛 데이터에 음수 잔액이 있어도 부호를 떼어 보여 준다
  * (자산 화면은 부채 여부를 종류로 판단하고 금액은 절댓값으로 다룬다).
- * 복호화되지 못한 이름·메모(암호문)는 빈 칸으로 둔다(D4). 이름은 필수라 새로 입력해야 저장된다
+ * 복호화되지 못한 이름·메모(암호문)는 빈 칸으로 둔다(D4). 이름은 필수라 새로 입력해야 저장된다.
+ * 읽을 수 없는 잔액(NaN)도 빈 칸(0)으로 두고, 새 금액을 입력했을 때만 저장한다(draftToAssetUpdate)
  */
 export function draftFromAsset(asset: Asset): AssetDraft {
   return {
     name: readableAssetText(asset.name),
     category1: asset.category1,
     category2: asset.category2,
-    balance: Math.min(Math.abs(Number(asset.balance) || 0), MAX_ASSET_BALANCE),
+    balance: isReadableAmount(asset.balance)
+      ? Math.min(Math.abs(asset.balance), MAX_ASSET_BALANCE)
+      : 0,
     memo: readableAssetText(asset.memo),
   }
 }
@@ -100,6 +104,8 @@ export function draftToNewAsset(ledgerId: string, draft: AssetDraft) {
  * 변동 이력이 생기는 것을 막는다. 금액이 바뀌면 입력한 양수 그대로 저장한다.
  * 저장된 메모가 복호화되지 못했고(암호문) 사용자가 메모 칸을 비운 채면 memo를 넘기지 않아
  * 원래 값을 지우지 않는다(메모를 새로 쓰면 그 값으로 덮는다). 이름은 검증에서 비어 있을 수 없다.
+ * 저장된 잔액을 읽을 수 없으면(복호화 실패) 사용자가 0보다 큰 금액을 입력했을 때만 잔액을 넘긴다.
+ * 빈 칸(0) 그대로 저장하면 원래 값을 0으로 덮어쓰지 않는다(한계: 이 경우 0원으로는 바꿀 수 없다).
  */
 export function draftToAssetUpdate(asset: Asset, draft: AssetDraft) {
   const updates: {
@@ -114,7 +120,11 @@ export function draftToAssetUpdate(asset: Asset, draft: AssetDraft) {
     category2: draft.category2,
     memo: draft.memo.trim(),
   }
-  if (Math.abs(Number(asset.balance) || 0) !== draft.balance) updates.balance = draft.balance
+  if (!isReadableAmount(asset.balance)) {
+    if (draft.balance > 0) updates.balance = draft.balance
+  } else if (Math.abs(asset.balance) !== draft.balance) {
+    updates.balance = draft.balance
+  }
   if (asset.memo && !readableAssetText(asset.memo) && !draft.memo.trim()) delete updates.memo
   return updates
 }

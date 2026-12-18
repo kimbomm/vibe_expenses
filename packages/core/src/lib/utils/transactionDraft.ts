@@ -1,4 +1,5 @@
 import type { Transaction, TransactionType } from '../../entities/transaction/model/types'
+import { isReadableAmount } from './amount'
 
 /**
  * 거래 입력 폼의 작성 중인 값(초안)과 그에 대한 순수 로직. 모바일 시트와 PC 드로어가 함께 쓴다.
@@ -62,11 +63,15 @@ export function createEmptyDraft(options?: {
   }
 }
 
-/** 기존 거래(수정) 또는 복사 원본으로 초안을 만든다. 복사는 날짜를 바꿔 넘길 수 있다 */
+/**
+ * 기존 거래(수정) 또는 복사 원본으로 초안을 만든다. 복사는 날짜를 바꿔 넘길 수 있다.
+ * 금액을 읽을 수 없으면(복호화 실패, NaN) 금액 칸을 비워(0) 둔다. 검증에서 1원 이상이어야 하므로
+ * 사용자가 금액을 새로 입력해야만 저장되고, 읽을 수 없는 값이 0으로 덮어써지지 않는다
+ */
 export function draftFromTransaction(tx: Transaction, dateOverride?: Date): TransactionDraft {
   return {
     type: tx.type,
-    amount: tx.amount,
+    amount: isReadableAmount(tx.amount) ? tx.amount : 0,
     date: toDateKey(dateOverride ?? tx.date),
     category1: tx.category1,
     category2: tx.category2,
