@@ -90,7 +90,8 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   const [initial, setInitial] = useState<TransactionDraft>(() =>
     request.kind === 'create'
       ? createEmptyDraft({ date: request.date })
-      : draftFromTransaction(request.transaction)
+      : // 복사는 "같은 지출을 또 했을 때" 쓰므로 날짜만 오늘로 바꾼다(나머지 값은 그대로)
+        draftFromTransaction(request.transaction, request.kind === 'copy' ? new Date() : undefined)
   )
   const [draft, setDraft] = useState<TransactionDraft>(initial)
   const [mode, setMode] = useState<'create' | 'edit'>(request.kind === 'edit' ? 'edit' : 'create')
@@ -167,7 +168,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   const handleCopy = () => {
     if (!editingTransaction) return
     // 같은 시트 안에서 새 거래 입력으로 전환(값 복사, 제목·버튼이 추가 모드로 바뀐다)
-    const copied = draftFromTransaction(editingTransaction)
+    const copied = draftFromTransaction(editingTransaction, new Date())
     setMode('create')
     setEditingId(null)
     setInitial(copied)
