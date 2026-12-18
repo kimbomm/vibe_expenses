@@ -9,6 +9,7 @@ import { useSidebarCollapsed } from '../../model/useSidebarCollapsed'
 import { useCurrentLedger } from '../../model/useCurrentLedger'
 import { useGlobalShortcuts } from '../../model/useGlobalShortcuts'
 import { TransactionDrawerHost } from '../../../../features/transaction-create/ui/desktop/TransactionDrawerHost'
+import { TOPBAR_SEARCH_INPUT_ID } from '../../../../features/transaction-search/model/searchQueryStore'
 import { TransactionDetailHost } from '../../../../features/transaction-detail/ui/desktop/TransactionDetailHost'
 import { useTransactionDetailStore } from '../../../../features/transaction-detail/model/transactionDetailStore'
 import {
@@ -38,8 +39,14 @@ export function LayoutDesktop() {
   useGlobalShortcuts({
     onHelp: () => setShortcutsOpen(true),
     onNewTransaction: ledgerId && canEdit ? () => openTransactionDrawer({ ledgerId }) : undefined,
-    onSearch: () =>
-      navigate(`${ROUTES.search()}${ledgerId ? `?ledgerId=${encodeURIComponent(ledgerId)}` : ''}`),
+    // 상단 바 검색 입력으로 포커스를 옮긴다(화면 이동은 Enter를 눌렀을 때)
+    onSearch: () => {
+      const input = document.getElementById(TOPBAR_SEARCH_INPUT_ID)
+      if (input instanceof HTMLInputElement) {
+        input.focus()
+        input.select()
+      }
+    },
     onGoto: ledgerId
       ? {
           h: () => navigate(ROUTES.dashboard({ ledgerId })),

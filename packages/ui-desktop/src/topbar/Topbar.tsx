@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Search } from 'lucide-react'
+import type { KeyboardEvent, ReactNode, Ref } from 'react'
+import { Search, X } from 'lucide-react'
 import { Kbd } from '../shortcut'
 
 /** 상단 바. 왼쪽에 검색, 오른쪽에 알림·프로필 같은 동작을 둔다 */
@@ -32,5 +32,74 @@ export function TopbarSearch({
       <span>{label}</span>
       <Kbd className="ml-auto">{shortcut}</Kbd>
     </button>
+  )
+}
+
+/**
+ * 상단 바 검색 입력. `/` 단축키가 이 칸으로 포커스를 옮긴다(id로 찾는다).
+ * 글자를 칠 때는 서버 요청이 없고, Enter로 검색 화면에 보낸다. Esc는 지우고, 비어 있으면 포커스를 푼다
+ */
+export function TopbarSearchInput({
+  id,
+  value,
+  onChange,
+  onSubmit,
+  inputRef,
+  label = '거래 검색',
+  shortcut = '/',
+}: {
+  id: string
+  value: string
+  onChange: (value: string) => void
+  onSubmit: () => void
+  inputRef?: Ref<HTMLInputElement>
+  label?: string
+  shortcut?: string
+}) {
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      onSubmit()
+    } else if (event.key === 'Escape') {
+      if (value) onChange('')
+      else event.currentTarget.blur()
+    }
+  }
+  return (
+    <div className="relative w-full max-w-sm">
+      <Search
+        className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <input
+        id={id}
+        ref={inputRef}
+        type="text"
+        role="searchbox"
+        aria-label={label}
+        aria-keyshortcuts={shortcut}
+        autoComplete="off"
+        placeholder={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={onKeyDown}
+        className="h-9 w-full rounded-md border bg-secondary/50 pr-14 pl-9 text-body-d transition-colors placeholder:text-muted-foreground hover:bg-secondary focus-visible:bg-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
+      />
+      {value ? (
+        <button
+          type="button"
+          aria-label="검색어 지우기"
+          onClick={() => onChange('')}
+          className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      ) : (
+        <Kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">
+          {shortcut}
+        </Kbd>
+      )}
+    </div>
   )
 }
