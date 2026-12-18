@@ -13,7 +13,7 @@ interface SegmentedControlProps<T extends string> {
   label: string
 }
 
-/** 2~4칸 선택. 칸 높이 40px + 위아래 여백 4px = 터치 대상 48px */
+/** 2~4칸 선택. 칸 높이 44px(터치 대상 44px 이상) + 위아래 여백 4px */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -37,7 +37,7 @@ export function SegmentedControl<T extends string>({
             aria-checked={checked}
             onClick={() => onChange(option.value)}
             className={cn(
-              'h-10 rounded-lg text-body-d font-medium transition-colors duration-(--motion-fast) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+              'h-11 rounded-lg text-body-d font-medium transition-colors duration-(--motion-fast) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
               checked
                 ? 'bg-background font-bold text-foreground shadow-sm'
                 : 'text-muted-foreground'

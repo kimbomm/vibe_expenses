@@ -13,6 +13,7 @@ import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { usePrefetchLedgerCategories } from '@vibe/core/hooks/usePrefetchLedgerCategories'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
+import { useTransactionSheet } from '../../../../features/transaction-create/model/useTransactionSheet'
 import { NOT_FOUND_META, type ShellHandle, type TabKey } from '../../../../config/routeMeta'
 import { useCurrentLedger } from '../model/useCurrentLedger'
 import { useGoBack } from '../model/useGoBack'
@@ -22,6 +23,12 @@ const LedgerSwitcher = lazy(() =>
   import('@vibe/ui-mobile/LedgerSwitcher').then((m) => ({ default: m.LedgerSwitcher }))
 )
 const LogoutAction = lazy(() => import('./LogoutAction').then((m) => ({ default: m.LogoutAction })))
+// 거래 입력 시트도 처음 열릴 때만 내려받는다
+const TransactionSheetHost = lazy(() =>
+  import('../../../../features/transaction-create/ui/mobile/TransactionSheetHost').then((m) => ({
+    default: m.TransactionSheetHost,
+  }))
+)
 
 const ROLE_LABEL = { owner: '소유자', editor: '편집', viewer: '보기 전용' } as const
 
@@ -64,6 +71,8 @@ export function LayoutMobile() {
   const [switcherOpen, setSwitcherOpen] = useState(false)
   // 처음 열 때 청크를 내려받고, 이후에는 닫아도 마운트해 둔다
   const [switcherMounted, setSwitcherMounted] = useState(false)
+  // 거래 입력 시트: 처음 요청이 오면 청크를 내려받고, 이후에는 마운트해 둔다
+  const sheetMounted = useTransactionSheet((state) => state.opened)
 
   useEffect(() => {
     if (user?.uid) fetchLedgers(user.uid)
@@ -196,6 +205,11 @@ export function LayoutMobile() {
               navigate(ROUTES.ledgers())
             }}
           />
+        </Suspense>
+      ) : null}
+      {sheetMounted ? (
+        <Suspense fallback={null}>
+          <TransactionSheetHost />
         </Suspense>
       ) : null}
       <ToastHost />

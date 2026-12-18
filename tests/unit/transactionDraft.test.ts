@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest'
+import {
+  createEmptyDraft,
+  decodeRecentCategory,
+  draftFromTransaction,
+  draftToTransactionInput,
+  encodeRecentCategory,
+  fromDateKey,
+  getTransactionTitle,
+  hasDraftErrors,
+  isDraftDirty,
+  toDateKey,
+  validateDraft,
+} from '@vibe/core/lib/utils/transactionDraft'
+import { resolveMemberName } from '@vibe/core/lib/utils/memberName'
+import type { Transaction } from '@vibe/core/types'
+
+const tx: Transaction = {
+  id: '2026-12_abc',
+  ledgerId: 'L1',
+  type: 'expense',
+  amount: 38000,
+  date: new Date(2026, 11, 15, 9, 30),
+  category1: '식비',
+  category2: '외식',
+  paymentMethod1: '신한카드',
+  paymentMethod2: '일시불',
+  description: '점심',
+  memo: '부모님과',
+  createdAt: new Date(2026, 11, 15),
+  createdBy: 'u1',
+}
+
+describe('날짜 키', () => {
+  it('로컬 날짜를 그대로 왕복한다', () => {
+    expect(toDateKey(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+    const back = fromDateKey('2026-01-05')
+    expect(back && [back.getFullYear(), back.getMonth(), back.getDate()]).toEqual([2026, 0, 5])
+  })
+
+  it('없는 날짜와 잘못된 형식은 null', () => {
+    expect(fromDateKey('2026-02-30')).toBeNull()
+    expect(fromDateKey('2026-13-01')).toBeNull()
+    expect(fromDateKey('15/12/2026')).toBeNull()
+    expect(fromDateKey('')).toBeNull()
+  })
+})
+
+describe('검증', () => {
+  it('금액과 카테고리 하나만 있으면 저장할 수 있다(내역은 선택)', () => {
+    const draft = { ...createEmptyDraft(), amount: 1000, category1: '식비', category2: '외식' }
+    expect(hasDraftErrors(validateDraft(draft))).toBe(false)
+  })
+
+  it('금액 0은 오류', () => {
+    const draft = { ...createEmptyDraft(), category1: '식비', category2: '외식' }
+    expect(validateDraft(draft).amount).toBeTruthy()
+  })
+
+  it('소분류까지 골라야 한다(대분류만은 오류)', () => {
+    const draft = { ...createEmptyDraft(), amount: 1000, category1: '식비' }
+    expect(validateDraft(draft).category).toBeTruthy()
+  })
+})
+
+describe('더티 판단', () => {
+  it('처음 값과 같으면 아니다', () => {
+    const initial = createEmptyDraft({ date: new Date(2026, 11, 15) })
+    expect(isDraftDirty(initial, { ...initial })).toBe(false)
+  })
+
+  it('공백만 바뀐 문자열은 같은 값으로 본다', () => {
+    const initial = createEmptyDraft()
+    expect(isDraftDirty(initial, { ...initial, memo: '   ' })).toBe(false)
+  })
+
+  it('금액이나 카테고리가 바뀌면 더티', () => {
+    const initial = createEmptyDraft()
+    expect(isDraftDirty(initial, { ...initial, amount: 1 })).toBe(true)
+    expect(isDraftDirty(initial, { ...initial, category1: '식비' })).toBe(true)
+  })
+})
+
+describe('저장 값', () => {
+  it('내역을 비워도 저장 값이 만들어지고 공백은 지운다', () => {
+    const draft = {
+      ...createEmptyDraft({ date: new Date(2026, 11, 15) }),
+      amount: 5000,
+      category1: '식비',
+      category2: '외식',
+      description: '  ',
+      memo: ' 메모 ',
+    }
+    const input = draftToTransactionInput('L1', draft)
+    expect(input.description).toBe('')
+    expect(input.memo).toBe('메모')
+    expect(input.ledgerId).toBe('L1')
+    expect(input.date.getDate()).toBe(15)
+  })
+
+  it('수입이면 결제수단을 비운다', () => {
+    const draft = { ...draftFromTransaction(tx), type: 'income' as const }
+    const input = draftToTransactionInput('L1', draft)
+    expect(input.paymentMethod1).toBe('')
+    expect(input.paymentMethod2).toBe('')
+  })
+
+  it('거래에서 만든 초안은 값을 그대로 담는다', () => {
+    expect(draftFromTransaction(tx)).toMatchObject({
+      amount: 38000,
+      date: '2026-12-15',
+      category2: '외식',
+      paymentMethod2: '일시불',
+    })
+  })
+})
+
+describe('제목', () => {
+  it('내역이 비면 소분류 이름', () => {
+    expect(getTransactionTitle({ description: '', category2: '외식' })).toBe('외식')
+    expect(getTransactionTitle({ description: '  ', category2: '외식' })).toBe('외식')
+    expect(getTransactionTitle({ description: '점심', category2: '외식' })).toBe('점심')
+  })
+})
+
+describe('최근 카테고리 저장 형식', () => {
+  it('대분류와 소분류를 구분자로 묶고 되돌린다', () => {
+    const encoded = encodeRecentCategory('식비', '외식')
+    expect(decodeRecentCategory(encoded)).toEqual({ category1: '식비', category2: '외식' })
+  })
+
+  it('형식이 맞지 않으면 null', () => {
+    expect(decodeRecentCategory('식비')).toBeNull()
+    expect(decodeRecentCategory('')).toBeNull()
+  })
+})
+
+describe('멤버 이름', () => {
+  const members = [
+    { userId: 'u1', name: '지은' },
+    { userId: 'u2', name: '  ' },
+  ]
+  it('이름이 있으면 이름', () => {
+    expect(resolveMemberName(members, 'u1')).toBe('지은')
+  })
+  it('없거나 비어 있으면 "멤버"', () => {
+    expect(resolveMemberName(members, 'u2')).toBe('멤버')
+    expect(resolveMemberName(members, 'u9')).toBe('멤버')
+    expect(resolveMemberName(undefined, 'u1')).toBe('멤버')
+    expect(resolveMemberName(members, undefined)).toBe('멤버')
+  })
+})

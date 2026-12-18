@@ -21,12 +21,12 @@ import {
 import { isSameDay, format, addDays } from 'date-fns'
 import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { formatCurrency, formatDateString } from '@vibe/core/lib/utils'
+import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import { cn } from '@vibe/core/lib/utils'
 import { CalendarViewMobile as CalendarView } from '../../widgets/transaction-calendar/ui/CalendarView.mobile'
-import { TransactionFormMobile as TransactionForm } from '../../features/transaction-create/ui/mobile/TransactionFormMobile'
+import { useTransactionSheet } from '../../features/transaction-create/model/useTransactionSheet'
 import { ImportTransactionModalMobile as ImportTransactionModal } from '../../features/transaction-import/ui/mobile/ImportTransactionModalMobile'
 import { ExportTransactionModalMobile as ExportTransactionModal } from '../../features/transaction-export/ui/mobile/ExportTransactionModalMobile'
 import type { Transaction } from '@vibe/core/types'
@@ -36,15 +36,10 @@ export function TransactionsPageMobile() {
   const { ledgerId } = useParams()
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
-  const [defaultDate, setDefaultDate] = useState<Date | null>(null)
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
-  const [formOpen, setFormOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
-  const [editingTransaction, setEditingTransaction] = useState<Transaction | undefined>()
-  const [defaultTransaction, setDefaultTransaction] = useState<Transaction | undefined>()
 
-  const { user } = useAuthStore()
   const { canEdit } = useLedgerPermission(ledgerId)
 
   // 빈 배열을 상수로 정의하여 같은 참조를 유지
@@ -55,12 +50,19 @@ export function TransactionsPageMobile() {
     return state.transactions[ledgerId] || EMPTY_ARRAY
   })
   const fetchTransactionsByMonth = useTransactionStore((state) => state.fetchTransactionsByMonth)
-  const addTransaction = useTransactionStore((state) => state.addTransaction)
-  const updateTransaction = useTransactionStore((state) => state.updateTransaction)
   const deleteTransaction = useTransactionStore((state) => state.deleteTransaction)
   const currentLedger = useLedgerStore((state) =>
     ledgerId ? (state.ledgers.find((l) => l.id === ledgerId) ?? null) : null
   )
+
+  // 거래 입력 시트(셸 전역). 저장하면 저장한 거래의 날짜로 이동한다(내역 탭의 기존 동작)
+  const openCreate = useTransactionSheet((state) => state.openCreate)
+  const openEdit = useTransactionSheet((state) => state.openEdit)
+  const openCopy = useTransactionSheet((state) => state.openCopy)
+  const goToSavedDate = useCallback((savedDate: Date) => {
+    setSelectedDate(savedDate)
+    setCurrentMonth(new Date(savedDate.getFullYear(), savedDate.getMonth(), 1))
+  }, [])
 
   // 작성자 정보 가져오기
   const getCreatorInfo = (userId: string) => {
@@ -156,7 +158,6 @@ export function TransactionsPageMobile() {
 
       const nextDate = addDays(selectedDate, direction)
       setSelectedDate(nextDate)
-      setDefaultDate(nextDate)
 
       const monthChanged =
         nextDate.getMonth() !== currentMonth.getMonth() ||
@@ -191,15 +192,9 @@ export function TransactionsPageMobile() {
                 size="lg"
                 className="w-full"
                 onClick={() => {
-                  setEditingTransaction(undefined)
-                  setDefaultTransaction(undefined)
-                  // selectedDate가 있으면 그것을 기본값으로 사용, 없으면 오늘 날짜
-                  if (selectedDate) {
-                    setDefaultDate(selectedDate)
-                  } else {
-                    setDefaultDate(new Date())
-                  }
-                  setFormOpen(true)
+                  // 날짜를 고른 상태면 그 날짜로, 아니면 오늘로 시작한다
+                  if (ledgerId)
+                    openCreate(ledgerId, selectedDate ?? new Date(), { onSaved: goToSavedDate })
                 }}
               >
                 <Plus className="mr-2 h-5 w-5" />
@@ -268,7 +263,6 @@ export function TransactionsPageMobile() {
             }}
             onDateClick={(date) => {
               setSelectedDate(date)
-              setDefaultDate(date) // 날짜 클릭 시 기본 날짜로 저장
             }}
           />
         </div>
@@ -339,7 +333,9 @@ export function TransactionsPageMobile() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-semibold">{transaction.description}</h3>
+                        <h3 className="truncate font-semibold">
+                          {getTransactionTitle(transaction)}
+                        </h3>
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                           <span>{transaction.category1}</span>
                           <span>·</span>
@@ -395,10 +391,10 @@ export function TransactionsPageMobile() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
+                            aria-label="수정"
                             onClick={() => {
-                              setEditingTransaction(transaction)
-                              setDefaultTransaction(undefined)
-                              setFormOpen(true)
+                              if (ledgerId)
+                                openEdit(ledgerId, transaction, { onSaved: goToSavedDate })
                             }}
                           >
                             <Edit className="h-4 w-4" />
@@ -407,12 +403,11 @@ export function TransactionsPageMobile() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
+                            aria-label="복사"
                             onClick={() => {
-                              setDefaultTransaction(transaction)
-                              setEditingTransaction(undefined)
-                              setFormOpen(true)
+                              if (ledgerId)
+                                openCopy(ledgerId, transaction, { onSaved: goToSavedDate })
                             }}
-                            title="복사"
                           >
                             <Copy className="h-4 w-4" />
                           </Button>
@@ -447,50 +442,6 @@ export function TransactionsPageMobile() {
       {/* 거래 추가/수정 폼 */}
       {ledgerId && (
         <>
-          <TransactionForm
-            open={formOpen}
-            onOpenChange={(open) => {
-              setFormOpen(open)
-              if (!open) {
-                // 폼이 닫힐 때 defaultDate, defaultTransaction 초기화
-                setDefaultDate(null)
-                setDefaultTransaction(undefined)
-              }
-            }}
-            ledgerId={ledgerId}
-            transaction={editingTransaction}
-            defaultTransaction={defaultTransaction}
-            defaultDate={defaultDate}
-            onSubmit={async (data) => {
-              if (!user) return
-
-              try {
-                if (editingTransaction) {
-                  await updateTransaction(editingTransaction.id, data, user.uid)
-                } else {
-                  await addTransaction(data, user.uid)
-                }
-
-                // 저장된 거래의 날짜로 이동
-                const savedDate = data.date instanceof Date ? data.date : new Date(data.date)
-                setSelectedDate(savedDate)
-                setCurrentMonth(new Date(savedDate.getFullYear(), savedDate.getMonth(), 1))
-
-                // 해당 월의 거래내역 다시 조회
-                const year = savedDate.getFullYear()
-                const month = savedDate.getMonth() + 1
-                fetchTransactionsByMonth(ledgerId, year, month)
-
-                setFormOpen(false)
-                setEditingTransaction(undefined)
-                setDefaultTransaction(undefined)
-                setDefaultDate(null)
-              } catch (error) {
-                console.error('거래 저장 실패:', error)
-                alert('거래 저장에 실패했습니다.')
-              }
-            }}
-          />
           <ImportTransactionModal
             open={importOpen}
             onOpenChange={setImportOpen}
