@@ -1,313 +1,172 @@
-import { useState, useMemo, useEffect, type ReactElement } from 'react'
-import { useParams, Navigate } from 'react-router-dom'
-import { Card, CardContent, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
+import { useCallback, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, Eye, Plus, Users } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
-import { ArrowUpRight, ArrowDownRight, Wallet, Plus } from 'lucide-react'
+import { Kbd } from '@vibe/ui-desktop/shortcut'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
-import { formatCurrency, formatPercent } from '@vibe/core/lib/utils'
-import { format } from 'date-fns'
-import { ko } from 'date-fns/locale'
-import { MonthPicker } from '@vibe/ui-desktop/shared-ui/MonthPicker'
+import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
+import { ROUTES } from '@vibe/core/config/routes'
+import { useHomeSummary } from '@vibe/core/features/home-summary/model/useHomeSummary'
+import { useNetWorthSummary } from '@vibe/core/features/home-summary/model/useNetWorthSummary'
+import type { TransactionsRouteState } from '@vibe/core/config/transactionsRouteState'
 import type { Transaction } from '@vibe/core/types'
+import { openTransactionDrawer } from '../../features/transaction-create/model/transactionDrawerStore'
+import { HomeSummaryCards } from '../../widgets/home-dashboard/ui/desktop/HomeSummaryCards'
+import { TopCategoriesCard } from '../../widgets/home-dashboard/ui/desktop/TopCategoriesCard'
+import { NetWorthCard } from '../../widgets/home-dashboard/ui/desktop/NetWorthCard'
+import { RecentTransactionsCard } from '../../widgets/home-dashboard/ui/desktop/RecentTransactionsCard'
+
+/** 'YYYY-MM' 키. delta개월 이동 */
+function monthKeyOf(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
+function shiftMonthKey(key: string, delta: number): string {
+  const [year, month] = key.split('-').map(Number)
+  return monthKeyOf(new Date(year, month - 1 + delta, 1))
+}
 
 export function DashboardPageDesktop() {
   const { ledgerId } = useParams<{ ledgerId: string }>()
-  const { ledgers } = useLedgerStore()
-  const { canEdit } = useLedgerPermission(ledgerId)
+  const navigate = useNavigate()
+  const currentLedger = useLedgerStore((s) =>
+    ledgerId ? (s.ledgers.find((l) => l.id === ledgerId) ?? null) : null
+  )
+  const { canEdit, isViewer, isOwner } = useLedgerPermission(ledgerId)
+  const nameOf = useLedgerMemberName(ledgerId)
+  const thisMonth = monthKeyOf(new Date())
+  const [month, setMonth] = useState(thisMonth)
+  const summary = useHomeSummary(ledgerId, month)
+  const netWorth = useNetWorthSummary(ledgerId)
 
-  // 빈 배열을 상수로 정의하여 같은 참조를 유지
-  const EMPTY_ARRAY: Transaction[] = []
+  const isCurrentMonth = month === thisMonth
+  const canGoNext = month < thisMonth
+  const [yearNum, monthNum] = month.split('-').map(Number)
 
-  const transactions = useTransactionStore((state) => {
-    if (!ledgerId) return EMPTY_ARRAY
-    return state.transactions[ledgerId] || EMPTY_ARRAY
-  })
-  const fetchTransactionsByMonth = useTransactionStore((state) => state.fetchTransactionsByMonth)
+  // 거래 입력 드로어에서 저장하면 그 거래의 달로 이동해 방금 입력한 거래가 보이게 한다
+  const handleSaved = useCallback((date: Date) => {
+    setMonth(monthKeyOf(date))
+  }, [])
 
-  // 현재 날짜를 기본값으로 설정 (YYYY-MM 형식)
-  const now = new Date()
-  const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const [selectedMonth, setSelectedMonth] = useState(defaultMonth)
-
-  const currentLedger = ledgerId ? (ledgers.find((l) => l.id === ledgerId) ?? null) : null
-
-  // 가계부별 거래내역 조회 (페이지 마운트 시, 월별 조회)
-  useEffect(() => {
-    if (!ledgerId || !currentLedger?.encryptionKey) return
-
-    const [year, month] = selectedMonth.split('-').map(Number)
-    fetchTransactionsByMonth(ledgerId, year, month)
-  }, [ledgerId, selectedMonth, fetchTransactionsByMonth, currentLedger?.encryptionKey])
-
-  let redirectElement: ReactElement | null = null
   if (!ledgerId) {
-    const firstLedger = ledgers[0]
-    redirectElement = firstLedger ? (
-      <Navigate to={`/ledgers/${firstLedger.id}/dashboard`} replace />
-    ) : (
-      <Navigate to="/ledgers" replace />
-    )
+    return <Navigate to={ROUTES.ledgers()} replace />
   }
 
-  // 선택한 년도/월 파싱
-  const [selectedYear, selectedMonthNum] = selectedMonth.split('-').map(Number)
+  const loading = summary.status === 'loading'
+  const failed = summary.status === 'error'
+  const showInviteNotice = isOwner && (currentLedger?.members.length ?? 0) <= 1
 
-  const summary = useMemo(() => {
-    if (!currentLedger) return { income: 0, expense: 0, balance: 0 }
-
-    const monthTransactions = transactions.filter(
-      (t) =>
-        t.ledgerId === currentLedger.id &&
-        t.date.getFullYear() === selectedYear &&
-        t.date.getMonth() === selectedMonthNum - 1 // getMonth()는 0부터 시작
-    )
-
-    const income = monthTransactions
-      .filter((t) => t.type === 'income')
-      .reduce((sum, t) => sum + t.amount, 0)
-
-    const expense = monthTransactions
-      .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + t.amount, 0)
-
-    return {
-      income,
-      expense,
-      balance: income - expense,
-    }
-  }, [currentLedger, transactions, selectedYear, selectedMonthNum])
-
-  // 카테고리별 지출 분석
-  const expenseByCategory = useMemo(() => {
-    if (!currentLedger) return []
-
-    const monthExpenses = transactions.filter(
-      (t) =>
-        t.ledgerId === currentLedger.id &&
-        t.type === 'expense' &&
-        t.date.getFullYear() === selectedYear &&
-        t.date.getMonth() === selectedMonthNum - 1
-    )
-
-    const categoryMap = new Map<string, number>()
-    monthExpenses.forEach((t) => {
-      const current = categoryMap.get(t.category1) || 0
-      categoryMap.set(t.category1, current + t.amount)
+  const openAdd = () => openTransactionDrawer({ ledgerId, onSaved: handleSaved })
+  const openEdit = (transaction: Transaction) =>
+    openTransactionDrawer({ ledgerId, transaction, onSaved: handleSaved })
+  // 라우터 state에는 카테고리 이름과 월만 담는다(금액·내역 등 복호화한 값은 넣지 않는다)
+  const openCategory = (category: string) =>
+    navigate(ROUTES.transactions({ ledgerId }), {
+      state: { category, month } satisfies TransactionsRouteState,
     })
-
-    return Array.from(categoryMap.entries())
-      .map(([category, amount]) => ({ category, amount }))
-      .sort((a, b) => b.amount - a.amount)
-  }, [currentLedger, transactions, selectedYear, selectedMonthNum])
-
-  // 결제수단 2단계별 지출 분석
-  const expenseByPaymentMethod2 = useMemo(() => {
-    if (!currentLedger) return []
-
-    const monthExpenses = transactions.filter(
-      (t) =>
-        t.ledgerId === currentLedger.id &&
-        t.type === 'expense' &&
-        t.date.getFullYear() === selectedYear &&
-        t.date.getMonth() === selectedMonthNum - 1
-    )
-
-    const paymentMethodMap = new Map<string, number>()
-    monthExpenses.forEach((t) => {
-      // paymentMethod2가 있으면 사용, 없으면 "미지정"으로 처리
-      const paymentMethod = t.paymentMethod2 || '미지정'
-      const current = paymentMethodMap.get(paymentMethod) || 0
-      paymentMethodMap.set(paymentMethod, current + t.amount)
-    })
-
-    return Array.from(paymentMethodMap.entries())
-      .map(([paymentMethod, amount]) => ({ paymentMethod, amount }))
-      .sort((a, b) => b.amount - a.amount)
-  }, [currentLedger, transactions, selectedYear, selectedMonthNum])
-
-  // 막대그래프 색상 팔레트
-  const BAR_COLORS = [
-    '#0088FE', // 파란색
-    '#00C49F', // 청록색
-    '#FFBB28', // 노란색
-    '#FF8042', // 주황색
-    '#8884D8', // 보라색
-    '#82CA9D', // 연두색
-    '#FFC658', // 황금색
-    '#FF7C7C', // 연분홍색
-    '#8DD1E1', // 하늘색
-    '#D0844C', // 갈색
-    '#A4DE6C', // 라임색
-    '#FFB6C1', // 핑크색
-  ]
-
-  if (redirectElement) {
-    return redirectElement
-  }
-
-  if (!currentLedger) {
-    return <div>가계부를 먼저 생성해주세요.</div>
-  }
-
-  // 선택한 월의 날짜 객체 생성 (표시용)
-  const selectedDate = new Date(selectedYear, selectedMonthNum - 1, 1)
-  const monthLabel = format(selectedDate, 'yyyy년 M월', { locale: ko })
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-row items-center justify-between gap-4">
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold">대시보드</h1>
-          <p className="mt-1 text-muted-foreground">{monthLabel} 재무 현황</p>
+      <div className="flex flex-row items-center gap-3">
+        <h1 className="text-2xl font-bold">대시보드</h1>
+        <div className="ml-2 flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="이전 달"
+            onClick={() => setMonth((m) => shiftMonthKey(m, -1))}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <b className="min-w-[7.5rem] text-center text-body-m tabular-nums" aria-live="polite">
+            {yearNum}년 {monthNum}월
+          </b>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="다음 달"
+            disabled={!canGoNext}
+            onClick={() => setMonth((m) => shiftMonthKey(m, 1))}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
         </div>
-        <div className="flex flex-row items-center gap-2">
-          {/* 년도/월 선택 */}
-          {ledgerId && (
-            <MonthPicker
-              selectedMonth={selectedMonth}
-              onMonthChange={setSelectedMonth}
-              transactions={transactions}
-              ledgerId={ledgerId}
-            />
-          )}
-          {canEdit && (
-            <Button
-              size="lg"
-              className="w-auto"
-              onClick={() => {
-                // 거래 추가는 TransactionsPage에서 처리
-                window.location.href = `/ledgers/${currentLedger.id}/transactions`
-              }}
-            >
-              <Plus className="mr-2 h-5 w-5" />
-              거래 추가
-            </Button>
-          )}
-        </div>
+        <span className="flex-1" />
+        {canEdit ? (
+          <Button onClick={openAdd}>
+            <Plus className="h-4 w-4" />
+            거래 추가
+            <Kbd className="border-white/40 bg-transparent text-primary-foreground">N</Kbd>
+          </Button>
+        ) : null}
       </div>
 
-      {/* 요약 카드 */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">총 수입</CardTitle>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">
-              {formatCurrency(summary.income)}
+      {/* 안내는 한 화면에 하나만: 보기 전용 안내가 우선, 초대 안내는 가계부 주인에게만 */}
+      {isViewer ? (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-lg bg-warning-soft px-4 py-3 text-label font-medium text-warning"
+        >
+          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+          보기 전용 가계부예요. 거래를 추가하거나 고칠 수 없어요.
+        </div>
+      ) : showInviteNotice ? (
+        <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3">
+          <Users className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <div className="text-body-d font-medium">함께 쓸 사람을 초대해 보세요</div>
+            <div className="text-caption text-muted-foreground">
+              멤버 화면에서 이메일로 초대할 수 있어요.
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{monthLabel}</p>
-          </CardContent>
-        </Card>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => navigate(ROUTES.members({ ledgerId }))}
+          >
+            멤버 초대
+          </Button>
+        </div>
+      ) : null}
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">총 지출</CardTitle>
-            <ArrowDownRight className="h-4 w-4 shrink-0 text-red-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-600">{formatCurrency(summary.expense)}</div>
-            <p className="mt-1 text-xs text-muted-foreground">{monthLabel}</p>
-          </CardContent>
-        </Card>
+      {failed ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3"
+        >
+          <span className="text-body-d">이 달 거래를 불러오지 못했어요</span>
+          <Button size="sm" variant="outline" onClick={summary.retry}>
+            다시 시도
+          </Button>
+        </div>
+      ) : null}
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">순 수입</CardTitle>
-            <Wallet className="h-4 w-4 shrink-0 text-primary-ink" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.balance)}</div>
-            <p className="mt-1 text-xs text-muted-foreground">수입 - 지출</p>
-          </CardContent>
-        </Card>
+      <HomeSummaryCards summary={loading || failed ? null : summary} />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <TopCategoriesCard
+          categories={loading ? null : summary.topCategories}
+          failed={failed}
+          onSelect={openCategory}
+          onOpenStatistics={() => navigate(ROUTES.statistics({ ledgerId }))}
+        />
+        <NetWorthCard
+          netWorth={netWorth}
+          canEdit={canEdit}
+          onOpenAssets={() => navigate(ROUTES.assets({ ledgerId }))}
+        />
       </div>
 
-      {/* 통계 섹션 */}
-      <div className="grid grid-cols-2 gap-6">
-        {/* 결제수단별 지출 */}
-        <Card>
-          <CardHeader>
-            <CardTitle>결제수단별 지출</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {expenseByPaymentMethod2.length > 0 ? (
-              <div className="space-y-4">
-                {expenseByPaymentMethod2.map((item, index) => {
-                  const percentage = summary.expense > 0 ? (item.amount / summary.expense) * 100 : 0
-                  const barColor = BAR_COLORS[index % BAR_COLORS.length]
-                  return (
-                    <div key={item.paymentMethod}>
-                      <div className="mb-2 flex flex-row items-center justify-between gap-1">
-                        <span className="font-medium">{item.paymentMethod}</span>
-                        <div className="text-right">
-                          <span className="font-bold">{formatCurrency(item.amount)}</span>
-                          <span className="ml-2 text-sm text-muted-foreground">
-                            ({formatPercent(percentage)})
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{ width: `${percentage}%`, backgroundColor: barColor }}
-                        />
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="flex h-full items-center justify-center text-muted-foreground">
-                지출 데이터가 없습니다
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* 카테고리별 지출 상세 */}
-        <Card>
-          <CardHeader>
-            <CardTitle>카테고리별 지출 상세</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {expenseByCategory.length > 0 ? (
-              <div className="space-y-4">
-                {expenseByCategory.map((item, index) => {
-                  const percentage = summary.expense > 0 ? (item.amount / summary.expense) * 100 : 0
-                  const barColor = BAR_COLORS[index % BAR_COLORS.length]
-                  return (
-                    <div key={item.category}>
-                      <div className="mb-2 flex flex-row items-center justify-between gap-1">
-                        <span className="font-medium">{item.category}</span>
-                        <div className="text-right">
-                          <span className="font-bold">{formatCurrency(item.amount)}</span>
-                          <span className="ml-2 text-sm text-muted-foreground">
-                            ({formatPercent(percentage)})
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{ width: `${percentage}%`, backgroundColor: barColor }}
-                        />
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="flex h-full items-center justify-center text-muted-foreground">
-                지출 데이터가 없습니다
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <RecentTransactionsCard
+        transactions={loading ? null : summary.recent}
+        failed={failed}
+        isCurrentMonth={isCurrentMonth}
+        canEdit={canEdit}
+        nameOf={nameOf}
+        onOpenAll={() => navigate(ROUTES.transactions({ ledgerId }))}
+        onAdd={openAdd}
+        onEdit={canEdit ? openEdit : undefined}
+      />
     </div>
   )
 }

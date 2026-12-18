@@ -34,6 +34,8 @@ describe('summarizeMonth', () => {
     expect(s.expense).toBe(105000)
     expect(s.net).toBe(2895000)
     expect(s.count).toBe(4)
+    expect(s.incomeCount).toBe(1)
+    expect(s.expenseCount).toBe(3)
     expect(s.spentRatio).toBeCloseTo(0.035)
   })
 

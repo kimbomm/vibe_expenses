@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@vibe/ui-desktop/card'
 import { Button } from '@vibe/ui-desktop/button'
 import { Select } from '@vibe/ui-desktop/select'
@@ -13,6 +13,7 @@ import {
   Upload,
   Download,
   Copy,
+  X,
 } from 'lucide-react'
 import { isSameDay, format } from 'date-fns'
 import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
@@ -28,11 +29,20 @@ import {
 } from '../../features/transaction-create/model/transactionDrawerStore'
 import { ImportTransactionModalDesktop as ImportTransactionModal } from '../../features/transaction-import/ui/desktop/ImportTransactionModalDesktop'
 import { ExportTransactionModalDesktop as ExportTransactionModal } from '../../features/transaction-export/ui/desktop/ExportTransactionModalDesktop'
+import {
+  monthKeyToDate,
+  parseTransactionsRouteState,
+} from '@vibe/core/config/transactionsRouteState'
 import type { Transaction } from '@vibe/core/types'
 
 export function TransactionsPageDesktop() {
   const { ledgerId } = useParams()
-  const [currentMonth, setCurrentMonth] = useState(new Date())
+  const location = useLocation()
+  const navigate = useNavigate()
+  // 홈의 "많이 쓴 곳"에서 넘어오면 그 달과 지출 카테고리로 연다(라우터 state에는 이름·월만 있다)
+  const [routeFilter] = useState(() => parseTransactionsRouteState(location.state))
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(routeFilter.category ?? null)
+  const [currentMonth, setCurrentMonth] = useState(monthKeyToDate(routeFilter.month) ?? new Date())
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
@@ -127,9 +137,12 @@ export function TransactionsPageDesktop() {
       // 작성자 필터 적용
       const userMatch = selectedUserId === null || t.createdBy === selectedUserId
 
-      return monthMatch && userMatch
+      const categoryMatch =
+        categoryFilter === null || (t.type === 'expense' && t.category1 === categoryFilter)
+
+      return monthMatch && userMatch && categoryMatch
     })
-  }, [ledgerId, currentMonth, storeTransactions, selectedUserId])
+  }, [ledgerId, currentMonth, storeTransactions, selectedUserId, categoryFilter])
 
   // 선택된 날짜의 거래 목록 (날짜 클릭 시)
   const transactions = useMemo(() => {
@@ -197,6 +210,27 @@ export function TransactionsPageDesktop() {
           </Button>
         </div>
       </div>
+
+      {/* 홈에서 넘어온 카테고리 필터 */}
+      {categoryFilter !== null && (
+        <div className="flex flex-row items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full border bg-accent py-1 pr-1 pl-3 text-sm font-medium">
+            {categoryFilter} 지출만 보는 중
+            <button
+              type="button"
+              aria-label="카테고리 필터 해제"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
+              onClick={() => {
+                setCategoryFilter(null)
+                // 새로고침·뒤로가기로 필터가 되살아나지 않게 state를 비운다
+                navigate(location.pathname, { replace: true, state: null })
+              }}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </span>
+        </div>
+      )}
 
       {/* 작성자 필터 */}
       {currentLedger && filterMembers.length > 0 && (

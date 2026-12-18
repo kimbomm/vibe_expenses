@@ -15,6 +15,9 @@ export interface MonthSummary {
   /** 지출 / 수입 (0 이상, 수입이 0이면 null). 1을 넘으면 수입보다 더 쓴 것 */
   spentRatio: number | null
   count: number
+  /** 수입·지출 각각의 건수 */
+  incomeCount: number
+  expenseCount: number
   /** 날짜 내림차순 최근 거래 */
   recent: Transaction[]
   /** 대분류별 지출 상위 */
@@ -39,12 +42,16 @@ export function summarizeMonth(
 
   let income = 0
   let expense = 0
+  let incomeCount = 0
+  let expenseCount = 0
   const byCategory = new Map<string, number>()
   for (const tx of monthTx) {
     if (tx.type === 'income') {
       income += tx.amount
+      incomeCount += 1
     } else {
       expense += tx.amount
+      expenseCount += 1
       byCategory.set(tx.category1, (byCategory.get(tx.category1) ?? 0) + tx.amount)
     }
   }
@@ -71,6 +78,8 @@ export function summarizeMonth(
     net: income - expense,
     spentRatio: income > 0 ? expense / income : null,
     count: monthTx.length,
+    incomeCount,
+    expenseCount,
     recent,
     topCategories,
   }
