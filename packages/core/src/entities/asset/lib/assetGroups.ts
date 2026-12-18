@@ -22,7 +22,10 @@ export interface AssetSummary {
 export interface AssetGroup {
   category1: string
   isLiability: boolean
-  /** 그룹 안 금액(절댓값)의 합. 잔액을 읽을 수 없는 자산은 빠진다 */
+  /**
+   * 그룹 안 금액(절댓값)의 합. 잔액을 읽을 수 없는 자산은 빠진다.
+   * 그룹의 모든 자산을 읽을 수 없으면 NaN(0원으로 보이지 않고 "금액을 읽을 수 없어요"로 표시된다)
+   */
   total: number
   /** 그룹 안에서 잔액을 읽을 수 없는 자산 수 */
   unreadableCount: number
@@ -92,7 +95,7 @@ export function groupAssets(assets: readonly Asset[], categories?: CategoryMap):
   const groups: AssetGroup[] = [...byCategory.entries()].map(([category1, items]) => ({
     category1,
     isLiability: isLiabilityCategory(category1, categories),
-    total: sumReadable(items),
+    total: countUnreadable(items) === items.length ? NaN : sumReadable(items),
     unreadableCount: countUnreadable(items),
     items: [...items].sort(
       (a, b) =>

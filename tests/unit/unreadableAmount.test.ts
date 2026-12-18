@@ -265,6 +265,12 @@ describe('합계에서 빼고 건수를 알린다', () => {
     expect(debt.items.map((a) => a.name)).toEqual(['빚2', '빚'])
   })
 
+  it('groupAssets: 그룹의 자산을 모두 읽을 수 없으면 그룹 합계는 0이 아니라 NaN', () => {
+    const [group] = groupAssets([asset({ balance: NaN }), asset({ balance: NaN })], categories)
+    expect(group.total).toBeNaN()
+    expect(group.unreadableCount).toBe(2)
+  })
+
   it('amountForSort·isReadableAmount', () => {
     expect(isReadableAmount(0)).toBe(true)
     expect(isReadableAmount(NaN)).toBe(false)
