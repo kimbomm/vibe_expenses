@@ -1,6 +1,6 @@
 import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
 import type { TopCategory } from '@vibe/core/features/home-summary/lib/summarizeMonth'
-import { formatWon } from './formatWon'
+import { formatWon } from '../../../../shared/formatWon'
 
 interface TopCategoriesProps {
   loading: boolean

@@ -5,7 +5,7 @@ import { ListSkeleton } from '@vibe/ui-mobile/ListSkeleton'
 import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import type { Transaction } from '@vibe/core/types'
-import { formatSignedWon } from './formatWon'
+import { formatSignedWon } from '../../../../shared/formatWon'
 
 /** 행 높이. 스켈레톤과 같아야 로딩 전후 높이가 변하지 않는다 */
 const ROW_HEIGHT = 64
@@ -21,12 +21,12 @@ interface RecentTransactionsProps {
   loading: boolean
   transactions: Transaction[]
   nameOf: (userId: string) => string
-  /** 행을 누르면 내역으로(상세는 내역 화면) */
-  onOpen: () => void
+  /** 행을 누르면 거래 상세 시트를 연다 */
+  onOpen: (transaction: Transaction) => void
   onSeeAll: () => void
 }
 
-/** 최근 거래 3건. 스와이프 없이 탭하면 내역으로 간다 */
+/** 최근 거래 3건. 스와이프 없이 탭하면 상세 시트가 열린다 */
 export function RecentTransactions({
   loading,
   transactions,
@@ -64,7 +64,7 @@ export function RecentTransactions({
                 <li key={tx.id} style={{ height: ROW_HEIGHT }}>
                   <button
                     type="button"
-                    onClick={onOpen}
+                    onClick={() => onOpen(tx)}
                     className="flex h-full w-full items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                   >
                     <span

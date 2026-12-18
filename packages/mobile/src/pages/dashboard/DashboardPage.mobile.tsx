@@ -11,6 +11,7 @@ import { useHomeSummary } from '@vibe/core/features/home-summary/model/useHomeSu
 import { useNetWorthSummary } from '@vibe/core/features/home-summary/model/useNetWorthSummary'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { useTransactionSheet } from '../../features/transaction-create/model/useTransactionSheet'
+import { useTransactionDetail } from '../../features/transaction-detail/model/useTransactionDetail'
 import { MonthSwitcher } from '../../widgets/dashboard-home/ui/mobile/MonthSwitcher'
 import { NetWorthLine } from '../../widgets/dashboard-home/ui/mobile/NetWorthLine'
 import { RecentTransactions } from '../../widgets/dashboard-home/ui/mobile/RecentTransactions'
@@ -35,6 +36,7 @@ export function DashboardPageMobile() {
   const navigate = useNavigate()
   const { canEdit } = useLedgerPermission(ledgerId)
   const openCreate = useTransactionSheet((state) => state.openCreate)
+  const openDetail = useTransactionDetail((state) => state.openDetail)
   const hasLedger = useLedgerStore((state) =>
     ledgerId ? state.ledgers.some((l) => l.id === ledgerId) : false
   )
@@ -105,7 +107,7 @@ export function DashboardPageMobile() {
             loading={loading}
             transactions={summary.recent}
             nameOf={nameOf}
-            onOpen={() => goToTransactions()}
+            onOpen={(tx) => openDetail(ledgerId, tx, { onSaved: goToSavedMonth })}
             onSeeAll={() => goToTransactions()}
           />
           <TopCategories

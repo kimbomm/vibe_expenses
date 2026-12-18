@@ -1,6 +1,6 @@
 import { ErrorState } from '@vibe/ui-mobile/ErrorState'
 import type { HomeSummary } from '@vibe/core/features/home-summary/model/useHomeSummary'
-import { formatSignedWon, formatWon } from './formatWon'
+import { formatSignedWon, formatWon } from '../../../../shared/formatWon'
 
 /** 로딩·완료·오류가 모두 같은 높이라 데이터가 와도 아래가 밀리지 않는다(CLS) */
 const CARD_HEIGHT = 'h-[176px]'

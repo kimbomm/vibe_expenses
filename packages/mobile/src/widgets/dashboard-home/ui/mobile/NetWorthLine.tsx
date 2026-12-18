@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import type { NetWorthSummary } from '@vibe/core/features/home-summary/model/useNetWorthSummary'
-import { formatWon } from './formatWon'
+import { formatWon } from '../../../../shared/formatWon'
 
 interface NetWorthLineProps {
   summary: NetWorthSummary
