@@ -64,8 +64,11 @@ const ExportTransactionPageMobile = lazy(() =>
 const AssetsPageMobile = lazy(() =>
   import('./pages/assets/AssetsPage.mobile').then((m) => ({ default: m.AssetsPageMobile }))
 )
-const AssetFormPageMobile = lazy(() =>
-  import('./pages/assets/AssetFormPage.mobile').then((m) => ({ default: m.AssetFormPageMobile }))
+// 옛 입력 화면 주소(new, :assetId/edit)는 자산 목록·상세로 보내고 시트를 연다
+const AssetEntryRedirectMobile = lazy(() =>
+  import('./pages/assets/AssetEntryRedirect.mobile').then((m) => ({
+    default: m.AssetEntryRedirectMobile,
+  }))
 )
 const AssetDetailPageMobile = lazy(() =>
   import('./pages/assets/AssetDetailPage.mobile').then((m) => ({
@@ -163,12 +166,12 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   ),
   assetNew: (
     <Suspense fallback={<ScreenLoading />}>
-      <AssetFormPageMobile />
+      <AssetEntryRedirectMobile mode="new" />
     </Suspense>
   ),
   assetEdit: (
     <Suspense fallback={<ScreenLoading />}>
-      <AssetFormPageMobile />
+      <AssetEntryRedirectMobile mode="edit" />
     </Suspense>
   ),
   assetDetail: (

@@ -21,6 +21,8 @@ export interface ShellHandle {
   require?: RequiredPermission
   /** true면 셸이 앱 바를 그리지 않고 화면이 자기 앱 바를 가진다(검색 입력이 앱 바에 있는 검색 화면) */
   customBar?: boolean
+  /** stack인데도 하단 탭 바를 보이고 tab을 강조한다(자산 상세) */
+  keepTabBar?: boolean
 }
 
 /** 모든 RouteKey를 처리하도록 Record로 강제한다(키가 늘면 컴파일 오류) */
@@ -37,7 +39,14 @@ export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>
   assets: { kind: 'tab', title: '자산', tab: 'assets', require: 'view' },
   assetNew: { kind: 'stack', title: '자산 추가', require: 'edit' },
   assetEdit: { kind: 'stack', title: '자산 수정', require: 'edit' },
-  assetDetail: { kind: 'stack', title: '자산', require: 'view' },
+  assetDetail: {
+    kind: 'stack',
+    title: '자산',
+    tab: 'assets',
+    require: 'view',
+    customBar: true,
+    keepTabBar: true,
+  },
   assetExport: { kind: 'stack', title: '자산 내보내기', require: 'view' },
   statistics: { kind: 'tab', title: '통계', tab: 'statistics', require: 'view' },
   settings: { kind: 'stack', title: '설정' },

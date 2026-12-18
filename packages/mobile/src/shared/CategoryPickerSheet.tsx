@@ -16,12 +16,20 @@ interface CategoryPickerSheetProps {
   selectedCategory2: string
   /** 카테고리 화면으로 가는 링크(비어 있을 때 다음 행동) */
   onManage: () => void
+  /** 시트 제목. 기본 "카테고리" */
+  title?: string
+  /** 카테고리가 하나도 없을 때의 설명 */
+  emptyDescription?: string
 }
 
 /** 대분류 → 소분류 선택 시트. 소분류를 누르면 바로 선택되고, 대분류만 고르고 닫으면 선택이 취소된다 */
-export function CategoryPickerSheet({ open, ...rest }: CategoryPickerSheetProps) {
+export function CategoryPickerSheet({
+  open,
+  title = '카테고리',
+  ...rest
+}: CategoryPickerSheetProps) {
   return (
-    <BottomSheet open={open} onClose={rest.onClose} title="카테고리" kind="info">
+    <BottomSheet open={open} onClose={rest.onClose} title={title} kind="info">
       {/* 열릴 때마다 대분류 선택 상태가 현재 값에서 시작하도록 내용을 따로 둔다 */}
       <PickerBody {...rest} />
     </BottomSheet>
@@ -35,7 +43,8 @@ function PickerBody({
   selectedCategory1,
   selectedCategory2,
   onManage,
-}: Omit<CategoryPickerSheetProps, 'open' | 'onClose'>) {
+  emptyDescription = '카테고리를 만들어야 거래를 저장할 수 있어요.',
+}: Omit<CategoryPickerSheetProps, 'open' | 'onClose' | 'title'>) {
   const [pending1, setPending1] = useState(selectedCategory1)
   const category2List = pending1 ? getCategory2List(pending1) : []
 
@@ -43,9 +52,7 @@ function PickerBody({
     return (
       <div className="py-6 text-center">
         <p className="text-body-m font-bold">카테고리가 없어요</p>
-        <p className="mt-1 mb-4 text-body-d text-muted-foreground">
-          카테고리를 만들어야 거래를 저장할 수 있어요.
-        </p>
+        <p className="mt-1 mb-4 text-body-d text-muted-foreground">{emptyDescription}</p>
         <Button variant="outline" size="sm" onClick={onManage}>
           카테고리 관리로
         </Button>
