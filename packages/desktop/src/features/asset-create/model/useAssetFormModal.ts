@@ -4,17 +4,18 @@ import { useAssetStore } from '@vibe/core/entities/asset/model/store'
 import { useCategoryStore } from '@vibe/core/entities/category/model/store'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
 import { formatDateString } from '@vibe/core/lib/utils/format'
+import { isLiabilityCategory } from '@vibe/core/lib/utils/asset'
 import {
-  buildCreatePayload,
-  buildUpdatePayload,
   createEmptyAssetDraft,
   draftFromAsset,
+  draftToAssetUpdate,
+  draftToNewAsset,
+  hasAssetDraftErrors,
   isAssetDraftDirty,
-  isLiabilityDraft,
   validateAssetDraft,
   type AssetDraft,
   type AssetDraftErrors,
-} from '../lib/assetDraft'
+} from '@vibe/core/features/asset-create/lib/assetDraft'
 import type { AssetFormRequest } from './assetFormStore'
 
 export type CategoryStatus = 'loading' | 'error' | 'ready'
@@ -69,7 +70,7 @@ export function useAssetFormModal(request: AssetFormRequest, onFinish: () => voi
   const [missing, setMissing] = useState(false)
 
   const dirty = isAssetDraftDirty(baseline, draft)
-  const liability = isLiabilityDraft(draft, assetCategories)
+  const liability = !!draft.category1 && isLiabilityCategory(draft.category1, assetCategories)
 
   const update = useCallback((patch: Partial<AssetDraft>) => {
     setDraft((prev) => ({ ...prev, ...patch }))
@@ -97,7 +98,7 @@ export function useAssetFormModal(request: AssetFormRequest, onFinish: () => voi
     if (saving || status !== 'ready') return { status: 'skipped' }
     const found = validateAssetDraft(draft)
     setErrors(found)
-    if (Object.keys(found).length > 0) return { status: 'invalid', errors: found }
+    if (hasAssetDraftErrors(found)) return { status: 'invalid', errors: found }
     // 수정에서 바뀐 게 없으면 쓰지 않고 닫는다(이력도 만들지 않는다)
     if (asset && !dirty) {
       onFinish()
@@ -109,10 +110,10 @@ export function useAssetFormModal(request: AssetFormRequest, onFinish: () => voi
     try {
       let savedId: string
       if (asset) {
-        await updateAsset(ledgerId, asset.id, buildUpdatePayload(draft, asset), uid)
+        await updateAsset(ledgerId, asset.id, draftToAssetUpdate(asset, draft), uid)
         savedId = asset.id
       } else {
-        savedId = await addAsset(buildCreatePayload(draft, ledgerId), uid)
+        savedId = await addAsset(draftToNewAsset(ledgerId, draft), uid)
       }
       request.onSaved?.(savedId)
       onFinish()

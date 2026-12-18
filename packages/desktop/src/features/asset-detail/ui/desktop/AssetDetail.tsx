@@ -10,18 +10,15 @@ import { formatDateString } from '@vibe/core/lib/utils/format'
 import type { Asset } from '@vibe/core/types'
 import { DebtBadge } from '../../../../shared/DebtBadge'
 import { formatWon } from '../../../../shared/formatWon'
-import { balanceLabelOf } from '../../../asset-create/lib/assetDraft'
-import type { VisibleAssetLog } from '../../lib/assetView'
+import { assetBalanceLabel } from '@vibe/core/features/asset-create/lib/assetDraft'
+import { useAssetDetail } from '@vibe/core/features/asset-detail/model/useAssetDetail'
+import type { AssetHistoryItem } from '@vibe/core/entities/asset/lib/assetHistory'
 
 interface AssetDetailProps {
   /** panel: 목록 옆 고정 패널(넓은 화면), drawer: 오른쪽 드로어(좁은 화면) */
   variant: 'panel' | 'drawer'
   ledgerId: string
-  /** 없으면 "찾을 수 없어요" */
-  asset: Asset | undefined
-  liability: boolean
-  /** undefined면 아직 불러오는 중 */
-  logs: VisibleAssetLog[] | undefined
+  assetId: string
   canEdit: boolean
   onClose: () => void
   onEdit: (asset: Asset, focusBalance: boolean) => void
@@ -37,8 +34,26 @@ function Meta({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function LogList({ logs }: { logs: VisibleAssetLog[] | undefined }) {
-  if (!logs) {
+function LogList({
+  logs,
+  status,
+  onRetry,
+}: {
+  logs: AssetHistoryItem[]
+  status: 'loading' | 'error' | 'ready'
+  onRetry: () => void
+}) {
+  if (status === 'error') {
+    return (
+      <div role="alert" className="mt-2 flex items-center gap-3 text-label">
+        <span className="min-w-0 flex-1">변동 내역을 불러오지 못했어요</span>
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          다시 시도
+        </Button>
+      </div>
+    )
+  }
+  if (status === 'loading') {
     return (
       <div className="space-y-2 mt-2" aria-busy="true" aria-label="변동 내역을 불러오는 중">
         {[0, 1, 2].map((i) => (
@@ -56,11 +71,12 @@ function LogList({ logs }: { logs: VisibleAssetLog[] | undefined }) {
         <li key={log.id} className="py-2">
           <div className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 truncate text-body-d">
-              {log.label}
-              {log.change ? (
+              {log.title}
+              {log.to !== undefined ? (
                 <span className="tabular-nums">
                   {' · '}
-                  {formatWon(log.change.from)} → {formatWon(log.change.to)}
+                  {log.from !== undefined ? `${formatWon(log.from)} → ` : '시작 '}
+                  {formatWon(log.to)}
                 </span>
               ) : null}
             </span>
@@ -84,14 +100,16 @@ function LogList({ logs }: { logs: VisibleAssetLog[] | undefined }) {
 export function AssetDetail({
   variant,
   ledgerId,
-  asset,
-  liability,
-  logs,
+  assetId,
   canEdit,
   onClose,
   onEdit,
   onDeleted,
 }: AssetDetailProps) {
+  const detail = useAssetDetail(ledgerId, assetId)
+  const liability = detail.isLiability
+  // 옛 데이터의 비활성 자산은 목록·합계처럼 상세에서도 없는 것으로 본다
+  const asset = detail.asset?.isActive ? detail.asset : undefined
   const nameOf = useLedgerMemberName(ledgerId)
   const deleteAsset = useAssetStore((s) => s.deleteAsset)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -112,7 +130,7 @@ export function AssetDetail({
     }
   }
 
-  const title = asset ? asset.name : '자산 상세'
+  const title = asset ? detail.displayName || '(이름을 읽을 수 없어요)' : '자산 상세'
 
   const body = asset ? (
     <>
@@ -122,12 +140,16 @@ export function AssetDetail({
         </span>
         {liability ? <DebtBadge /> : null}
       </div>
-      <p className="mt-3 text-label text-muted-foreground">{balanceLabelOf(liability)}</p>
+      <p className="mt-3 text-label text-muted-foreground">{assetBalanceLabel(liability)}</p>
       <p className="text-amount-xl font-bold tabular-nums">{formatWon(asset.balance)}</p>
 
       <dl className="mt-3 divide-y border-t">
         <Meta label="메모">
-          {asset.memo ? <span className="whitespace-pre-wrap">{asset.memo}</span> : '없음'}
+          {detail.displayMemo ? (
+            <span className="whitespace-pre-wrap">{detail.displayMemo}</span>
+          ) : (
+            '없음'
+          )}
         </Meta>
         <Meta label="작성">
           {nameOf(asset.createdBy)} · {formatDateString(asset.createdAt, 'M월 d일')}
@@ -136,7 +158,7 @@ export function AssetDetail({
       </dl>
 
       <h3 className="mt-4 text-body-m font-medium">변동 내역</h3>
-      <LogList logs={logs} />
+      <LogList logs={detail.history} status={detail.historyStatus} onRetry={detail.retryHistory} />
     </>
   ) : (
     <div className="py-6 text-center">
@@ -174,8 +196,8 @@ export function AssetDetail({
     <ConfirmDialog
       open={confirmDelete}
       onOpenChange={setConfirmDelete}
-      title={`'${asset.name}'을(를) 삭제할까요?`}
-      description="자산과 변동 내역이 모두 지워지고 되돌릴 수 없어요."
+      title={`'${title}'을(를) 삭제할까요?`}
+      description="자산이 목록과 순자산에서 사라지고 되돌릴 수 없어요."
       confirmLabel="삭제"
       destructive
       loading={deleting}

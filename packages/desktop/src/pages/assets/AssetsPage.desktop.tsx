@@ -1,29 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Download, Eye, Plus } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
 import { Kbd } from '@vibe/ui-desktop/shortcut'
-import { useAssetStore } from '@vibe/core/entities/asset/model/store'
 import { useCategoryStore } from '@vibe/core/entities/category/model/store'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
+import { useAssetList } from '@vibe/core/hooks/useAssetList'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { cn } from '@vibe/core/lib/utils'
-import { isLiabilityCategory } from '@vibe/core/lib/utils/asset'
-import type { Asset, AssetLog } from '@vibe/core/types'
 import { ExportAssetModalDesktop as ExportAssetModal } from '../../features/asset-export/ui/desktop/ExportAssetModalDesktop'
 import { openAssetForm } from '../../features/asset-create/model/assetFormStore'
 import { AssetFormHost } from '../../features/asset-create/ui/desktop/AssetFormHost'
 import { AssetDetail } from '../../features/asset-detail/ui/desktop/AssetDetail'
-import { buildAssetOverview, toVisibleLogs } from '../../features/asset-detail/lib/assetView'
 import { formatSignedWon, formatWon } from '../../shared/formatWon'
 import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
 import { AssetTable, AssetTableSkeleton } from '../../widgets/asset-table/ui/AssetTable.desktop'
 
 /** 상세를 여는 주소 파라미터. 선택은 같은 화면 안의 상태라 행을 눌러도 화면이 다시 만들어지지 않는다 */
 export const SELECTED_ASSET_PARAM = 'asset'
-
-const EMPTY_ASSETS: Asset[] = []
-const EMPTY_LOGS: AssetLog[] = []
 
 const CARD = 'rounded-xl border bg-card p-5 text-card-foreground'
 const LABEL = 'h-[18px] text-label text-muted-foreground'
@@ -49,36 +43,16 @@ export function AssetsPageDesktop() {
     ledgerId ? s.ledgers.find((l) => l.id === ledgerId)?.encryptionKey : undefined
   )
 
-  const storeAssets = useAssetStore((s) => (ledgerId ? s.assets[ledgerId] : undefined))
-  const storeLogs = useAssetStore((s) => (ledgerId ? s.assetLogs[ledgerId] : undefined))
-  const fetchedAt = useAssetStore((s) => (ledgerId ? s.lastFetched[ledgerId] : undefined))
-  const storeError = useAssetStore((s) => s.error)
-  const fetchAssets = useAssetStore((s) => s.fetchAssets)
-  const fetchAssetLogs = useAssetStore((s) => s.fetchAssetLogs)
-  const assetCategories = useCategoryStore((s) =>
-    ledgerId ? s.categories[ledgerId]?.asset : undefined
-  )
+  const { status, groups, summary, retry } = useAssetList(ledgerId)
   const fetchCategories = useCategoryStore((s) => s.fetchCategories)
 
-  // 자산은 화면에 들어올 때 한 번 읽는다(쓰기 뒤에는 스토어가 다시 읽는다). 카테고리는 10분 캐시
+  // 카테고리(부채 판별·그룹 순서)는 10분 캐시. 자산은 useAssetList가 10분 캐시로 읽는다
   useEffect(() => {
     if (!ledgerId || !encryptionKey) return
-    void fetchAssets(ledgerId)
     void fetchCategories(ledgerId)
-  }, [ledgerId, encryptionKey, fetchAssets, fetchCategories])
+  }, [ledgerId, encryptionKey, fetchCategories])
 
   const selectedId = searchParams.get(SELECTED_ASSET_PARAM)
-  // 변동 내역은 상세를 처음 열 때 한 번 읽는다(목록만 볼 때는 읽지 않는다)
-  const needLogs = !!selectedId && storeLogs === undefined
-  useEffect(() => {
-    if (!ledgerId || !encryptionKey || !needLogs) return
-    void fetchAssetLogs(ledgerId)
-  }, [ledgerId, encryptionKey, needLogs, fetchAssetLogs])
-
-  const overview = useMemo(
-    () => buildAssetOverview(storeAssets ?? EMPTY_ASSETS, assetCategories),
-    [storeAssets, assetCategories]
-  )
 
   const select = useCallback(
     (assetId: string | null) => {
@@ -93,21 +67,6 @@ export function AssetsPageDesktop() {
       )
     },
     [setSearchParams]
-  )
-
-  const selectedAsset = useMemo(
-    () =>
-      selectedId
-        ? overview.groups.flatMap((g) => g.assets).find((a) => a.id === selectedId)
-        : undefined,
-    [overview, selectedId]
-  )
-  const logs = useMemo(
-    () =>
-      selectedId && storeLogs !== undefined
-        ? toVisibleLogs(storeLogs ?? EMPTY_LOGS, selectedId)
-        : undefined,
-    [storeLogs, selectedId]
   )
 
   const addAsset = useCallback(() => {
@@ -133,20 +92,15 @@ export function AssetsPageDesktop() {
 
   if (!ledgerId) return null
 
-  const loaded = !!fetchedAt
-  const failed = !loaded && !!storeError
-  const selectedLiability = selectedAsset
-    ? isLiabilityCategory(selectedAsset.category1, assetCategories)
-    : false
+  const loaded = status === 'ready'
+  const failed = status === 'error'
   const showDetail = !!selectedId && loaded
 
   const detail = showDetail ? (
     <AssetDetail
       variant={wide ? 'panel' : 'drawer'}
       ledgerId={ledgerId}
-      asset={selectedAsset}
-      liability={selectedLiability}
-      logs={logs}
+      assetId={selectedId}
       canEdit={canEdit}
       onClose={() => select(null)}
       onEdit={(asset, focusBalance) => openAssetForm({ ledgerId, asset, focusBalance })}
@@ -185,15 +139,15 @@ export function AssetsPageDesktop() {
       <div className="grid grid-cols-3 gap-4">
         <div className={CARD}>
           <div className={LABEL}>총 자산</div>
-          <div className={AMOUNT}>{loaded ? formatWon(overview.assetsTotal) : ' '}</div>
+          <div className={AMOUNT}>{loaded ? formatWon(summary.assets) : ' '}</div>
         </div>
         <div className={CARD}>
           <div className={LABEL}>총 부채</div>
-          <div className={AMOUNT}>{loaded ? formatWon(overview.liabilitiesTotal) : ' '}</div>
+          <div className={AMOUNT}>{loaded ? formatWon(summary.liabilities) : ' '}</div>
         </div>
         <div className={cn(CARD, 'border-transparent bg-hero text-white')}>
           <div className={cn(LABEL, 'text-white/80')}>순자산</div>
-          <div className={AMOUNT}>{loaded ? formatSignedWon(overview.net) : ' '}</div>
+          <div className={AMOUNT}>{loaded ? formatSignedWon(summary.net) : ' '}</div>
         </div>
       </div>
 
@@ -202,13 +156,13 @@ export function AssetsPageDesktop() {
           {failed ? (
             <div role="alert" className="flex flex-col items-center gap-3 px-4 py-12 text-center">
               <p className="text-body-d font-medium">자산을 불러오지 못했어요</p>
-              <Button variant="outline" onClick={() => void fetchAssets(ledgerId)}>
+              <Button variant="outline" onClick={() => retry()}>
                 다시 시도
               </Button>
             </div>
           ) : !loaded ? (
             <AssetTableSkeleton />
-          ) : overview.count === 0 ? (
+          ) : summary.count === 0 ? (
             <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
               <p className="text-body-d font-medium">등록한 자산이 없어요</p>
               {canEdit ? (
@@ -219,11 +173,7 @@ export function AssetsPageDesktop() {
               ) : null}
             </div>
           ) : (
-            <AssetTable
-              groups={overview.groups}
-              selectedId={selectedId}
-              onOpen={(a) => select(a.id)}
-            />
+            <AssetTable groups={groups} selectedId={selectedId} onOpen={(a) => select(a.id)} />
           )}
         </div>
         {wide ? detail : null}

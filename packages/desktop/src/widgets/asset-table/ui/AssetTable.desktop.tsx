@@ -4,7 +4,7 @@ import { formatDateString } from '@vibe/core/lib/utils/format'
 import type { Asset } from '@vibe/core/types'
 import { DebtBadge } from '../../../shared/DebtBadge'
 import { formatWon } from '../../../shared/formatWon'
-import type { AssetGroup } from '../../../features/asset-detail/lib/assetView'
+import type { AssetGroup } from '@vibe/core/entities/asset/lib/assetGroups'
 
 interface AssetTableProps {
   groups: AssetGroup[]
@@ -95,9 +95,9 @@ function GroupRows({
             <span className="min-w-0 truncate" title={group.category1}>
               {group.category1}
             </span>
-            {group.liability && group.category1 !== '부채' ? <DebtBadge /> : null}
+            {group.isLiability && group.category1 !== '부채' ? <DebtBadge /> : null}
             <span className="shrink-0 font-normal text-muted-foreground">
-              {group.assets.length}개
+              {group.items.length}개
             </span>
           </span>
         </th>
@@ -110,7 +110,7 @@ function GroupRows({
           {formatWon(group.total)}
         </td>
       </tr>
-      {group.assets.map((asset) => {
+      {group.items.map((asset) => {
         const kind = `${asset.category1} · ${asset.category2}`
         const selected = selectedId === asset.id
         return (
@@ -118,7 +118,7 @@ function GroupRows({
             key={asset.id}
             data-row=""
             tabIndex={0}
-            aria-label={`${asset.name}, ${group.liability ? '남은 금액 ' : ''}${formatWon(asset.balance)}`}
+            aria-label={`${asset.name}, ${group.isLiability ? '남은 금액 ' : ''}${formatWon(asset.balance)}`}
             aria-selected={selected}
             onClick={() => onOpen(asset)}
             onKeyDown={(event) => onRowKeyDown(event, asset)}
@@ -130,7 +130,7 @@ function GroupRows({
             <td className={cn(TD, 'text-body-d')} title={asset.name}>
               <span className="flex min-w-0 items-center gap-2">
                 <span className="min-w-0 truncate">{asset.name}</span>
-                {group.liability ? <DebtBadge /> : null}
+                {group.isLiability ? <DebtBadge /> : null}
               </span>
             </td>
             <td className={cn(TD, 'text-label text-muted-foreground')} title={kind}>

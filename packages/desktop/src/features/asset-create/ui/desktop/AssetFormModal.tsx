@@ -11,7 +11,11 @@ import { showToast } from '@vibe/ui-desktop/toast'
 import { ROUTES } from '@vibe/core/config/routes'
 import { formatAmountDigits, parseAmountText } from '@vibe/core/lib/utils/amountInput'
 import { MODIFIER_KEY_LABEL } from '../../../../shared/modifierKey'
-import { balanceLabelOf, type AssetDraftErrors } from '../../lib/assetDraft'
+import {
+  LIABILITY_BALANCE_HINT,
+  assetBalanceLabel,
+  type AssetDraftErrors,
+} from '@vibe/core/features/asset-create/lib/assetDraft'
 import { useAssetFormModal } from '../../model/useAssetFormModal'
 import type { AssetFormRequest } from '../../model/assetFormStore'
 
@@ -97,7 +101,7 @@ export default function AssetFormModal({ request, onClose }: AssetFormModalProps
 
   const isEdit = form.mode === 'edit'
   const ready = status === 'ready'
-  const balanceLabel = balanceLabelOf(form.liability)
+  const balanceLabel = assetBalanceLabel(form.liability)
   const focusBalance = isEdit && request.focusBalance
   const balanceDescribedBy =
     [form.liability ? id('balance-hint') : '', errors.balance ? id('balance-error') : '']
@@ -299,7 +303,7 @@ export default function AssetFormModal({ request, onClose }: AssetFormModalProps
             </div>
             {form.liability ? (
               <p id={id('balance-hint')} className="mt-1 text-caption text-muted-foreground">
-                갚아야 할 남은 금액을 입력하세요. 순자산에서 빠져요.
+                {LIABILITY_BALANCE_HINT}
               </p>
             ) : null}
             <FieldError id={id('balance-error')} message={errors.balance} />
