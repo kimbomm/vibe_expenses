@@ -51,6 +51,12 @@ describe('summarizeMonth', () => {
     expect(s.topCategories[0].share).toBeCloseTo(55000 / 105000)
   })
 
+  it('많이 쓴 곳 비율은 그 달 전체 지출 대비이고 지출이 없으면 항목이 없다', () => {
+    const s = summarizeMonth(data, 2026, 12)
+    expect(s.topCategories.reduce((sum, c) => sum + c.share, 0)).toBeCloseTo(1)
+    expect(summarizeMonth([data[0]], 2026, 12).topCategories).toEqual([])
+  })
+
   it('수입이 없으면 지출 비율은 null, 거래가 없으면 0', () => {
     expect(summarizeMonth([data[1]], 2026, 12).spentRatio).toBeNull()
     const empty = summarizeMonth([], 2026, 12)
