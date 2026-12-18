@@ -20,6 +20,11 @@ interface TransactionState {
   loading: Record<string, boolean>
   error: string | null
   lastFetched: Record<string, number> // ledgerId -> timestamp
+  /**
+   * 거래 쓰기(추가·수정·삭제·일괄 가져오기 포함)가 성공할 때마다 1씩 늘어난다.
+   * 스토어 밖에 따로 캐시를 둔 곳(검색)이 이 값으로 오래된 캐시를 알아본다
+   */
+  writeRevision: number
 
   // Actions
   fetchTransactions: (ledgerId: string) => Promise<void>
@@ -75,6 +80,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   loading: {},
   error: null,
   lastFetched: {},
+  writeRevision: 0,
 
   // 거래내역 조회 (최근 12개월)
   fetchTransactions: async (ledgerId: string) => {
@@ -209,6 +215,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
 
       const transactionId = await createTransaction(dataToSave, userId)
       console.log('거래내역 생성 완료:', transactionId)
+      set((state) => ({ writeRevision: state.writeRevision + 1 }))
 
       // 생성 후 해당 월의 거래내역 다시 조회
       const date = transaction.date instanceof Date ? transaction.date : new Date(transaction.date)
@@ -245,6 +252,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         : updates
 
       const newId = await updateTransactionById(ledgerId, id, dataToSave, userId)
+      set((state) => ({ writeRevision: state.writeRevision + 1 }))
 
       // 캐시 갱신: 저장한 값(평문)으로 해당 거래를 바꾼다. 달이 바뀌면 옛 달에서 빠지고
       // 새 ID로 새 달에 들어간다. 다시 조회하지 않으므로 추가 읽기가 없다
@@ -287,6 +295,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         : null
 
       await deleteTransactionById(ledgerId, id)
+      set((state) => ({ writeRevision: state.writeRevision + 1 }))
 
       // 삭제 후 해당 월의 거래내역 다시 조회
       if (monthKey) {

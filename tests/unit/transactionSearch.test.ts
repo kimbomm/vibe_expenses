@@ -22,6 +22,10 @@ import {
   transactionsOnDay,
 } from '../../packages/core/src/features/transaction-history/lib/dayGroups'
 import {
+  isSearchMonthFresh,
+  SEARCH_MONTH_CACHE_TTL_MS,
+} from '../../packages/core/src/features/transaction-search/model/useTransactionSearch'
+import {
   isMonthCached,
   MONTH_CACHE_TTL_MS,
 } from '../../packages/core/src/entities/transaction/model/useMonthTransactions'
@@ -237,5 +241,18 @@ describe('isMonthCached: 월 조회 캐시', () => {
     const empty = { at: 0, storeStamp: 1, hadData: false }
     expect(isMonthCached(empty, { ...base, storeStamp: 5, ledgerTransactions: [] })).toBe(true)
     expect(isMonthCached(empty, { ...base, now: MONTH_CACHE_TTL_MS + 1 })).toBe(false)
+  })
+})
+
+describe('isSearchMonthFresh: 검색 월 캐시', () => {
+  it('TTL 안이고 읽은 뒤 거래 쓰기가 없으면 재사용', () => {
+    expect(isSearchMonthFresh({ at: 0, rev: 3 }, 3, 1000)).toBe(true)
+  })
+  it('읽은 뒤 거래를 추가·수정·삭제했으면(revision 변경) 다시 읽는다', () => {
+    expect(isSearchMonthFresh({ at: 0, rev: 3 }, 4, 1000)).toBe(false)
+  })
+  it('TTL이 지나거나 기록이 없으면 다시 읽는다', () => {
+    expect(isSearchMonthFresh({ at: 0, rev: 3 }, 3, SEARCH_MONTH_CACHE_TTL_MS + 1)).toBe(false)
+    expect(isSearchMonthFresh(undefined, 3, 0)).toBe(false)
   })
 })

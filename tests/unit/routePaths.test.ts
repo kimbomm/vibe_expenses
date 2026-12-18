@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { matchPath } from 'react-router-dom'
-import { HOME_REDIRECT, PUBLIC_ROUTE_KEYS, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
+import {
+  HOME_REDIRECT,
+  PUBLIC_ROUTE_KEYS,
+  ROUTE_PATHS,
+  type RouteKey,
+} from '@vibe/core/config/routePaths'
 import { ROUTES, buildPath } from '@vibe/core/config/routes'
 
 const patterns = Object.values(ROUTE_PATHS).map((p) => `/${p}`)
