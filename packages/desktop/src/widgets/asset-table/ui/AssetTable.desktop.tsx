@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react'
+import { readableAssetText } from '@vibe/core/entities/asset/lib/assetHistory'
 import { cn } from '@vibe/core/lib/utils'
 import { formatDateString } from '@vibe/core/lib/utils/format'
 import type { Asset } from '@vibe/core/types'
@@ -11,6 +12,8 @@ interface AssetTableProps {
   selectedId: string | null
   onOpen: (asset: Asset) => void
 }
+
+const UNREADABLE_NAME = '이름을 읽을 수 없어요'
 
 const TH =
   'h-9 px-3 text-left text-caption font-medium whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4'
@@ -113,12 +116,14 @@ function GroupRows({
       {group.items.map((asset) => {
         const kind = `${asset.category1} · ${asset.category2}`
         const selected = selectedId === asset.id
+        // 복호화에 실패한 이름(암호문)은 화면·aria-label·title 어디에도 내지 않는다
+        const name = readableAssetText(asset.name) || UNREADABLE_NAME
         return (
           <tr
             key={asset.id}
             data-row=""
             tabIndex={0}
-            aria-label={`${asset.name}, ${group.isLiability ? '남은 금액 ' : ''}${formatWon(asset.balance)}`}
+            aria-label={`${name}, ${group.isLiability ? '남은 금액 ' : ''}${formatWon(asset.balance)}`}
             aria-selected={selected}
             onClick={() => onOpen(asset)}
             onKeyDown={(event) => onRowKeyDown(event, asset)}
@@ -127,9 +132,9 @@ function GroupRows({
               selected && 'bg-primary/10'
             )}
           >
-            <td className={cn(TD, 'text-body-d')} title={asset.name}>
+            <td className={cn(TD, 'text-body-d')} title={name}>
               <span className="flex min-w-0 items-center gap-2">
-                <span className="min-w-0 truncate">{asset.name}</span>
+                <span className="min-w-0 truncate">{name}</span>
                 {group.isLiability ? <DebtBadge /> : null}
               </span>
             </td>

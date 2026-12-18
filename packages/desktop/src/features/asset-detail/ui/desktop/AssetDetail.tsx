@@ -95,7 +95,7 @@ function LogList({
 
 /**
  * PC 자산 상세. 잔액·메모·변동 내역을 보여 주고 owner·editor는 수정·삭제한다(viewer는 읽기만).
- * 삭제는 자산과 변동 내역을 모두 지우므로 확인 대화상자를 거친다
+ * 삭제는 되돌릴 수 없어(변동 내역 문서는 규칙상 서버에 남지만 화면에서는 사라진다) 확인 대화상자를 거친다
  */
 export function AssetDetail({
   variant,
@@ -130,7 +130,7 @@ export function AssetDetail({
     }
   }
 
-  const title = asset ? detail.displayName || '(이름을 읽을 수 없어요)' : '자산 상세'
+  const title = asset ? detail.displayName || '이름을 읽을 수 없어요' : '자산 상세'
 
   const body = asset ? (
     <>
@@ -196,7 +196,9 @@ export function AssetDetail({
     <ConfirmDialog
       open={confirmDelete}
       onOpenChange={setConfirmDelete}
-      title={`'${title}'을(를) 삭제할까요?`}
+      title={
+        detail.displayName ? `'${detail.displayName}'을(를) 삭제할까요?` : '이 자산을 삭제할까요?'
+      }
       description="자산이 목록과 순자산에서 사라지고 되돌릴 수 없어요."
       confirmLabel="삭제"
       destructive

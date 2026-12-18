@@ -41,6 +41,7 @@ export function useAssetFormModal(request: AssetFormRequest, onFinish: () => voi
   const nameOf = useLedgerMemberName(ledgerId)
   const addAsset = useAssetStore((s) => s.addAsset)
   const updateAsset = useAssetStore((s) => s.updateAsset)
+  const fetchAssets = useAssetStore((s) => s.fetchAssets)
 
   const categories = useCategoryStore((s) => s.categories[ledgerId])
   const categoriesLoading = useCategoryStore((s) => s.loading[ledgerId])
@@ -122,6 +123,8 @@ export function useAssetFormModal(request: AssetFormRequest, onFinish: () => voi
       setSaving(false)
       // 수정하는 사이 다른 멤버가 지운 자산. 오류 내용(값 포함 가능)은 화면 문구로 쓰지 않는다
       if (error instanceof Error && error.message === 'Asset not found') {
+        // 다른 멤버가 지웠다. 목록을 새로 받아 목록·합계에서 행을 뺀다
+        void fetchAssets(ledgerId)
         setMissing(true)
         return { status: 'missing' }
       }

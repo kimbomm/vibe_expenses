@@ -12,7 +12,7 @@ import { ExportAssetModalDesktop as ExportAssetModal } from '../../features/asse
 import { openAssetForm } from '../../features/asset-create/model/assetFormStore'
 import { AssetFormHost } from '../../features/asset-create/ui/desktop/AssetFormHost'
 import { AssetDetail } from '../../features/asset-detail/ui/desktop/AssetDetail'
-import { formatSignedWon, formatWon } from '../../shared/formatWon'
+import { formatWon } from '../../shared/formatWon'
 import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
 import { AssetTable, AssetTableSkeleton } from '../../widgets/asset-table/ui/AssetTable.desktop'
 
@@ -147,7 +147,9 @@ export function AssetsPageDesktop() {
         </div>
         <div className={cn(CARD, 'border-transparent bg-hero text-white')}>
           <div className={cn(LABEL, 'text-white/80')}>순자산</div>
-          <div className={AMOUNT}>{loaded ? formatSignedWon(summary.net) : ' '}</div>
+          <div className={AMOUNT}>
+            {loaded ? formatWon(summary.net, summary.net < 0 ? '−' : undefined) : ' '}
+          </div>
         </div>
       </div>
 
