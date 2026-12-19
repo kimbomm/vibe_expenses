@@ -1,339 +1,220 @@
-import { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
-import { Card, CardContent, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Link2, UserPlus } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
-import { Select } from '@vibe/ui-desktop/select'
-import { UserPlus, Users, Mail, Crown, Trash2, X, Clock, Loader2 } from 'lucide-react'
-import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
-import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
-import {
-  getInviteErrorMessage,
-  getMemberUsage,
-} from '@vibe/core/entities/invitation/model/memberLimit'
-import { formatDateString } from '@vibe/core/lib/utils'
-import { InviteMemberModal } from '@vibe/ui-desktop/shared-ui/InviteMemberModal'
-import type { MemberRole } from '@vibe/core/types'
+import { ConfirmDialog } from '@vibe/ui-desktop/confirm-dialog'
+import { Kbd } from '@vibe/ui-desktop/shortcut'
+import { showToast } from '@vibe/ui-desktop/toast'
+import { ROUTES } from '@vibe/core/config/routes'
+import { MAX_LEDGER_MEMBERS } from '@vibe/core/entities/invitation/model/memberLimit'
+import { useMembers, type MemberRow } from '@vibe/core/features/member-manage/model/useMembers'
+import type { InvitableRole } from '@vibe/core/features/member-manage/lib/memberPolicy'
+import type { Invitation } from '@vibe/core/types'
+import { InviteMemberDialog } from '../../features/member-manage/ui/desktop/InviteMemberDialog'
+import { MemberTable } from '../../widgets/member-table/ui/MemberTable.desktop'
+import { isTyping } from '../../shared/isTyping'
 
+/**
+ * PC 멤버 화면(PC1 표 + PC2 초대 다이얼로그 + PC3 내보내기 확인).
+ * 권한 변경·내보내기·초대·초대 취소는 owner만 보인다(viewer·editor는 목록만).
+ * 대기 초대 조회는 owner만, 가계부당 1회(useMembers가 캐시를 쓴다)
+ */
 export function MembersPageDesktop() {
-  const { ledgerId } = useParams()
-  const { user } = useAuthStore()
-  const { ledgers, fetchLedgers } = useLedgerStore()
+  const { ledgerId } = useParams<{ ledgerId: string }>()
+  const navigate = useNavigate()
   const {
+    ledger,
+    notFound,
+    members,
     pendingInvitations,
+    usage,
     loading,
-    fetchPendingInvitations,
-    sendInvitation,
-    cancelInvitation,
+    pendingError,
+    retryPending,
+    isOwner,
+    canInvite,
+    checkEmail,
+    changeRole,
     removeMember,
-    updateMemberRole,
-  } = useInvitationStore()
-  const [inviteModalOpen, setInviteModalOpen] = useState(false)
+    invite,
+    cancelInvitation,
+  } = useMembers(ledgerId)
 
-  const currentLedger = ledgers.find((l) => l.id === ledgerId)
-  const isOwner = !!currentLedger && currentLedger.ownerId === user?.uid
+  const [inviteOpen, setInviteOpen] = useState(false)
+  const [removing, setRemoving] = useState<MemberRow | null>(null)
+  const [removeBusy, setRemoveBusy] = useState(false)
+  const [savingUserId, setSavingUserId] = useState<string | null>(null)
 
-  // 대기 초대 목록 조회. 규칙상 가계부 초대 목록은 owner만 읽을 수 있어서
-  // editor·viewer가 조회하면 거부된다 (FIRESTORE_SECURITY_RULES.md 4.5)
+  const showInvite = canInvite && !usage.isFull
+
+  // N 멤버 초대. 입력 중이거나 다이얼로그가 열려 있으면 동작하지 않는다
+  const openInvite = () => setInviteOpen(true)
+  const openRef = useRef(openInvite)
   useEffect(() => {
-    if (ledgerId && isOwner) {
-      fetchPendingInvitations(ledgerId)
+    openRef.current = openInvite
+  })
+  useEffect(() => {
+    if (!showInvite) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'n' && event.key !== 'N') return
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
+      if (isTyping(event.target) || document.querySelector('[aria-modal="true"]')) return
+      // 전역 단축키(N = 거래 추가)보다 먼저 받아(캡처) 전역 동작을 막는다
+      event.preventDefault()
+      event.stopPropagation()
+      openRef.current()
     }
-  }, [ledgerId, isOwner, fetchPendingInvitations])
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => document.removeEventListener('keydown', onKeyDown, true)
+  }, [showInvite])
 
-  if (!ledgerId || !currentLedger) {
+  if (notFound || !ledger) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <p className="text-muted-foreground">가계부를 찾을 수 없습니다.</p>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">멤버</h1>
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-12 text-center"
+        >
+          <p className="text-body-d font-medium">가계부를 불러오지 못했어요</p>
+          <Button variant="outline" onClick={() => navigate(ROUTES.ledgers())}>
+            가계부 관리로 가기
+          </Button>
+        </div>
       </div>
     )
   }
 
-  const members = currentLedger.members || []
-  const ledgerPendingInvitations = pendingInvitations[ledgerId] || []
-  const usage = getMemberUsage(members.length, isOwner ? ledgerPendingInvitations.length : 0)
+  const handleChangeRole = async (member: MemberRow, role: InvitableRole) => {
+    setSavingUserId(member.userId)
+    const result = await changeRole(member.userId, role)
+    setSavingUserId(null)
+    showToast(result.ok ? '권한을 바꿨어요' : result.message, {
+      tone: result.ok ? 'default' : 'error',
+    })
+  }
 
-  const getRoleLabel = (role: MemberRole) => {
-    switch (role) {
-      case 'owner':
-        return 'Owner'
-      case 'editor':
-        return 'Editor'
-      case 'viewer':
-        return 'Viewer'
+  const handleRemove = async () => {
+    if (!removing) return
+    setRemoveBusy(true)
+    const result = await removeMember(removing.userId)
+    setRemoveBusy(false)
+    if (result.ok) {
+      showToast('멤버를 내보냈어요')
+      setRemoving(null)
+    } else {
+      showToast(result.message, { tone: 'error' })
     }
   }
 
-  const getRoleDescription = (role: MemberRole) => {
-    switch (role) {
-      case 'owner':
-        return '모든 권한'
-      case 'editor':
-        return '거래/자산 추가, 수정, 삭제'
-      case 'viewer':
-        return '조회만 가능'
-    }
+  const handleCancel = async (invitation: Invitation) => {
+    const result = await cancelInvitation(invitation.id)
+    showToast(result.ok ? '초대를 취소했어요' : result.message, {
+      tone: result.ok ? 'default' : 'error',
+    })
   }
 
-  const handleRoleChange = async (memberId: string, newRole: MemberRole) => {
-    try {
-      await updateMemberRole(ledgerId, memberId, newRole)
-      // 가계부 목록 새로고침 (멤버 정보 업데이트 반영)
-      if (user?.uid) {
-        await fetchLedgers(user.uid)
-      }
-    } catch {
-      alert('권한 변경에 실패했습니다.')
-    }
-  }
-
-  const handleRemoveMember = async (memberId: string) => {
-    if (!confirm('정말 이 멤버를 제거하시겠습니까?')) return
-
-    try {
-      await removeMember(ledgerId, memberId)
-      // 가계부 목록 새로고침 (멤버 정보 업데이트 반영)
-      if (user?.uid) {
-        await fetchLedgers(user.uid)
-      }
-    } catch {
-      alert('멤버 제거에 실패했습니다.')
-    }
-  }
-
-  const handleCancelInvitation = async (invitationId: string) => {
-    if (!confirm('정말 이 초대를 취소하시겠습니까?')) return
-
-    try {
-      await cancelInvitation(invitationId, ledgerId)
-    } catch {
-      alert('초대 취소에 실패했습니다.')
-    }
-  }
-
-  const handleInvite = async (email: string, role: MemberRole) => {
-    if (!user) return
-    if (usage.isFull) {
-      alert(`가계부는 최대 ${usage.max}명까지 함께 쓸 수 있어요.`)
-      return
-    }
-
-    // 이미 멤버인지 확인
-    const existingMember = members.find((m) => m.email.toLowerCase() === email.toLowerCase())
-    if (existingMember) {
-      alert('이미 가계부 멤버입니다.')
-      return
-    }
-
-    try {
-      await sendInvitation(
-        ledgerId,
-        currentLedger.name,
-        email,
-        role,
-        user.uid,
-        user.displayName || user.email || '알 수 없음'
-      )
-      setInviteModalOpen(false)
-    } catch (error) {
-      alert(getInviteErrorMessage(error))
-    }
-  }
+  const memberCount = members.length
+  const pendingCount = pendingInvitations.length
+  // 조회에 실패했는데 빈 목록처럼 보이지 않게 오류와 [다시 시도]를 보인다
+  const pendingFailed = isOwner && !!pendingError && pendingCount === 0
+  const aloneAsOwner =
+    memberCount <= 1 && pendingCount === 0 && !(isOwner && loading) && !pendingFailed
 
   return (
-    <div className="space-y-6">
-      {/* 헤더 */}
-      <div className="flex flex-row items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">멤버 관리</h1>
-          <p className="mt-1 text-muted-foreground">{currentLedger.name}의 멤버를 관리하세요</p>
-        </div>
-        {isOwner && (
-          <Button size="lg" onClick={() => setInviteModalOpen(true)} disabled={usage.isFull}>
-            <UserPlus className="mr-2 h-5 w-5" />
+    <div className="space-y-4">
+      <div className="flex flex-row flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-bold">멤버</h1>
+        <span className="text-label text-muted-foreground">
+          멤버 {memberCount}명{isOwner ? ` · 초대 대기 ${pendingCount}건` : ''} / 최대{' '}
+          {MAX_LEDGER_MEMBERS}명
+        </span>
+        <span className="flex-1" />
+        {showInvite ? (
+          <Button onClick={openInvite}>
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
             멤버 초대
+            <Kbd className="border-white/40 bg-transparent text-primary-foreground">N</Kbd>
           </Button>
-        )}
+        ) : canInvite ? (
+          <span role="status" className="text-label font-medium text-muted-foreground">
+            인원이 가득 찼어요
+          </span>
+        ) : null}
       </div>
 
-      {/* 인원 안내 */}
-      <p
-        className={`text-sm ${usage.isFull ? 'font-medium text-red-500' : 'text-muted-foreground'}`}
-        role="status"
-      >
-        가계부는 최대 {usage.max}명까지 함께 쓸 수 있어요. 현재 {usage.used}/{usage.max}명
-        {isOwner
-          ? ` (멤버 ${members.length}명 + 대기 중인 초대 ${ledgerPendingInvitations.length}명)`
-          : ''}
-        {usage.isFull &&
-          isOwner &&
-          ' 인원이 가득 차서 초대할 수 없어요. 멤버를 내보내거나 대기 중인 초대를 취소해 주세요.'}
-      </p>
+      <div className="relative rounded-xl border bg-card">
+        <MemberTable
+          members={members}
+          pendingInvitations={pendingInvitations}
+          pendingLoading={isOwner && loading}
+          canInvite={canInvite}
+          savingUserId={savingUserId}
+          onChangeRole={handleChangeRole}
+          onRemove={setRemoving}
+          onCancelInvitation={handleCancel}
+        />
+      </div>
 
-      {/* 현재 멤버 */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            현재 멤버 ({members.length}명)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {members.map((member) => (
-            <div
-              key={member.userId}
-              className="flex flex-row items-center justify-between gap-3 rounded-lg border p-4"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                  {member.role === 'owner' ? (
-                    <Crown className="h-5 w-5 text-yellow-500" />
-                  ) : (
-                    <span className="text-sm font-medium text-primary-ink">
-                      {member.name?.charAt(0) || member.email.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{member.name || '이름 없음'}</span>
-                    {member.userId === user?.uid && (
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-                        나
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-muted-foreground">{member.email}</p>
-                </div>
-              </div>
+      {pendingFailed ? (
+        <div role="alert" className="rounded-xl border bg-card p-4">
+          <p className="text-body-d font-medium text-expense">대기 중인 초대를 불러오지 못했어요</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => void retryPending()}>
+            다시 시도
+          </Button>
+        </div>
+      ) : null}
 
-              <div className="flex items-center gap-2">
-                {member.role === 'owner' ? (
-                  <div className="flex items-center gap-1 rounded-md bg-yellow-100 px-3 py-1.5 text-sm font-medium text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
-                    <Crown className="h-4 w-4" />
-                    Owner
-                  </div>
-                ) : isOwner ? (
-                  <>
-                    <Select
-                      value={member.role}
-                      onChange={(e) =>
-                        handleRoleChange(member.userId, e.target.value as MemberRole)
-                      }
-                      className="w-[120px]"
-                      disabled={loading}
-                    >
-                      <option value="editor">Editor</option>
-                      <option value="viewer">Viewer</option>
-                    </Select>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-red-500 hover:bg-red-50 hover:text-red-600"
-                      onClick={() => handleRemoveMember(member.userId)}
-                      disabled={loading}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </>
-                ) : (
-                  <div className="rounded-md bg-muted px-3 py-1.5 text-sm font-medium">
-                    {getRoleLabel(member.role)}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
+      {aloneAsOwner ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-8 text-center">
+          <p className="text-body-d text-muted-foreground">
+            혼자 쓰는 가계부예요. 가족이나 친구를 초대하면 함께 기록할 수 있어요.
+          </p>
+          {showInvite ? (
+            <Button onClick={openInvite}>
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              멤버 초대
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
 
-          {members.length === 0 && (
-            <div className="py-8 text-center text-muted-foreground">멤버가 없습니다.</div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 대기 중인 초대 (Owner만 표시) */}
-      {isOwner && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Mail className="h-5 w-5" />
-              대기 중인 초대 ({ledgerPendingInvitations.length}명)
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {ledgerPendingInvitations.map((invitation) => (
-              <div
-                key={invitation.id}
-                className="flex flex-row items-center justify-between gap-3 rounded-lg border border-dashed p-4"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                    <Clock className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <p className="font-medium">{invitation.email}</p>
-                    <p className="text-sm text-muted-foreground">
-                      초대일: {formatDateString(invitation.createdAt)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="rounded-md bg-muted px-3 py-1.5 text-sm font-medium">
-                    {getRoleLabel(invitation.role)}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-red-500 hover:bg-red-50 hover:text-red-600"
-                    onClick={() => handleCancelInvitation(invitation.id)}
-                    disabled={loading}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-
-            {ledgerPendingInvitations.length === 0 && (
-              <div className="py-8 text-center text-muted-foreground">
-                대기 중인 초대가 없습니다.
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* 권한 설명 */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">권한 안내</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-start gap-2">
-              <span className="font-medium text-yellow-600">Owner:</span>
-              <span className="text-muted-foreground">{getRoleDescription('owner')}</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="font-medium text-primary-ink">Editor:</span>
-              <span className="text-muted-foreground">{getRoleDescription('editor')}</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="font-medium text-muted-foreground">Viewer:</span>
-              <span className="text-muted-foreground">{getRoleDescription('viewer')}</span>
-            </div>
+      <div className="flex items-center gap-3 rounded-xl border bg-card p-4">
+        <Link2 className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div id="link-invite-title" className="text-body-d font-bold">
+            링크로 초대하기
           </div>
-        </CardContent>
-      </Card>
+          <div id="link-invite-desc" className="text-label text-muted-foreground">
+            준비 중이에요
+          </div>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled
+          aria-disabled="true"
+          aria-describedby="link-invite-title link-invite-desc"
+        >
+          링크 만들기
+        </Button>
+      </div>
 
-      {/* 초대 모달 */}
-      <InviteMemberModal
-        open={inviteModalOpen}
-        onOpenChange={setInviteModalOpen}
-        onInvite={handleInvite}
-        ledgerName={currentLedger.name}
+      <InviteMemberDialog
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        checkEmail={checkEmail}
+        invite={invite}
+      />
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={`${removing?.name || removing?.email || '멤버'}를 내보낼까요?`}
+        description="내보내면 이 가계부를 볼 수 없어요"
+        confirmLabel="내보내기"
+        destructive
+        loading={removeBusy}
+        onConfirm={handleRemove}
       />
     </div>
   )

@@ -1,192 +1,133 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { Card, CardContent, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
-import { Plus, Wallet, Users, Edit, Trash2, Settings2, Share2 } from 'lucide-react'
+import { Kbd } from '@vibe/ui-desktop/shortcut'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
-import { formatDateString } from '@vibe/core/lib/utils'
-import { LedgerFormDesktop as LedgerForm } from '../../features/ledger-create/ui/desktop/LedgerFormDesktop'
-import type { Ledger } from '@vibe/core/types'
+import { ROUTES } from '@vibe/core/config/routes'
+import { useLedgerManage } from '@vibe/core/features/ledger-manage/model/useLedgerManage'
+import { useViewedLedger } from '../../widgets/layout/model/useCurrentLedger'
+import { LedgerCreateDialog } from '../../features/ledger-manage/ui/desktop/LedgerCreateDialog'
+import { LedgerDrawer } from '../../features/ledger-manage/ui/desktop/LedgerDrawer'
+import { LedgerTable, LedgerTableSkeleton } from '../../widgets/ledger-table/ui/LedgerTable.desktop'
+import { isTyping } from '../../shared/isTyping'
 
-export function LedgersPageDesktop() {
-  const [formOpen, setFormOpen] = useState(false)
-  const [editingLedger, setEditingLedger] = useState<Ledger | undefined>()
+interface LedgersPageProps {
+  /** 기존 주소 호환: /ledgers/new는 만들기 다이얼로그, /ledgers/:id/edit는 수정 드로어를 연 채로 보인다 */
+  initial?: { create?: boolean; editId?: string }
+}
 
-  const { user } = useAuthStore()
-  const { ledgers, loading, addLedger, updateLedger, deleteLedger, fetchLedgers } = useLedgerStore()
+/** PC1 가계부 관리: 표 + 수정 드로어, PC2 만들기 다이얼로그. 삭제는 D5 미정이라 연결하지 않는다 */
+export function LedgersPageDesktop({ initial }: LedgersPageProps) {
+  const navigate = useNavigate()
+  const { current } = useViewedLedger()
+  const { items, loading, error, retry, validate, createLedger, updateLedger } = useLedgerManage(
+    current?.id
+  )
+  const lastFetched = useLedgerStore((s) => s.lastFetched)
 
-  // 사용자 로그인 시 가계부 조회 (페이지 마운트 시)
+  const [createOpen, setCreateOpen] = useState(!!initial?.create)
+  const [editingId, setEditingId] = useState<string | null>(initial?.editId ?? null)
+  const editing = items.find((i) => i.id === editingId) ?? null
+  const fromLegacyRoute = !!initial?.create || !!initial?.editId
+
+  const closeForms = () => {
+    setCreateOpen(false)
+    setEditingId(null)
+    // 옛 주소(/ledgers/new, /ledgers/:id/edit)로 열었으면 목록 주소로 돌려놓는다
+    if (fromLegacyRoute) navigate(ROUTES.ledgers(), { replace: true })
+  }
+
+  // N 새로 만들기, E 수정(포커스된 행, 없으면 현재 가계부). 입력 중이거나 다이얼로그가 열려 있으면 동작하지 않는다
+  const keyRef = useRef<(event: KeyboardEvent) => void>(() => {})
   useEffect(() => {
-    if (!user?.uid) return
-    fetchLedgers(user.uid)
-  }, [user?.uid, fetchLedgers])
+    keyRef.current = (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
+      if (isTyping(event.target) || document.querySelector('[aria-modal="true"]')) return
+      const key = event.key.toLowerCase()
+      if (key === 'n') {
+        event.preventDefault()
+        event.stopPropagation()
+        setCreateOpen(true)
+      } else if (key === 'e') {
+        const rowId =
+          document.activeElement?.closest<HTMLElement>('[data-ledger-id]')?.dataset.ledgerId
+        const target = items.find((i) => i.id === (rowId ?? current?.id))
+        if (target?.canManage) {
+          event.preventDefault()
+          event.stopPropagation()
+          setEditingId(target.id)
+        }
+      }
+    }
+  })
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => keyRef.current(event)
+    // 전역 단축키(N = 거래 추가)보다 먼저 받아(캡처) 전역 동작을 막는다
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => document.removeEventListener('keydown', onKeyDown, true)
+  }, [])
+
+  const failed = !!error && items.length === 0 && !loading
+  const showSkeleton = (loading || lastFetched === null) && items.length === 0 && !failed
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-row items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">가계부</h1>
-          <p className="mt-1 text-muted-foreground">나의 가계부를 관리하세요</p>
-        </div>
-        {(loading || ledgers.length > 0) && (
-          <Button
-            size="lg"
-            className="w-auto"
-            onClick={() => {
-              setEditingLedger(undefined)
-              setFormOpen(true)
-            }}
-          >
-            <Plus className="mr-2 h-5 w-5" />
-            가계부 만들기
-          </Button>
+    <div className="space-y-4">
+      <div className="flex flex-row flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-bold">가계부 관리</h1>
+        <span className="flex-1" />
+        <Button onClick={() => setCreateOpen(true)}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          가계부 만들기
+          <Kbd className="border-white/40 bg-transparent text-primary-foreground">N</Kbd>
+        </Button>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border bg-card">
+        {failed ? (
+          <div role="alert" className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+            <p className="text-body-d font-medium">가계부를 불러오지 못했어요</p>
+            <Button variant="outline" onClick={() => void retry()}>
+              다시 시도
+            </Button>
+          </div>
+        ) : showSkeleton ? (
+          <LedgerTableSkeleton />
+        ) : items.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
+            <p className="text-body-d font-medium">아직 가계부가 없어요</p>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              가계부 만들기
+            </Button>
+          </div>
+        ) : (
+          <LedgerTable
+            items={items}
+            selectedId={editingId}
+            onOpen={(item) => setEditingId(item.id)}
+            onEdit={(item) => setEditingId(item.id)}
+            onGoHome={(item) => navigate(ROUTES.dashboard({ ledgerId: item.id }))}
+          />
         )}
       </div>
 
-      {loading && <div className="text-center text-muted-foreground">가계부를 불러오는 중...</div>}
-
-      {!loading && ledgers.length === 0 && (
-        <div className="flex flex-col items-center py-20 text-center">
-          <div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-secondary text-muted-foreground">
-            <Wallet className="h-8 w-8" aria-hidden="true" />
-          </div>
-          <p className="text-title font-bold">첫 가계부를 만들어 보세요</p>
-          <p className="mt-1 text-body-d text-muted-foreground">
-            가계부를 만들면 거래를 기록하고 가족·룸메이트와 나눠 쓸 수 있어요.
-          </p>
-          <Button
-            className="mt-5"
-            onClick={() => {
-              setEditingLedger(undefined)
-              setFormOpen(true)
-            }}
-          >
-            <Plus className="mr-2 h-5 w-5" />첫 가계부 만들기
-          </Button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-3 gap-6">
-        {ledgers.map((ledger) => {
-          const isShared = ledger.ownerId !== user?.uid
-          const isOwner = ledger.ownerId === user?.uid
-
-          return (
-            <Card
-              key={ledger.id}
-              className={`relative flex flex-col transition-shadow hover:shadow-lg ${
-                isShared
-                  ? 'border-blue-200 bg-blue-50/30 dark:border-blue-800 dark:bg-blue-950/20'
-                  : ''
-              }`}
-            >
-              <CardHeader className="shrink-0">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={`rounded-lg p-3 ${isShared ? 'bg-blue-100 dark:bg-blue-900/30' : 'bg-primary/10'}`}
-                    >
-                      {isShared ? (
-                        <Share2 className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                      ) : (
-                        <Wallet className="h-6 w-6 text-primary-ink" />
-                      )}
-                    </div>
-                    {isShared && (
-                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-                        공유됨
-                      </span>
-                    )}
-                  </div>
-                  {isOwner && (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          setEditingLedger(ledger)
-                          setFormOpen(true)
-                        }}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={async () => {
-                          if (confirm('정말 삭제하시겠습니까?')) {
-                            if (!user?.uid) return
-                            try {
-                              await deleteLedger(ledger.id, user.uid)
-                            } catch (error) {
-                              console.error('가계부 삭제 실패:', error)
-                              alert('가계부 삭제에 실패했습니다.')
-                            }
-                          }
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-                <CardTitle className="mt-4">{ledger.name}</CardTitle>
-                {ledger.description && (
-                  <p className="text-sm text-muted-foreground">{ledger.description}</p>
-                )}
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col">
-                <div className="flex-1" />
-                <div className="space-y-3 mt-auto">
-                  <div className="flex flex-col items-end gap-2 text-right">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Users className="h-4 w-4" />
-                      <span>{ledger.members.length}명의 멤버</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      생성일: {formatDateString(ledger.createdAt)}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Link to={`/ledgers/${ledger.id}/dashboard`} className="flex-1">
-                      <Button className="w-full">보기</Button>
-                    </Link>
-                    <Link to={`/ledgers/${ledger.id}/settings/categories`}>
-                      <Button variant="outline" size="icon" title="카테고리 설정">
-                        <Settings2 className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )
-        })}
-      </div>
-
-      {/* 가계부 추가/수정 폼 */}
-      <LedgerForm
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        ledger={editingLedger}
-        onSubmit={async (data) => {
-          if (!user) return
-
-          try {
-            if (editingLedger) {
-              await updateLedger(editingLedger.id, data)
-            } else {
-              await addLedger(data, user.uid, user.email || '', user.displayName || '')
-            }
-            setFormOpen(false)
-            setEditingLedger(undefined)
-          } catch (error) {
-            console.error('가계부 저장 실패:', error)
-            alert('가계부 저장에 실패했습니다.')
-          }
-        }}
+      <LedgerCreateDialog
+        open={createOpen}
+        onClose={closeForms}
+        validate={validate}
+        createLedger={createLedger}
+        onCreated={(ledgerId) => navigate(ROUTES.dashboard({ ledgerId }))}
       />
+      {editing ? (
+        <LedgerDrawer
+          key={editing.id}
+          item={editing}
+          onClose={closeForms}
+          validate={validate}
+          updateLedger={updateLedger}
+        />
+      ) : null}
     </div>
   )
 }
