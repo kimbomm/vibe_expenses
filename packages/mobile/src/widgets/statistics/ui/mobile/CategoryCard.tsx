@@ -31,7 +31,8 @@ const TAB_TITLE: Record<Tab, string> = {
 interface Row {
   name: string
   amount: number
-  share: number
+  /** 정수 퍼센트(목록 합이 100) */
+  percent: number
   color: string
   /** 기타 묶음은 눌러도 열 수 있는 내역이 없다 */
   other?: boolean
@@ -40,10 +41,15 @@ interface Row {
 /** 금액 순위 상위 5개가 chart-1~5, 나머지는 "기타 N개"(chart-6). 도넛·목록이 같은 색 번호를 쓴다 */
 function toRows(breakdown: Breakdown): Row[] {
   const colored = assignChartColors(breakdown.slices)
-  return toDonutSlices(colored).map((d) => ({
+  const percentOf = new Map(breakdown.slices.map((s) => [s.name, s.percent]))
+  const donut = toDonutSlices(colored)
+  const namedPercent = donut
+    .filter((d) => d.key !== CHART_OTHER_KEY)
+    .reduce((sum, d) => sum + (percentOf.get(d.key) ?? 0), 0)
+  return donut.map((d) => ({
     name: d.name,
     amount: d.amount,
-    share: breakdown.total > 0 ? d.amount / breakdown.total : 0,
+    percent: d.key === CHART_OTHER_KEY ? 100 - namedPercent : (percentOf.get(d.key) ?? 0),
     color: `var(--chart-${d.colorIndex})`,
     other: d.key === CHART_OTHER_KEY,
   }))
@@ -125,7 +131,7 @@ export function CategoryCard({ data, onSelectExpenseCategory }: CategoryCardProp
                   />
                   <span className="min-w-0 flex-1 truncate text-body-d">{row.name}</span>
                   <span className="w-10 flex-none text-right text-label text-muted-foreground tabular-nums">
-                    {Math.round(row.share * 100)}%
+                    {row.percent}%
                   </span>
                   <span className="w-24 flex-none text-right text-label tabular-nums">
                     {formatWon(row.amount)}
