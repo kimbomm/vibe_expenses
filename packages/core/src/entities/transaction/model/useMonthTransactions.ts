@@ -68,10 +68,10 @@ export async function loadMonthCached(ledgerId: string, month: string): Promise<
     month: monthNum,
   })
   if (cached) return false
-  await storeNow.fetchTransactionsByMonth(ledgerId, year, monthNum)
+  // 성공 여부는 이 조회의 반환값으로 판단한다. 스토어의 공유 error는 다른 달 조회가 지워 실패를 놓칠 수 있다
+  const ok = (await storeNow.fetchTransactionsByMonth(ledgerId, year, monthNum)) === true
+  if (!ok) return true
   const state = useTransactionStore.getState()
-  // 스토어는 실패를 던지지 않고 error에 남긴다
-  if (state.error) return true
   fetchedMonths.set(requestKey, {
     at: Date.now(),
     storeStamp: state.lastFetched[ledgerId],

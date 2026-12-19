@@ -106,7 +106,27 @@ export interface CategorySlice {
   amount: number
   /** 합계에서 차지하는 비율(0~1) */
   share: number
+  /** 화면에 보이는 정수 퍼센트. 조각들의 합이 100이 되도록 최대잔여법으로 맞춘다(합계가 0이면 모두 0) */
+  percent: number
   count: number
+}
+
+/** 비율(합 1)을 정수 퍼센트로 바꾸되 합이 정확히 100이 되게 한다(최대잔여법) */
+export function roundPercents(shares: readonly number[]): number[] {
+  const total = shares.reduce((sum, v) => sum + v, 0)
+  if (total <= 0) return shares.map(() => 0)
+  const raw = shares.map((v) => (v / total) * 100)
+  const floors = raw.map(Math.floor)
+  let left = 100 - floors.reduce((sum, v) => sum + v, 0)
+  const order = raw
+    .map((v, i) => ({ i, rest: v - Math.floor(v) }))
+    .sort((a, b) => b.rest - a.rest || a.i - b.i)
+  for (const { i } of order) {
+    if (left <= 0) break
+    floors[i] += 1
+    left -= 1
+  }
+  return floors
 }
 
 export interface Breakdown {
@@ -128,12 +148,14 @@ function breakdownBy(
     const current = map.get(key) ?? { amount: 0, count: 0 }
     map.set(key, { amount: current.amount + tx.amount, count: current.count + 1 })
   }
-  const slices = Array.from(map, ([name, v]) => ({
+  const sorted = Array.from(map, ([name, v]) => ({
     name,
     amount: v.amount,
     count: v.count,
     share: total > 0 ? v.amount / total : 0,
   })).sort((a, b) => b.amount - a.amount)
+  const percents = roundPercents(sorted.map((x) => x.share))
+  const slices = sorted.map((x, i) => ({ ...x, percent: percents[i] }))
   return { total, slices }
 }
 
@@ -254,22 +276,31 @@ export interface Comparison {
   /** 증감률(절댓값, 0~). 소수 첫째 자리에서 반올림한 정수 퍼센트 */
   percent: number
   direction: 'up' | 'down' | 'same'
+  /** 비교하는 두 달 중 하나라도 읽을 수 없는 금액이 빠져 있어 퍼센트가 불완전하다 */
+  incomplete: boolean
 }
 
 /** 비교 대상이 0이거나 읽을 수 없으면 null(0으로 나누지 않는다) */
-export function compare(current: number, previous: number | null): Comparison | null {
+export function compare(
+  current: number,
+  previous: number | null,
+  incomplete: boolean = false
+): Comparison | null {
   if (previous === null || !isReadableAmount(previous) || previous <= 0) return null
   if (!isReadableAmount(current)) return null
   const percent = Math.round((Math.abs(current - previous) / previous) * 100)
   const direction = percent === 0 ? 'same' : current > previous ? 'up' : 'down'
-  return { previous, percent, direction }
+  return { previous, percent, direction, incomplete }
 }
 
 /** "전월보다 12% 적어요". 지출 기준 문구 */
 export function describeExpenseComparison(comparison: Comparison | null): string | null {
   if (!comparison) return null
-  if (comparison.direction === 'same') return '전월과 비슷해요'
-  return `전월보다 ${comparison.percent}% ${comparison.direction === 'up' ? '많아요' : '적어요'}`
+  const base =
+    comparison.direction === 'same'
+      ? '전월과 비슷해요'
+      : `전월보다 ${comparison.percent}% ${comparison.direction === 'up' ? '많아요' : '적어요'}`
+  return comparison.incomplete ? `${base} · 일부 금액 제외` : base
 }
 
 export interface StatisticsData {
@@ -310,7 +341,7 @@ export function describeBreakdown(title: string, breakdown: Breakdown, limit = 6
   if (breakdown.slices.length === 0) return `${title} 기록이 없어요`
   const top = breakdown.slices
     .slice(0, limit)
-    .map((s) => `${s.name} ${Math.round(s.share * 100)}%(${won(s.amount)})`)
+    .map((s) => `${s.name} ${s.percent}%(${won(s.amount)})`)
   const rest = breakdown.slices.length - top.length
   return `${title} 합계 ${won(breakdown.total)}. ${top.join(', ')}${rest > 0 ? ` 외 ${rest}개` : ''}`
 }
@@ -339,7 +370,13 @@ export function summarizeStatistics(
     month,
     totals,
     previousTotals: previousTotals ?? null,
-    expenseComparison: previousTotals ? compare(totals.expense, previousTotals.expense) : null,
+    expenseComparison: previousTotals
+      ? compare(
+          totals.expense,
+          previousTotals.expense,
+          totals.unreadableCount > 0 || previousTotals.unreadableCount > 0
+        )
+      : null,
     trend,
     expenseCategories,
     incomeCategories,
