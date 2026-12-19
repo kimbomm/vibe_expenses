@@ -24,7 +24,6 @@ import { useGoBack } from '../model/useGoBack'
 const LedgerSwitcher = lazy(() =>
   import('@vibe/ui-mobile/LedgerSwitcher').then((m) => ({ default: m.LedgerSwitcher }))
 )
-const LogoutAction = lazy(() => import('./LogoutAction').then((m) => ({ default: m.LogoutAction })))
 // 거래 입력 시트도 처음 열릴 때만 내려받는다
 const TransactionSheetHost = lazy(() =>
   import('../../../../features/transaction-create/ui/mobile/TransactionSheetHost').then((m) => ({
@@ -175,18 +174,7 @@ export function LayoutMobile() {
           actions={rootActions}
         />
       ) : (
-        <AppBar
-          variant="stack"
-          title={handle.title}
-          onBack={goBack}
-          actions={
-            handle.routeKey === 'settings' ? (
-              <Suspense fallback={null}>
-                <LogoutAction />
-              </Suspense>
-            ) : undefined
-          }
-        />
+        <AppBar variant="stack" title={handle.title} onBack={goBack} />
       )}
       {showViewerBanner ? <ViewerBanner /> : null}
 
