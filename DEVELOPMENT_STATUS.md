@@ -137,7 +137,7 @@
 
 ## 10. 테스트
 
-- [x] 단위 테스트 `pnpm test` (`tests/unit/`, 34개 파일, `vitest.config.ts`): 암호화, 거래·자산 API, 스토어, 권한 가드, 라우트 경로, 금액 입력·거래 초안, 검색, 홈 요약, 통계, 복호화 실패 금액, 설치·화면 모드·authDomain 등
+- [x] 단위 테스트 `pnpm test` (`tests/unit/`, develop 33개 파일, `vitest.config.ts`): 암호화, 거래·자산 API, 스토어, 권한 가드, 라우트 경로, 금액 입력·거래 초안, 검색, 홈 요약, 통계, 복호화 실패 금액, 설치·화면 모드·authDomain 등
 - [x] 규칙 테스트 `pnpm test:rules` (`tests/rules/firestore.rules.test.ts`, Firestore 에뮬레이터 `demo-vibe`, Java 필요, `vitest.rules.config.ts`)
 - 건수: develop `d75ea42`에서 `pnpm test` 실행 결과 단위 33파일 323건 통과(2026-12-19). `feat/stage3-pr9-core`는 336건(신규 13건). 규칙 테스트는 에뮬레이터가 필요해 이번에 실행하지 않았다. 이전 보고 75건, 현재 파일의 `it(` 호출 97개(미확인)
 - [x] 기존에 `it.fails`로 고정했던 결함(월 이동 새 ID 미반환)은 해결돼 `it.fails`가 없다

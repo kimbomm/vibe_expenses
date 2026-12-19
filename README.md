@@ -31,17 +31,20 @@
 
 | 기능 | 설명 |
 |---|---|
-| **공유 가계부** | 가계부 생성, 멤버 초대 · 수락 · 거절 · 취소 |
+| **공유 가계부** | 가계부 생성, 이메일로 멤버 초대 · 수락 · 거절 · 취소 (초대는 소유자만, 가계부당 최대 10명) |
 | **역할 기반 권한** | `owner` 전체 관리 · `editor` 편집 · `viewer` 조회 전용 |
-| **거래 관리** | 거래 CRUD, 월 단위 저장 구조, 캘린더 보기, 작성자 필터 |
-| **거래 검색** | 가계부를 골라 설명 · 메모 등 텍스트로 거래 검색 (`/search`) |
-| **자산 관리** | 자산 CRUD, 자산 상세 화면, 잔액 변경 이력 자동 기록 |
+| **거래 관리** | 거래 추가 · 수정 · 복사 · 삭제, 월 단위 저장 구조, 캘린더 · 목록 보기, 작성자 필터 |
+| **거래 검색** | 기간(기본 최근 3개월)과 조건으로 거래 검색 (`/search`) |
+| **자산 관리** | 자산 추가 · 수정 · 삭제, 부채 분리 순자산, 잔액 변경 이력 자동 기록 |
 | **카테고리** | 가계부별 2단계 카테고리 |
 | **엑셀 연동** | 거래 업로드(`.xlsx`, `.xls`), 거래 · 자산 내보내기(`.xlsx`) |
-| **통계** | 대시보드 요약, 기간별 통계 차트 |
+| **홈 · 통계** | 월 요약, 최근 거래, 순자산, 6개월 추세와 카테고리별 통계 |
+| **설정** | 화면 모드(시스템 · 라이트 · 다크), 앱 설치, 받은 초대, 로그아웃 |
 | **암호화** | 금액 · 설명 · 메모를 AES-256-GCM으로 암호화해 저장 |
-| **PC / 모바일 화면 분리** | 768px 기준으로 데스크톱 · 모바일 전용 화면을 따로 렌더링, 모바일은 좌우 스와이프로 날짜 · 월 이동 |
+| **PC / 모바일 화면 분리** | 접속할 때 768px 기준으로 한 번 판별해 PC · 모바일 전용 화면을 따로 불러옴 |
 | **PWA** | 홈 화면 설치(manifest), 앱 셸 캐싱 서비스 워커 |
+
+> 화면 재설계(3단계)를 진행 중이라 홈 · 내역 · 검색 · 자산 · 통계 · 설정은 새 화면이고, 가계부 · 멤버 · 초대 · 카테고리 · 데이터 관리 화면은 재설계 진행 중입니다. 링크 초대와 계정 삭제 실행은 아직 없습니다(준비 중). 재설계 내용은 운영에 아직 배포하지 않았습니다.
 
 <br>
 
@@ -55,6 +58,8 @@
 | 폼 | React Hook Form (+ Zod: 가계부 폼) | 폼 상태 관리, 가계부 생성 폼은 Zod 스키마로 검증 |
 | 스타일 | Tailwind CSS v4 | 일관된 디자인 토큰, 빠른 반응형 작업 |
 | 백엔드 | Firebase Auth, Firestore | 별도 서버 없이 인증 · 데이터 · 접근 규칙 처리 |
+| 모노레포 | pnpm workspace, Turborepo | 셸 · 코어 · UI를 패키지로 나눠 경계를 ESLint로 강제 |
+| 테스트 | Vitest, Firebase 에뮬레이터 | 단위 테스트, Firestore 규칙 테스트 |
 | 기타 | Recharts, xlsx, react-swipeable | 통계 차트, 엑셀 입출력, 모바일 스와이프 |
 
 > `@tanstack/react-query`는 의존성에 설치돼 있지만 현재 코드에서는 쓰지 않습니다.
@@ -71,15 +76,15 @@ packages/
 ├── core/           # 도메인 모델 · API · 스토어(entities), 암호화, Firebase, 권한 훅, import/export
 ├── desktop/        # PC 셸: 자체 router, 화면, 기능 UI
 ├── mobile/         # 모바일 셸: 자체 router, 화면, 기능 UI
-├── ui-desktop/     # 공통 UI 컴포넌트 (모바일도 임시 사용)
-├── ui-mobile/      # 모바일 전용 컴포넌트
-├── tokens/         # 색 · 폰트 · radius 토큰
-└── config/         # tsconfig · ESLint · Tailwind 공유 설정
+├── ui-desktop/     # PC 컴포넌트(사이드바, 상단 바, 모달 등). 재설계 전 모바일 화면도 임시 사용
+├── ui-mobile/      # 모바일 전용 컴포넌트(앱 바, 탭 바, 바텀시트 등)
+├── tokens/         # 색 · 폰트 · radius 등 디자인 토큰 (Tailwind v4용 CSS)
+└── config/         # tsconfig · ESLint 공유 설정
 ```
 
-레이어 규칙은 FSD(`app → pages → widgets → features → entities → shared`)를 따르되, 모노레포 전환(1단계) 이후 파일은 위 패키지로 나뉘어 있습니다. 전환 계획은 [monorepo-migration](docs/specs/monorepo-migration.md), 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md)입니다.
+pnpm workspace + Turborepo 모노레포입니다. 레이어 규칙은 FSD(`app → pages → widgets → features → entities → shared`)를 따릅니다. 패키지 경계(desktop ↔ mobile, ui-desktop ↔ ui-mobile 상호 참조 금지)는 ESLint로 강제합니다. Tailwind v4는 설정 파일 없이 CSS로 설정합니다. 전환 계획은 [monorepo-migration](docs/specs/monorepo-migration.md), 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md)입니다.
 
-**PC / 모바일 분리 규칙**: `apps/web`이 처음 접속할 때 768px 기준으로 기기를 한 번 판별해 `packages/mobile` 또는 `packages/desktop` 셸 하나만 `import()`로 불러옵니다(창 크기를 바꿔도 셸은 바뀌지 않고, 새로고침하면 다시 판별). 각 셸은 자체 router, 화면(`*.mobile.tsx` · `*.desktop.tsx`), 기능 UI를 갖고, 두 셸이 공유하는 URL 규칙은 `packages/core/src/config/routePaths.ts`에 있습니다.
+**PC / 모바일 분리 규칙**: `apps/web`이 처음 접속할 때 768px 기준으로 기기를 한 번 판별해 `packages/mobile` 또는 `packages/desktop` 셸 하나만 `import()`로 불러옵니다(창 크기를 바꿔도 셸은 바뀌지 않고, 새로고침하면 다시 판별). 각 셸은 자체 router, 화면(`*.mobile.tsx` · `*.desktop.tsx`), 기능 UI를 갖고, 두 셸이 공유하는 URL 규칙(`ROUTE_PATHS`)은 `packages/core/src/config/routePaths.ts`에 있습니다.
 
 **Firestore 데이터 모델**
 
@@ -124,11 +129,13 @@ invitations/{invitationId}
 ## 🚀 실행 방법
 
 ```bash
-# 요구사항: Node.js 18+, pnpm
-cp .env.example .env    # Firebase 프로젝트 설정값 입력
+# 요구사항: pnpm 9 (package.json의 packageManager는 pnpm@9.15.3), Node.js 20.19+ 권장 (Vite 7 요구 버전)
+cp .env.example .env    # 저장소 루트에 둠. Firebase 프로젝트 설정값 입력
 pnpm install
 pnpm dev
 ```
+
+> 루트 `package.json`에는 `engines` 항목이 없어 Node 버전은 저장소가 강제하지 않습니다.
 
 <details>
 <summary>기타 명령어</summary>
@@ -141,8 +148,12 @@ pnpm format       # 코드 포맷
 pnpm test         # 단위 테스트 (Vitest)
 pnpm test:rules   # Firestore 규칙 테스트 (에뮬레이터, Java 필요)
 pnpm dev:emulator # 운영과 분리된 개발용 에뮬레이터로 실행 (docs/runbooks/dev-emulator.md)
-pnpm check:bundle # 운영 빌드에 에뮬레이터 코드가 없는지 검사 (build:check에 포함)
+pnpm check:bundle # 운영 빌드에 에뮬레이터 코드가 없는지, 셸별 청크가 분리됐는지 검사 (build:check에 포함)
 ```
+
+배포(`pnpm deploy`)는 운영자가 직접 실행하며, 절차는 [FIREBASE_SETUP](FIREBASE_SETUP.md)를 참고하세요.
+
+현재 단위 테스트는 323건입니다(develop, 2026-12-19 실행). 규칙 테스트는 이번 갱신에서 실행하지 않았습니다.
 </details>
 
 <br>
@@ -161,12 +172,17 @@ pnpm check:bundle # 운영 빌드에 에뮬레이터 코드가 없는지 검사 
 ## 📝 한계와 다음 계획
 
 - [x] 가계부 멤버 수정 보안 규칙 운영 배포 (2026-12-15)
-- [ ] 거래 월 이동의 원자성 보장 (현재 추가 후 삭제라 중간 실패 시 중복 가능)
+- [x] 거래 월 이동의 원자성 보장 (한 번의 batch로 처리, develop)
+- [x] PC / 모바일 화면 분리와 새 화면 재설계: 홈 · 내역 · 검색 · 자산 · 통계 · 설정 완료 (develop, 운영 미배포)
+- [x] 단위 테스트 도입 (Vitest 323건)
+- [ ] 재설계 마무리: 가계부 · 멤버 · 초대, 카테고리, 데이터 관리 화면 → 정리 후 운영 배포
+- [ ] 가계부 · 계정 삭제 정책 (현재 가계부 삭제는 하위 데이터를 남기고, 계정 삭제는 실행되지 않음)
+- [ ] 링크 초대, 멤버 본인 탈퇴
 - [ ] 자산 내보내기에 변경 이력 시트 포함 (현재는 "이력 포함"을 골라도 파일명만 바뀜)
 - [ ] 엑셀 업로드 시 카테고리 · 결제수단 검증 (현재는 이관 모드로 생략)
-- [ ] 모바일 우선 UX 리뉴얼 (PC / 모바일 화면 명확 분리)
+- [ ] 거래 · 카테고리 규칙의 필드 검증, 암호화 키 분리 보관
 - [ ] 오프라인 편집 지원 (현재 서비스 워커는 앱 셸만 캐싱)
-- [ ] 자동화 테스트 도입
+- [ ] 화면 단위(e2e, UI) 테스트
 
 <br>
 

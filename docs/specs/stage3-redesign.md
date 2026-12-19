@@ -1,6 +1,6 @@
 # 3단계 실행 계획: 모바일·PC 셸 재설계 구현
 
-상태: **계획 초안** (CEO 착수 승인 2026-12-17, 계획 승인은 아래 8절) / 작성: PM / 기준 커밋: develop `b8f77b6`
+상태: **진행 중** (CEO 착수 승인 2026-12-17, 계획 결정은 8절. 3-0·C-1·C-2·PR-1~8 develop 머지, PR-9 진행 중, 2026-12-19) / 작성: PM / 작성 기준 커밋: develop `b8f77b6`, 진행 기록은 9절
 
 상위 문서: [monorepo-migration.md](monorepo-migration.md) 3단계 절, 5.1 결정 11·12, 6·7절 진행 기록. 디자인 기준: [page-inventory.md](../design/page-inventory.md)(결정 1~26 승인), [design-system.md](../design/design-system.md), [pages/](../design/pages/).
 
@@ -83,7 +83,7 @@ PR별 기준은 4절이다. 아래는 모든 화면 PR(PR-1~11)에 적용하는 
 - [ ] **월 단위 조회**: 거래는 `ledgers/{id}/transactions/{YYYY-MM}/items` 월 단위로만 읽는다. 전 기간 조회, 화면 마운트마다 재조회, 입력 중 서버 요청이 새로 생기지 않는다. 이 PR이 화면 진입 시 읽는 월 수를 PR 설명에 적고 이전과 비교한다(늘면 이유 명시)
 - [ ] **권한**: owner·editor·viewer 각각에서 해당 화면을 확인한다(4절 표). 숨기는 것은 UI이고 서버 판단은 `firestore.rules`가 한다. 주소창으로 직접 연 경우도 같다(viewer가 `…/transactions/new` 같은 경로를 열면 입력 UI가 열리지 않고 안내 또는 목록으로 이동)
 - [ ] **저장 실패 시 입력값 유지**, `alert`/`confirm` 없음, 모든 오류에 다음 행동 버튼
-- [ ] `pnpm build:check`, `pnpm lint`(오류 0), `pnpm test` 통과. 기존 단위 테스트(72건 + expected fail)와 규칙 테스트(75건)를 지우거나 약화하지 않는다
+- [ ] `pnpm build:check`, `pnpm lint`(오류 0), `pnpm test` 통과. 기존 단위 테스트와 규칙 테스트를 지우거나 약화하지 않는다(작성 시점 단위 72건·규칙 75건, 2026-12-19 develop 단위 323건. PR마다 직전 develop보다 줄지 않아야 한다)
 - [ ] `pnpm build` 후 `check-shells`(셸 청크 상호 비포함) 통과. 모바일 접속에서 desktop 청크를 내려받지 않는다(그 반대도 같다)
 
 ### 3.2 화면 품질
