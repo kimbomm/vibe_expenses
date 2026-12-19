@@ -1,184 +1,134 @@
-import { useEffect } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Mail } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
-import { Mail, Check, X, Clock, CheckCircle, XCircle, Users, Loader2 } from 'lucide-react'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
-import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
-import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { formatDateString } from '@vibe/core/lib/utils'
-import type { MemberRole } from '@vibe/core/types'
+import { showToast } from '@vibe/ui-desktop/toast'
+import { ROUTES } from '@vibe/core/config/routes'
+import { ROLE_LABELS } from '@vibe/core/features/member-manage/lib/memberPolicy'
+import { useReceivedInvitations } from '@vibe/core/features/invitation-received/model/useReceivedInvitations'
+import { formatDateString } from '@vibe/core/lib/utils/format'
+import type { Invitation } from '@vibe/core/types'
 
+const STATUS_LABELS: Record<Invitation['status'], string> = {
+  pending: '대기 중',
+  accepted: '수락함',
+  rejected: '거절함',
+}
+
+/**
+ * 받은 초대 화면(상단 바 편지 아이콘 → 이 페이지). 카드에 가계부 이름·초대한 사람·권한 + [거절][수락].
+ * 수락은 기존 batch 흐름(useReceivedInvitations.accept). 성공하면 토스트 후 그 가계부 홈으로 간다
+ */
 export function InvitationsPageDesktop() {
-  const { user } = useAuthStore()
-  const { fetchLedgers } = useLedgerStore()
-  const {
-    receivedInvitations,
-    loading,
-    fetchReceivedInvitations,
-    acceptInvitation,
-    rejectInvitation,
-  } = useInvitationStore()
+  const navigate = useNavigate()
+  const { pending, past, loading, refresh, accept, reject } = useReceivedInvitations()
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [acceptError, setAcceptError] = useState<string | null>(null)
 
-  // 받은 초대 목록 조회
-  useEffect(() => {
-    if (user?.email) {
-      fetchReceivedInvitations(user.email)
-    }
-  }, [user?.email, fetchReceivedInvitations])
-
-  const pendingInvitations = receivedInvitations.filter((inv) => inv.status === 'pending')
-  const pastInvitations = receivedInvitations.filter((inv) => inv.status !== 'pending').slice(0, 5) // 최대 5개만 표시
-
-  const getRoleLabel = (role: MemberRole) => {
-    switch (role) {
-      case 'owner':
-        return 'Owner'
-      case 'editor':
-        return 'Editor'
-      case 'viewer':
-        return 'Viewer'
+  const handleAccept = async (invitation: Invitation) => {
+    setBusyId(invitation.id)
+    setAcceptError(null)
+    const result = await accept(invitation)
+    setBusyId(null)
+    if (result.ok) {
+      showToast(`${result.ledgerName}에 참여했어요`)
+      navigate(ROUTES.dashboard({ ledgerId: result.ledgerId }))
+    } else {
+      setAcceptError(result.message)
     }
   }
 
-  const handleAccept = async (invitationId: string) => {
-    if (!user?.email || !user?.uid) return
-
-    try {
-      await acceptInvitation(invitationId, user.uid, user.displayName || user.email, user.email)
-      // 가계부 목록 새로고침 (새 멤버로 추가된 가계부 반영)
-      await fetchLedgers(user.uid)
-    } catch {
-      alert('초대 수락에 실패했습니다.')
-    }
+  const handleReject = async (invitation: Invitation) => {
+    setBusyId(invitation.id)
+    const result = await reject(invitation.id)
+    setBusyId(null)
+    if (!result.ok) showToast(result.message, { tone: 'error' })
   }
 
-  const handleReject = async (invitationId: string) => {
-    if (!user?.email) return
-    if (!confirm('정말 이 초대를 거절하시겠습니까?')) return
-
-    try {
-      await rejectInvitation(invitationId, user.email)
-    } catch {
-      alert('초대 거절에 실패했습니다.')
-    }
+  const handleRefresh = async () => {
+    setAcceptError(null)
+    await refresh()
   }
 
   return (
-    <div className="mx-auto space-y-6 max-w-3xl p-6">
-      {/* 헤더 */}
-      <div>
-        <h1 className="text-3xl font-bold">받은 초대</h1>
-        <p className="mt-1 text-muted-foreground">다른 가계부에서 보낸 초대를 확인하세요</p>
-      </div>
+    <div className="mx-auto space-y-4 w-full max-w-[760px]">
+      <h1 className="text-2xl font-bold">받은 초대</h1>
 
-      {/* 대기 중인 초대 */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" />
-            대기 중인 초대 ({pendingInvitations.length}건)
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {pendingInvitations.length > 0 ? (
-            pendingInvitations.map((invitation) => (
-              <div
-                key={invitation.id}
-                className="rounded-lg border-2 border-primary/20 bg-primary/5 p-4"
-              >
-                <div className="flex flex-row items-start justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                      <Users className="h-6 w-6 text-primary-ink" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold">{invitation.ledgerName}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        초대자: {invitation.invitedByName}
-                      </p>
-                      <div className="mt-1 flex items-center gap-2">
-                        <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium">
-                          {getRoleLabel(invitation.role)}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {formatDateString(invitation.createdAt)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-none"
-                      onClick={() => handleReject(invitation.id)}
-                      disabled={loading}
-                    >
-                      <X className="mr-1 h-4 w-4" />
-                      거절
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="flex-none"
-                      onClick={() => handleAccept(invitation.id)}
-                      disabled={loading}
-                    >
-                      <Check className="mr-1 h-4 w-4" />
-                      수락
-                    </Button>
-                  </div>
+      {acceptError ? (
+        <div role="alert" className="rounded-xl border bg-card p-4">
+          <p className="text-body-d font-medium text-expense">{acceptError}</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={handleRefresh}>
+            목록 새로고침
+          </Button>
+        </div>
+      ) : null}
+
+      {loading && pending.length === 0 && past.length === 0 ? (
+        <div aria-busy="true" aria-label="받은 초대를 불러오는 중" className="space-y-3">
+          {[0, 1].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-secondary" />
+          ))}
+        </div>
+      ) : pending.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-12 text-center">
+          <Mail className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+          <p className="text-body-d font-medium">받은 초대가 없어요</p>
+        </div>
+      ) : (
+        <ul className="space-y-3" aria-label="대기 중인 초대">
+          {pending.map((invitation) => (
+            <li
+              key={invitation.id}
+              className="flex items-center gap-4 rounded-xl border bg-card p-4"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-base font-bold" title={invitation.ledgerName}>
+                  {invitation.ledgerName}
+                </div>
+                <div className="mt-0.5 truncate text-label text-muted-foreground">
+                  {invitation.invitedByName}님이 초대했어요 · {ROLE_LABELS[invitation.role]}
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-                <Mail className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <p className="mt-4 text-muted-foreground">대기 중인 초대가 없습니다.</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 지난 초대 */}
-      {pastInvitations.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-muted-foreground">
-              <Clock className="h-5 w-5" />
-              지난 초대
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {pastInvitations.map((invitation) => (
-              <div
-                key={invitation.id}
-                className="flex items-center justify-between rounded-lg border p-3"
+              <Button
+                variant="outline"
+                disabled={busyId === invitation.id}
+                onClick={() => handleReject(invitation)}
+                aria-label={`${invitation.ledgerName} 초대 거절`}
               >
-                <div className="flex items-center gap-3">
-                  {invitation.status === 'accepted' ? (
-                    <CheckCircle className="h-5 w-5 text-green-500" />
-                  ) : (
-                    <XCircle className="h-5 w-5 text-red-500" />
-                  )}
-                  <div>
-                    <p className="font-medium">{invitation.ledgerName}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {invitation.status === 'accepted' ? '수락됨' : '거절됨'} ·{' '}
-                      {invitation.respondedAt && formatDateString(invitation.respondedAt)}
-                    </p>
-                  </div>
-                </div>
-                <span className="rounded bg-muted px-2 py-0.5 text-xs font-medium">
-                  {getRoleLabel(invitation.role)}
-                </span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+                거절
+              </Button>
+              <Button
+                disabled={busyId === invitation.id}
+                onClick={() => handleAccept(invitation)}
+                aria-label={`${invitation.ledgerName} 초대 수락`}
+              >
+                {busyId === invitation.id ? '처리 중...' : '수락'}
+              </Button>
+            </li>
+          ))}
+        </ul>
       )}
+
+      {past.length > 0 ? (
+        <section aria-labelledby="past-invitations" className="pt-2">
+          <h2 id="past-invitations" className="mb-2 text-label font-medium text-muted-foreground">
+            지난 초대
+          </h2>
+          <ul className="divide-y rounded-xl border bg-card">
+            {past.map((invitation) => (
+              <li key={invitation.id} className="flex items-center gap-3 px-4 py-3 text-body-d">
+                <span className="min-w-0 flex-1 truncate" title={invitation.ledgerName}>
+                  {invitation.ledgerName}
+                </span>
+                <span className="shrink-0 text-label text-muted-foreground">
+                  {STATUS_LABELS[invitation.status]} ·{' '}
+                  {formatDateString(invitation.respondedAt ?? invitation.createdAt, 'yyyy.MM.dd')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   )
 }
