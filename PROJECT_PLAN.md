@@ -2,7 +2,7 @@
 
 이 문서는 저장소의 현재 코드 기준으로 정리한 기획/아키텍처 문서입니다.
 
-기준: `develop` 브랜치 (2026-12-15). 보안 수정은 PR #3으로 main에 머지해 2026-12-15 운영에 배포했다.
+기준: `develop` 브랜치, 커밋 `d75ea42` (2026-12-19). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있고, 모노레포 1·2단계와 3단계 재설계(PR-1~8)는 develop에만 있다. 현황 상세는 `DEVELOPMENT_STATUS.md`.
 
 ## 1. 제품 개요
 
@@ -102,22 +102,24 @@ app -> pages -> widgets -> features -> entities -> shared
 - PWA: `manifest.webmanifest`, 앱 셸 캐싱 서비스 워커(`public/sw.js`)
 - 가계부 인원 상한 10명 (멤버 + 대기 초대): 규칙 `maxMembers()`와 UI `MAX_LEDGER_MEMBERS`가 같은 값 (develop)
 - 테스트: 단위 `pnpm test`, 규칙 에뮬레이터 `pnpm test:rules` (develop)
+- 설정 허브(develop): 프로필, 받은 초대, 화면 모드(시스템·라이트·다크), 앱 설치, 로그아웃, 데이터 관리 진입. 초대는 owner만 가능(규칙)
 
 ## 7. 현재 제약사항 (코드 기준)
 
 1. 거래 내보내기 UI는 `.xlsx`만 사용 (`csvGenerator.ts`는 있으나 미연결)
 2. 자산 내보내기의 "로그 포함"은 체크 시 파일명에 `_로그포함`만 붙고, 로그 시트는 출력되지 않음
 3. 거래 업로드는 현재 마이그레이션 모드로 카테고리/결제수단 검증을 스킵
-4. 테스트는 단위(암호화, 거래·자산 API)와 규칙 테스트만 있고 e2e·UI 테스트는 없음
+4. 테스트는 단위(암호화, API, 스토어, 권한 가드, 검색·홈·통계 등)와 규칙 테스트만 있고 e2e·UI 테스트는 없음
 5. 암호화 키가 같은 Firestore의 ledger 문서(`encryptionKey`)에 저장됨. 문서 단위 평문 노출은 막지만 DB 전체 유출은 방어하지 못함. 보관·회전 방안은 ADR 0003(제안)
 6. 비멤버의 ledger `members`/`memberIds` 수정은 `firestore.rules`에서 막았다(초대 수락 batch만 허용). 2026-12-15 운영 배포 완료. 배포 전에 이미 들어온 멤버가 있는지는 점검 스크립트로 확인해야 한다 (`FIRESTORE_SECURITY_RULES.md` 6.1, `docs/runbooks/2026-12-security-deploy.md`)
 7. 가계부 인원은 10명까지(규칙·UI 모두). 규칙의 편집 권한 검사가 멤버 인덱스 0~9만 보기 때문이며, 이 값을 올리려면 역할 검사 방식부터 바꿔야 한다
 8. 서비스 워커는 앱 셸만 캐싱하며 오프라인 데이터 편집은 미지원
 9. `@tanstack/react-query`는 설치돼 있지만 미사용. Zod는 가계부 폼에서만 사용
-10. 거래 월 이동은 `addDoc` 후 `deleteDoc`이라 원자적이지 않다 (아래 백로그 D1)
-11. 가계부 삭제는 가계부 문서만 지우고 하위 문서·카테고리는 남는다. 멤버 본인 탈퇴 기능이 없다
+10. 거래 월 이동은 `writeBatch` 한 번으로 처리한다(develop, C-2). 운영에는 아직 옛 방식(`addDoc` 후 `deleteDoc`)이 배포돼 있다
+11. 가계부 삭제는 가계부 문서만 지우고 하위 문서·카테고리는 남는다(D5). 멤버 본인 탈퇴 기능이 없다. 설정의 계정 삭제는 확인 입력까지만 있고 실제로 지우지 않는다
 12. 거래·카테고리 문서의 필드 검증이 규칙에 없다
-13. 모노레포는 준비 단계다. `pnpm-workspace.yaml`과 `packages/tokens`, `packages/config`(빈 골격)만 있고 앱 코드는 이동하지 않았다 (`docs/specs/monorepo-migration.md`)
+13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~8이 develop에 머지됐고 PR-9(가계부·멤버·초대)가 진행 중이다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
+14. 가계부·멤버·초대·카테고리·데이터 관리 화면은 아직 옛 화면이고 `alert()`·`confirm()`을 쓴다. 모바일은 카테고리 가져오기 진입점이 없다(PR-11 전까지)
 
 ## 8. 우선 개선 백로그
 
@@ -126,7 +128,7 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 완료
 
 - 운영 배포 완료 (2026-12-15, PR #3): 비멤버의 `members` 수정 차단, 10명 상한, ownerId·encryptionKey 변경 금지 등 보안 규칙, 초대 수락 batch, 인원 상한 10명 UI, 신규 자산 이력 메모 암호화, 민감 정보 로그 삭제
-- develop에만 있음: 규칙 테스트 75건, 단위 테스트 72건, 기존 TS·lint 오류 정리, 모노레포 준비 골격, 디자인 시스템 문서
+- develop에만 있음 (운영 미배포): 모노레포 1·2단계(패키지 분리, 셸 분리), 3단계 재설계 3-0·C-1·C-2·PR-1~8(셸 골격, 로그인, 거래 입력, 홈, 내역·검색, 자산, 통계, 설정 허브), 기존 TS·lint 오류 정리, 디자인 시스템 문서. 단위 테스트 323건(`pnpm test`, 2026-12-19 실행). 규칙 테스트(`pnpm test:rules`)는 이번에 실행하지 않았다(이전 보고 75건, 파일상 `it(` 97개, 미확인)
 
 ### 0. 배포 후속 (최우선, 순서대로)
 
@@ -140,44 +142,50 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 1. 데이터 무결성 (qa·firebase-security 발견, 미수정)
 
-- D1 (높음) 거래 월 이동이 원자적이지 않음: `transactionApi.ts` `updateTransactionById`가 `addDoc` 후 `deleteDoc`을 해서, 중간에 실패하면 거래가 두 개 남아 합계가 2배가 됨. 개선안: 같은 `writeBatch`로 처리
-- D2 월 이동 후 새 `transactionId`를 반환하지 않음 (`it.fails` 테스트로 고정됨, 고치면 테스트를 일반 `it`으로 바꿔야 함)
-- D3 거래 수정 시 `...updates`에서 `id`·`ledgerId`를 제외하지 않음
-- D4 자산 로그 `description`에 암호화된 `name`이 평문 문구와 섞여 UI에 암호문이 보일 수 있음 (`assetApi.ts`). 복호화 불가한 문자열이 화면에 나가는 문제이므로 표시 쪽과 저장 쪽 모두 확인
-- D5 가계부 삭제 시 하위 문서(거래·자산·자산 이력)·`categories/{id}`·초대 잔존. 삭제 방식(클라이언트 batch 또는 Functions `recursiveDelete`는 Blaze 필요)은 CEO 결정 사항
-- D6 거래·카테고리 필드 검증 없음 (`createdBy` 위조 가능, 임의 필드). `FIRESTORE_SECURITY_RULES.md` 6.4 i, j
-- D7 멤버 본인 탈퇴 기능 없음 (owner의 제거만 가능)
+해결됨 (develop, 코드로 확인): D1·D2·D3 거래 월 이동 `writeBatch` 원자화, 새 `transactionId` 반환, 수정 시 `id`·`ledgerId` 등 제외(`NON_WRITABLE_FIELDS`) — C-2. D4 중 정보 수정 이력의 암호문 섞임 — C-2. U1 카테고리 로딩 지연 — C-2(미리 불러오기 + 10분 캐시). UX-0 메인 색 코발트 블루, PWA `theme_color`·아이콘 반영. 복호화 실패 금액이 0으로 합산되던 문제(2026-12-19). 기존 `it.fails` 테스트는 없어졌다.
+
+남은 항목:
+
+- D4 (일부 남음) 자산 생성 이력 `description`에 암호화된 이름이 평문 문구 안에 섞여 저장됨 (`assetApi.ts` `createAsset`). 화면에서 암호문을 거르는 처리가 있는지는 전부 확인하지 못했다(미확인)
+- D5 가계부 삭제 시 하위 문서(거래·자산·자산 이력)·`categories/{id}`·초대 잔존. 삭제 방식(클라이언트 batch 또는 Functions `recursiveDelete`는 Blaze 필요)은 CEO 결정 사항. 설정의 계정 삭제도 확인 입력까지만 있고 실제로 지우지 않는다(같이 결정)
+- D6 거래·카테고리 필드 검증 없음 (`createdBy` 위조 가능, 임의 필드). `FIRESTORE_SECURITY_RULES.md` 6.4 h, i, j
+- D7 멤버 본인 탈퇴 기능 없음 (owner의 제거만 가능). 링크 초대도 없음(준비 중)
 - D8 (선택) 잔액 변경 이력 `memo`를 암호문 형식만 허용하는 규칙. 구버전 클라이언트가 평문을 쓰는 것을 막는 용도라 이전 스크립트 완료 후 검토
 
 ### 2. 사용자 체감 + 읽기 비용
 
-- U1 카테고리 로딩 지연: 원인은 클라이언트다. 화면 마운트 후에야 조회하고, store의 `lastFetched`를 쓰지 않고, 로딩 중에 기본값이 보임. 개선안: 가계부 선택 시 미리 불러오기 + `lastFetched` 재사용 + 로딩 상태 표시. 읽기 수도 줄어듦
-- C1 `getTransactionMonthKeys`가 36개월을 개별 쿼리해 호출당 읽기 약 74회. 인프라 비용(Spark 일 5만 읽기)에 직결되므로 방식 변경 필요 (월 문서 목록 조회 등, firebase-security 검토)
+- C1 `getTransactionMonthKeys`가 36개월을 개별 쿼리해 호출당 읽기 약 74회(`MonthPicker`·`DateFilterSelector`와 거래 내보내기가 아직 사용, 월 키만 `console.log`로 남음). 인프라 비용(Spark 일 5만 읽기)에 직결되므로 방식 변경 필요 (월 문서 목록 조회 등, firebase-security 검토)
+- C2 거래 쓰기 한 번에 검색 기간 전체를 다시 읽는 비용이 남아 있다. PR-12에서 월 단위로 줄이는 것을 검토
 - E1 자산 내보내기 로그 시트 출력 또는 옵션/파일명 정리
 - E2 import 검증 모드 분리 (운영: 카테고리·결제수단 엄격 검증 / 마이그레이션: 선택적 완화)
 - E3 export CSV 옵션 추가
 
 ### 3. 구조·품질
 
-- 모노레포 전환: `docs/specs/monorepo-migration.md` 단계 진행. 0단계 선행 조건(테스트, 기존 오류 정리)은 충족. 1단계 시작 전 `src/` 동결(약 하루) CEO 결정 필요
-- e2e 테스트, 핵심 사용자 플로우
+- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-9 진행, PR-10 카테고리, PR-11 데이터 관리, PR-12 정리)
+- e2e 테스트, 핵심 사용자 플로우, UI 컴포넌트 테스트
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
 
 ### 4. UX 리뉴얼
 
-- UX-0 메인 색 코발트 블루(#2954D4) 반영 — 2026-12-15 CEO 확정. `tailwind.config.js`, `src/index.css`를 디자인 시스템 토큰대로 변경 (frontend). 미결정: PWA `theme_color`와 앱 아이콘도 바꿀지
-- 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템: `docs/design/design-system.*` (메인 색 확정, 나머지 결정은 아래 목록)
+- 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템: `docs/design/design-system.*`. 구현은 `docs/specs/stage3-redesign.md` PR 순서대로 진행 중
+- 3단계에서 남은 화면: PR-9 가계부·멤버·초대, PR-10 카테고리, PR-11 데이터 관리(모바일 카테고리 가져오기 진입점 포함), PR-12 정리(옛 화면, `ui-desktop` 임시 공유 제거)
+- 새 셸 안에 옛 화면(가계부·멤버·초대·카테고리·데이터 관리)이 섞여 있고 `alert()`·`confirm()`이 49건(12개 파일) 남아 있다. PR-9~11에서 교체
+- 3단계 완료 후 운영 배포 전: qa 점검(실화면 390px·1280px 라이트·다크, 권한별), 읽기 수 비교
+- 알림(예산·멤버 활동)은 설정에서 "준비 중" 상태. 분석·광고는 수집하지 않음(광고 네트워크 선택 후 재검토)
 
 ### CEO 결정 대기
 
 페이지 디자인 관련 결정(메인 색·아이콘, 하단 탭, 스와이프 등 21건)은 2026-12-15에 확정해 `docs/design/page-inventory.md` 6절에 기록했다.
 
+- D5 가계부·계정 삭제 방식 (클라이언트 batch / Functions `recursiveDelete`, Blaze 필요). 결정 전까지 삭제 UI는 연결하지 않는다
 - 서비스 대상 지역(한국만 / EU 포함): 동의 배너 수준과 광고 네트워크 선택 → growth 광고 준비
-- ADR 0003 키 관리 방식 승인
-- D5 가계부 삭제 시 하위 문서 정리 방식 (클라이언트 batch / Functions, Blaze 필요)
+- ADR 0003 키 관리 방식 승인 (제안 상태)
+- 링크 초대·멤버 본인 탈퇴를 할지
 - `scripts/migragtion` 폴더명 정정
-- develop push 시점
+
+결정 완료(대기 아님): 운영 배포는 3단계 전체(PR-12) 완료 후 한 번(`docs/specs/stage3-redesign.md` 8절 결정 1), 1단계 `src/` 동결과 모노레포 전환, 초대는 owner만, 가계부 이름 50자·설명 200자(PR-9).
 
 ## 9. 비기능 요구
 
