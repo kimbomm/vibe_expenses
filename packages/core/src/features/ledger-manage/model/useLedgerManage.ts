@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { useLedgerStore } from '../../../entities/ledger/model/store'
 import { useAuthStore } from '../../../entities/user/model/store'
 import { failure, type ActionResult } from '../../../lib/actionResult'
+import { shouldRetryFetch } from '../../../lib/fetchRetry'
 import type { Ledger, MemberRole } from '../../../types'
 import {
   buildLedgerInput,
@@ -30,7 +31,10 @@ export interface LedgerListItem {
 export interface UseLedgerManageResult {
   items: LedgerListItem[]
   loading: boolean
+  /** 목록 조회 실패 문구(없으면 null). 만들기·수정 실패와는 별개 */
   error: string | null
+  /** 실패한 목록 조회를 1회 다시 한다. 오류가 없거나 조회 중이면 아무것도 하지 않는다 */
+  retry: () => Promise<void>
   /** 이름 필수·설명 선택 검사. 화면이 칸 아래 문구로 쓴다 */
   validate: (values: LedgerFormValues) => LedgerFormErrors
   /** 만들기. 성공하면 새 가계부를 lastLedgerId로 기억해 전환하고 id를 돌려준다(화면이 홈으로 이동) */
@@ -49,7 +53,7 @@ export function useLedgerManage(currentLedgerId?: string): UseLedgerManageResult
   const user = useAuthStore((s) => s.user)
   const ledgers = useLedgerStore((s) => s.ledgers)
   const loading = useLedgerStore((s) => s.loading)
-  const error = useLedgerStore((s) => s.error)
+  const error = useLedgerStore((s) => s.fetchError)
   const lastFetched = useLedgerStore((s) => s.lastFetched)
   const fetchLedgers = useLedgerStore((s) => s.fetchLedgers)
   const addLedger = useLedgerStore((s) => s.addLedger)
@@ -60,6 +64,10 @@ export function useLedgerManage(currentLedgerId?: string): UseLedgerManageResult
   useEffect(() => {
     if (userId && lastFetched === null) fetchLedgers(userId)
   }, [userId, lastFetched, fetchLedgers])
+
+  const retry = useCallback(async () => {
+    if (userId && shouldRetryFetch(error, loading)) await fetchLedgers(userId)
+  }, [userId, error, loading, fetchLedgers])
 
   const items = useMemo<LedgerListItem[]>(() => {
     const currentId = currentLedgerId ?? localStorage.getItem(LAST_LEDGER_KEY)
@@ -117,5 +125,5 @@ export function useLedgerManage(currentLedgerId?: string): UseLedgerManageResult
     [userId, updateLedgerInStore]
   )
 
-  return { items, loading, error, validate: validateLedgerForm, createLedger, updateLedger }
+  return { items, loading, error, retry, validate: validateLedgerForm, createLedger, updateLedger }
 }
