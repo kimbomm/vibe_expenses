@@ -151,7 +151,9 @@ export function TrendCard({ points, failed, onRetry, notice }: TrendCardProps) {
               ))}
             </tbody>
           </table>
-          {notice ? <p className="mt-2 text-caption text-muted-foreground">{notice}</p> : null}
+          {notice ? (
+            <p className="mt-2 text-caption text-muted-foreground">앞선 달 · {notice}</p>
+          ) : null}
         </div>
       )}
     </StatsCard>
