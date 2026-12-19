@@ -29,6 +29,8 @@ export function MembersPageDesktop() {
     pendingInvitations,
     usage,
     loading,
+    pendingError,
+    retryPending,
     isOwner,
     canInvite,
     checkEmail,
@@ -114,7 +116,10 @@ export function MembersPageDesktop() {
 
   const memberCount = members.length
   const pendingCount = pendingInvitations.length
-  const aloneAsOwner = memberCount <= 1 && pendingCount === 0 && !(isOwner && loading)
+  // 조회에 실패했는데 빈 목록처럼 보이지 않게 오류와 [다시 시도]를 보인다
+  const pendingFailed = isOwner && !!pendingError && pendingCount === 0
+  const aloneAsOwner =
+    memberCount <= 1 && pendingCount === 0 && !(isOwner && loading) && !pendingFailed
 
   return (
     <div className="space-y-4">
@@ -150,6 +155,15 @@ export function MembersPageDesktop() {
           onCancelInvitation={handleCancel}
         />
       </div>
+
+      {pendingFailed ? (
+        <div role="alert" className="rounded-xl border bg-card p-4">
+          <p className="text-body-d font-medium text-expense">대기 중인 초대를 불러오지 못했어요</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => void retryPending()}>
+            다시 시도
+          </Button>
+        </div>
+      ) : null}
 
       {aloneAsOwner ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-8 text-center">

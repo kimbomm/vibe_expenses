@@ -21,7 +21,7 @@ const STATUS_LABELS: Record<Invitation['status'], string> = {
  */
 export function InvitationsPageDesktop() {
   const navigate = useNavigate()
-  const { pending, past, loading, refresh, accept, reject } = useReceivedInvitations()
+  const { pending, past, loading, error, retry, refresh, accept, reject } = useReceivedInvitations()
   const [busyId, setBusyId] = useState<string | null>(null)
   const [acceptError, setAcceptError] = useState<string | null>(null)
 
@@ -63,7 +63,14 @@ export function InvitationsPageDesktop() {
         </div>
       ) : null}
 
-      {loading && pending.length === 0 && past.length === 0 ? (
+      {error && pending.length === 0 && past.length === 0 ? (
+        <div role="alert" className="rounded-xl border bg-card p-4">
+          <p className="text-body-d font-medium text-expense">초대를 불러오지 못했어요</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => void retry()}>
+            다시 시도
+          </Button>
+        </div>
+      ) : loading && pending.length === 0 && past.length === 0 ? (
         <div aria-busy="true" aria-label="받은 초대를 불러오는 중" className="space-y-3">
           {[0, 1].map((i) => (
             <div key={i} className="h-24 animate-pulse rounded-xl bg-secondary" />
