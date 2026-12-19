@@ -132,7 +132,7 @@ export function TransactionExportSheet({ ledgerId, onClose }: Props) {
         </div>
         {period.kind === 'all' ? (
           <p className="mt-3 text-body-d text-muted-foreground">
-            {formatMonthKey(flow.allStartKey)}부터
+            {formatMonthKey(flow.allStartKey)}부터 내보내요. 더 이전 거래는 직접 선택을 써 주세요
           </p>
         ) : null}
         {period.kind === 'custom' ? (

@@ -56,7 +56,9 @@ export default function ExportTransactionModal({ onOpenChange, ledgerId }: Props
           ))}
         </div>
         {period.kind === 'all' ? (
-          <p className="text-body-d text-muted-foreground">{monthLabel(flow.allStartKey)}부터</p>
+          <p className="text-body-d text-muted-foreground">
+            {monthLabel(flow.allStartKey)}부터 내보내요. 더 이전 거래는 직접 선택을 써 주세요
+          </p>
         ) : null}
         {period.kind === 'custom' ? (
           <div>
