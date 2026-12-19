@@ -47,7 +47,7 @@ export function SettingsPageMobile() {
   const { mode, setMode } = useThemeMode()
   const { canInstall, isInstalled, isIOS, promptInstall } = useInstallPrompt()
   const { currentLedgerId } = useCurrentLedger()
-  const { isOwner, canEdit } = useLedgerPermission(currentLedgerId ?? undefined)
+  const { canEdit } = useLedgerPermission(currentLedgerId ?? undefined)
   const [sheet, setSheet] = useState<SheetKey>(null)
   const [signingOut, setSigningOut] = useState(false)
   const close = () => setSheet(null)
@@ -115,14 +115,12 @@ export function SettingsPageMobile() {
 
       {currentLedgerId ? (
         <SettingsSection title="현재 가계부">
-          {isOwner ? (
-            <SettingsRow
-              kind="link"
-              icon={<BookOpen className="h-5 w-5" aria-hidden="true" />}
-              label="가계부 관리"
-              onClick={() => navigate(ROUTES.ledgers())}
-            />
-          ) : null}
+          <SettingsRow
+            kind="link"
+            icon={<BookOpen className="h-5 w-5" aria-hidden="true" />}
+            label="가계부 관리"
+            onClick={() => navigate(ROUTES.ledgers())}
+          />
           <SettingsRow
             kind="link"
             icon={<Users className="h-5 w-5" aria-hidden="true" />}

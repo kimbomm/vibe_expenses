@@ -34,9 +34,6 @@ const NotFoundPageMobile = lazy(() =>
 const LedgersPageMobile = lazy(() =>
   import('./pages/ledgers/LedgersPage.mobile').then((m) => ({ default: m.LedgersPageMobile }))
 )
-const LedgerFormPageMobile = lazy(() =>
-  import('./pages/ledgers/LedgerFormPage.mobile').then((m) => ({ default: m.LedgerFormPageMobile }))
-)
 const DashboardPageMobile = lazy(() =>
   import('./pages/dashboard/DashboardPage.mobile').then((m) => ({ default: m.DashboardPageMobile }))
 )
@@ -120,14 +117,15 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
       <LedgersPageMobile />
     </Suspense>
   ),
+  // 옛 입력 화면 주소: 가계부 목록을 보이면서 만들기·수정 시트를 연다
   ledgerNew: (
     <Suspense fallback={<ScreenLoading />}>
-      <LedgerFormPageMobile />
+      <LedgersPageMobile mode="new" />
     </Suspense>
   ),
   ledgerEdit: (
     <Suspense fallback={<ScreenLoading />}>
-      <LedgerFormPageMobile />
+      <LedgersPageMobile mode="edit" />
     </Suspense>
   ),
   dashboard: (
