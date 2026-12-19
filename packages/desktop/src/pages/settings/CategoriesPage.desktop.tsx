@@ -246,7 +246,7 @@ export function CategoriesPageDesktop() {
                         key={s.name}
                         name={s.name}
                         color={s.color}
-                        canEdit={canEdit && !current.locked}
+                        canEdit={canEdit}
                         disabled={saving}
                         validate={(name) => m.validateSubName(current.name, name, s.name)}
                         onRename={async (name) => {
@@ -263,7 +263,7 @@ export function CategoriesPageDesktop() {
                   </ul>
                 )}
 
-                {canEdit && !current.locked ? (
+                {canEdit ? (
                   <>
                     <SubcategoryAddRow
                       disabled={saving}
