@@ -11,6 +11,8 @@ interface LedgerState {
   ledgers: Ledger[]
   loading: boolean
   error: string | null
+  // 목록 조회 실패 문구(추가·수정 오류와 분리). 화면의 [다시 시도]가 쓴다
+  fetchError: string | null
   lastFetched: number | null // timestamp
 
   // Actions
@@ -30,6 +32,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => {
     ledgers: [],
     loading: false,
     error: null,
+    fetchError: null,
     lastFetched: null,
 
     // 가계부 조회 (주기적 폴링)
@@ -38,14 +41,18 @@ export const useLedgerStore = create<LedgerState>((set, get) => {
       const { loading } = get()
       if (loading) return
 
-      set({ loading: true, error: null })
+      set({ loading: true, error: null, fetchError: null })
 
       try {
         const ledgers = await getLedgersByUser(userId)
         set({ ledgers, loading: false, error: null, lastFetched: Date.now() })
       } catch (error) {
         console.error('가계부 조회 실패:', error)
-        set({ loading: false, error: error instanceof Error ? error.message : '알 수 없는 오류' })
+        set({
+          loading: false,
+          error: error instanceof Error ? error.message : '알 수 없는 오류',
+          fetchError: '가계부 목록을 불러오지 못했어요',
+        })
       }
     },
 
