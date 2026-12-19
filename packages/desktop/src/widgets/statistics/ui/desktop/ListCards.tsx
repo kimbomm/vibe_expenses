@@ -1,9 +1,11 @@
 import { format } from 'date-fns'
 import { cn } from '@vibe/core/lib/utils'
-import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
-import type { Transaction } from '@vibe/core/types'
+import type {
+  StatisticsMetrics,
+  TopTransaction,
+  WeekdayStat,
+} from '@vibe/core/features/statistics/lib/summarizeStatistics'
 import { formatWon } from '../../../../shared/formatWon'
-import type { Indicators, WeekdayRow } from '../../lib/statistics'
 import { CardMessage, SkeletonBar, StatsCard } from './StatsCard'
 
 const ROWS = 5
@@ -12,8 +14,8 @@ const ROW_H = 'h-11'
 interface TopTransactionsCardProps {
   type: 'expense' | 'income'
   /** null이면 로딩 */
-  transactions: Transaction[] | null
-  onOpen: (transaction: Transaction) => void
+  transactions: TopTransaction[] | null
+  onOpen: (transaction: TopTransaction) => void
 }
 
 export function TopTransactionsCard({ type, transactions, onOpen }: TopTransactionsCardProps) {
@@ -41,7 +43,7 @@ export function TopTransactionsCard({ type, transactions, onOpen }: TopTransacti
               <button
                 type="button"
                 onClick={() => onOpen(tx)}
-                aria-label={`${index + 1}위 ${getTransactionTitle(tx)} ${formatWon(tx.amount)}, 상세 보기`}
+                aria-label={`${index + 1}위 ${tx.title} ${formatWon(tx.amount)}, 상세 보기`}
                 className={cn(
                   ROW_H,
                   'flex w-full items-center gap-3 rounded-md px-2 text-left hover:bg-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden'
@@ -51,7 +53,7 @@ export function TopTransactionsCard({ type, transactions, onOpen }: TopTransacti
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-body-d">{getTransactionTitle(tx)}</span>
+                  <span className="block truncate text-body-d">{tx.title}</span>
                   <span className="block truncate text-caption text-muted-foreground">
                     {tx.category1} · {format(tx.date, 'M월 d일')}
                   </span>
@@ -73,7 +75,7 @@ export function TopTransactionsCard({ type, transactions, onOpen }: TopTransacti
   )
 }
 
-export function WeekdayCard({ rows }: { rows: WeekdayRow[] | null }) {
+export function WeekdayCard({ rows }: { rows: WeekdayStat[] | null }) {
   const max = rows ? Math.max(...rows.map((row) => row.total), 0) : 0
   return (
     <StatsCard title="요일별 지출">
@@ -119,32 +121,41 @@ export function WeekdayCard({ rows }: { rows: WeekdayRow[] | null }) {
   )
 }
 
-export function IndicatorsCard({ indicators }: { indicators: Indicators | null }) {
-  const rows: { label: string; value: string; note?: string; income?: boolean }[] = indicators
+export function IndicatorsCard({ metrics }: { metrics: StatisticsMetrics | null }) {
+  const rows: { label: string; value: string; note?: string; income?: boolean }[] = metrics
     ? [
-        { label: '건당 평균 지출', value: formatWon(Math.round(indicators.expense.average)) },
         {
-          label: '최대 지출',
-          value: formatWon(indicators.expense.max),
-          note: indicators.expense.maxDate ? format(indicators.expense.maxDate, 'M월 d일') : '',
+          label: '건당 평균 지출',
+          value:
+            metrics.avgExpensePerTransaction === null
+              ? '-'
+              : formatWon(metrics.avgExpensePerTransaction),
         },
         {
-          label: '건당 평균 수입',
-          value: formatWon(Math.round(indicators.income.average)),
-          income: true,
+          label: '최대 지출',
+          value: metrics.topExpense ? formatWon(metrics.topExpense.amount) : '-',
+          note: metrics.topExpense ? format(metrics.topExpense.date, 'M월 d일') : undefined,
         },
         {
           label: '최대 수입',
-          value: formatWon(indicators.income.max),
-          note: indicators.income.maxDate ? format(indicators.income.maxDate, 'M월 d일') : '',
-          income: true,
+          value: metrics.topIncome ? formatWon(metrics.topIncome.amount) : '-',
+          note: metrics.topIncome ? format(metrics.topIncome.date, 'M월 d일') : undefined,
+          income: metrics.topIncome !== null,
+        },
+        {
+          label: '저축률',
+          value: metrics.savingsRate === null ? '-' : `${Math.round(metrics.savingsRate * 100)}%`,
+        },
+        {
+          label: '거래 건수',
+          value: `지출 ${metrics.expenseCount}건 · 수입 ${metrics.incomeCount}건`,
         },
       ]
     : []
   return (
     <StatsCard title="통계 지표">
       <dl className="px-5 pb-4">
-        {indicators
+        {metrics
           ? rows.map((row) => (
               <div
                 key={row.label}
@@ -159,7 +170,7 @@ export function IndicatorsCard({ indicators }: { indicators: Indicators | null }
                 </dd>
               </div>
             ))
-          : Array.from({ length: 4 }, (_, i) => (
+          : Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="flex h-9 items-center">
                 <SkeletonBar className="h-4 w-full" />
               </div>

@@ -2,14 +2,13 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Button } from '@vibe/ui-desktop/button'
 import { formatWon } from '../../../../shared/formatWon'
 import { compactWon } from '../../../../shared/compactWon'
-import type { TrendPoint } from '../../lib/statistics'
-import { trendSummary } from '../../lib/trendSummary'
+import type { TrendPoint } from '@vibe/core/features/statistics/lib/summarizeStatistics'
 import { CardMessage, SkeletonBar, StatsCard } from './StatsCard'
 
 const CHART_HEIGHT = 220
-/** 수입은 income 토큰, 지출은 primary-bright. 색만으로 구분하지 않도록 범례 글자가 함께 있다 */
+/** 수입은 income 토큰, 지출은 primary(흰 배경 6.3:1, 다크에서는 밝은 브랜드색). 색만으로 구분하지 않도록 범례 글자가 함께 있다 */
 const INCOME_FILL = 'var(--income)'
-const EXPENSE_FILL = 'var(--primary-bright)'
+const EXPENSE_FILL = 'hsl(var(--primary))'
 
 interface TrendCardProps {
   /** null이면 로딩 */
@@ -33,6 +32,21 @@ function Legend() {
       </li>
     </ul>
   )
+}
+
+/** 마지막 두 달 지출을 말로 옮긴 한 줄(차트의 텍스트 대체이자 요약) */
+function trendSummary(points: readonly TrendPoint[]): string {
+  const current = points[points.length - 1]
+  const previous = points[points.length - 2]
+  if (!current) return ''
+  if (!previous || previous.count === 0) {
+    return `${current.label} 지출은 ${formatWon(current.expense)}이에요`
+  }
+  const diff = current.expense - previous.expense
+  if (diff === 0) return `${current.label} 지출은 ${previous.label}과 같아요`
+  return `${current.label} 지출은 ${previous.label}보다 ${formatWon(Math.abs(diff))} ${
+    diff > 0 ? '많아요' : '적어요'
+  }`
 }
 
 interface TooltipProps {
@@ -129,7 +143,7 @@ export function TrendCard({ points, failed, onRetry, notice }: TrendCardProps) {
             </thead>
             <tbody>
               {points.map((point) => (
-                <tr key={point.key}>
+                <tr key={point.month}>
                   <th scope="row">{point.label}</th>
                   <td>{formatWon(point.income)}</td>
                   <td>{formatWon(point.expense)}</td>

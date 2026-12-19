@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react'
 import { Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { cn } from '@vibe/core/lib/utils'
-import type { Transaction } from '@vibe/core/types'
+import type { StatisticsData } from '@vibe/core/features/statistics/lib/summarizeStatistics'
+import {
+  assignChartColors,
+  donutKeyOf,
+  toDonutSlices,
+} from '@vibe/core/features/statistics/lib/chartColors'
 import { SegmentedControl } from '@vibe/ui-desktop/segmented-control'
 import { formatWon } from '../../../../shared/formatWon'
 import { compactWon } from '../../../../shared/compactWon'
-import { breakdownBy, donutSlices, sliceKeyOf } from '../../lib/statistics'
 import { chartBg, chartVar } from '../../lib/chartColors'
 import { CardMessage, SkeletonBar, StatsCard } from './StatsCard'
 
@@ -27,32 +31,27 @@ const DONUT_SIZE = 176
 const BODY_MIN_H = 'min-h-[216px]'
 
 interface CategoryCardProps {
-  /** 선택한 달 거래. null이면 로딩 */
-  transactions: Transaction[] | null
+  /** null이면 로딩 */
+  data: StatisticsData | null
   tab: AnalysisTab
   onTabChange: (tab: AnalysisTab) => void
   /** 지출 카테고리를 누르면 그 달·카테고리 내역을 연다 */
   onSelectCategory: (category: string) => void
 }
 
-export function CategoryCard({
-  transactions,
-  tab,
-  onTabChange,
-  onSelectCategory,
-}: CategoryCardProps) {
+export function CategoryCard({ data, tab, onTabChange, onSelectCategory }: CategoryCardProps) {
   const [hovered, setHovered] = useState<string | null>(null)
 
-  const items = useMemo(() => {
-    if (!transactions) return []
-    if (tab === 'income') return breakdownBy(transactions, 'income', (tx) => tx.category1)
-    if (tab === 'payment') {
-      return breakdownBy(transactions, 'expense', (tx) => tx.paymentMethod1?.trim() || '미지정')
-    }
-    return breakdownBy(transactions, 'expense', (tx) => tx.category1)
-  }, [transactions, tab])
-  const slices = useMemo(() => donutSlices(items), [items])
-  const total = items.reduce((sum, item) => sum + item.amount, 0)
+  const breakdown = data
+    ? tab === 'income'
+      ? data.incomeCategories
+      : tab === 'payment'
+        ? data.paymentMethods
+        : data.expenseCategories
+    : null
+  const items = useMemo(() => assignChartColors(breakdown?.slices ?? []), [breakdown])
+  const slices = useMemo(() => toDonutSlices(items), [items])
+  const total = breakdown?.total ?? 0
   // 내역 필터는 지출 카테고리만 받는다(수입·결제수단 행은 누를 수 없다)
   const clickable = tab === 'expense'
 
@@ -75,7 +74,7 @@ export function CategoryCard({
         />
       }
     >
-      {transactions === null ? (
+      {data === null ? (
         <div className={cn('flex items-center gap-5 px-5 pb-5', BODY_MIN_H)} aria-busy="true">
           <SkeletonBar className="h-44 w-44 shrink-0 rounded-full" />
           <div className="space-y-3 flex-1">
@@ -138,7 +137,7 @@ export function CategoryCard({
               </colgroup>
               <tbody>
                 {items.map((item) => {
-                  const key = sliceKeyOf(items, item.name)
+                  const key = donutKeyOf(items, item.name)
                   const label = (
                     <>
                       <i

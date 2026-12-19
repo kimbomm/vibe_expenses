@@ -1,6 +1,10 @@
 import { cn } from '@vibe/core/lib/utils'
 import { formatSignedWon, formatWon } from '../../../../shared/formatWon'
-import { changeRate, dailyAverage, describeChange, type MonthTotals } from '../../lib/statistics'
+import {
+  compare,
+  describeExpenseComparison,
+  type StatisticsData,
+} from '@vibe/core/features/statistics/lib/summarizeStatistics'
 import { SkeletonBar } from './StatsCard'
 
 const CARD = 'rounded-xl border bg-card p-5 text-card-foreground'
@@ -10,11 +14,7 @@ const SUB = 'mt-2 h-5 truncate text-caption leading-5 text-muted-foreground'
 
 interface SummaryCardsProps {
   /** null이면 로딩 */
-  totals: MonthTotals | null
-  /** 전월 합계. 아직 못 읽었으면 null(비교 문구를 비운다) */
-  prevTotals: MonthTotals | null
-  month: string
-  now: Date
+  data: StatisticsData | null
 }
 
 function Skeleton() {
@@ -26,22 +26,28 @@ function Skeleton() {
   )
 }
 
-export function SummaryCards({ totals, prevTotals, month, now }: SummaryCardsProps) {
-  const compare = (current: number, previous: number | undefined) =>
-    previous === undefined ? ' ' : describeChange(changeRate(current, previous))
-  const savingRate =
-    totals && totals.income > 0 ? Math.round((totals.net / totals.income) * 100) : null
+/** 전월 합계를 아직 못 읽었으면 빈 줄(높이 유지), 전월이 0이면 "전월 기록 없음" */
+function compareText(current: number, previous: number | undefined) {
+  if (previous === undefined) return '\u00a0'
+  return describeExpenseComparison(compare(current, previous)) ?? '전월 기록 없음'
+}
+
+export function SummaryCards({ data }: SummaryCardsProps) {
+  const totals = data?.totals ?? null
+  const prev = data?.previousTotals
+  const rate = data?.metrics.savingsRate ?? null
+  const perDay = data?.metrics.avgExpensePerDay ?? null
 
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
       <div className={CARD}>
         <div className={LABEL}>수입</div>
-        {totals ? (
+        {data && totals ? (
           <>
             <div className={cn(AMOUNT, 'text-income')}>
               {totals.income > 0 ? formatWon(totals.income, '+') : formatWon(0)}
             </div>
-            <div className={SUB}>{compare(totals.income, prevTotals?.income)}</div>
+            <div className={SUB}>{compareText(totals.income, prev?.income)}</div>
           </>
         ) : (
           <Skeleton />
@@ -50,12 +56,12 @@ export function SummaryCards({ totals, prevTotals, month, now }: SummaryCardsPro
 
       <div className={CARD}>
         <div className={LABEL}>지출</div>
-        {totals ? (
+        {data && totals ? (
           <>
             <div className={AMOUNT}>
               {totals.expense > 0 ? formatWon(totals.expense, '−') : formatWon(0)}
             </div>
-            <div className={SUB}>{compare(totals.expense, prevTotals?.expense)}</div>
+            <div className={SUB}>{compareText(totals.expense, prev?.expense)}</div>
           </>
         ) : (
           <Skeleton />
@@ -71,11 +77,11 @@ export function SummaryCards({ totals, prevTotals, month, now }: SummaryCardsPro
               {formatSignedWon(totals.net)}
             </div>
             <div className={SUB}>
-              {savingRate === null
+              {rate === null
                 ? '수입 − 지출'
-                : savingRate < 0
+                : rate < 0
                   ? '수입보다 더 썼어요'
-                  : `저축률 ${savingRate}%`}
+                  : `저축률 ${Math.round(rate * 100)}%`}
             </div>
           </>
         ) : (
@@ -89,7 +95,7 @@ export function SummaryCards({ totals, prevTotals, month, now }: SummaryCardsPro
           <>
             <div className={AMOUNT}>{totals.count}건</div>
             <div className={SUB}>
-              하루 평균 지출 {formatWon(Math.round(dailyAverage(totals.expense, month, now)))}
+              {perDay === null ? '\u00a0' : `하루 평균 지출 ${formatWon(perDay)}`}
             </div>
           </>
         ) : (

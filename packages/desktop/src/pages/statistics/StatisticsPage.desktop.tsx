@@ -1,22 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Info, Plus } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { ROUTES } from '@vibe/core/config/routes'
 import type { TransactionsRouteState } from '@vibe/core/config/transactionsRouteState'
-import { unreadableAmountNotice } from '@vibe/core/lib/utils'
-import type { Transaction } from '@vibe/core/types'
+import { useStatistics } from '@vibe/core/features/statistics/model/useStatistics'
+import {
+  shiftMonthKey,
+  toMonthKey,
+  type TopTransaction,
+} from '@vibe/core/features/statistics/lib/summarizeStatistics'
+import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
 import { openTransactionDrawer } from '../../features/transaction-create/model/transactionDrawerStore'
 import { openTransactionDetail } from '../../features/transaction-detail/model/transactionDetailStore'
-import {
-  expenseByWeekday,
-  indicatorsOf,
-  monthKeyOf,
-  shiftMonthKey,
-  topTransactions,
-} from '../../widgets/statistics/lib/statistics'
-import { useStatisticsMonths } from '../../widgets/statistics/model/useStatisticsMonths'
 import { CategoryCard, type AnalysisTab } from '../../widgets/statistics/ui/desktop/CategoryCard'
 import {
   IndicatorsCard,
@@ -28,7 +25,7 @@ import { TrendCard } from '../../widgets/statistics/ui/desktop/TrendCard'
 
 /** 저장한 거래의 달로 옮기되 이번 달을 넘지 않는다 */
 function clampMonth(date: Date, thisMonth: string): string {
-  const key = monthKeyOf(date)
+  const key = toMonthKey(date.getFullYear(), date.getMonth() + 1)
   return key > thisMonth ? thisMonth : key
 }
 
@@ -37,45 +34,40 @@ export function StatisticsPageDesktop() {
   const navigate = useNavigate()
   const { canEdit } = useLedgerPermission(ledgerId)
   const [now] = useState(() => new Date())
-  const thisMonth = monthKeyOf(now)
+  const thisMonth = toMonthKey(now.getFullYear(), now.getMonth() + 1)
   // 월 이동은 홈처럼 이번 달까지(이전 달은 제한 없음)
   const [month, setMonth] = useState(thisMonth)
   const [tab, setTab] = useState<AnalysisTab>('expense')
-  const data = useStatisticsMonths(ledgerId, month)
+  const stats = useStatistics(ledgerId, month)
+  const { data } = stats
 
   const [yearNum, monthNum] = month.split('-').map(Number)
   const isCurrentMonth = month === thisMonth
 
-  const loading = data.status === 'loading'
-  const failed = data.status === 'error'
-  const ready = data.status === 'ready'
+  const failed = stats.status === 'error'
+  const ready = stats.status === 'ready' && data !== null
   const empty = ready && data.totals.count === 0
-
   const topType = tab === 'income' ? 'income' : 'expense'
-  const top = useMemo(
-    () => topTransactions(data.transactions, topType, 5),
-    [data.transactions, topType]
-  )
-  const weekday = useMemo(() => expenseByWeekday(data.transactions), [data.transactions])
-  const indicators = useMemo(() => indicatorsOf(data.transactions), [data.transactions])
 
   if (!ledgerId) return <Navigate to={ROUTES.ledgers()} replace />
-
-  const unreadableNotice = ready ? unreadableAmountNotice(data.totals.unreadableCount) : null
-  const trendNotice =
-    data.trendStatus === 'ready' ? unreadableAmountNotice(data.trendOnlyUnreadable) : null
 
   // 라우터 state에는 카테고리 이름과 월만 담는다(금액·내역 등 복호화한 값은 넣지 않는다)
   const openCategory = (category: string) =>
     navigate(ROUTES.transactions({ ledgerId }), {
       state: { category, month } satisfies TransactionsRouteState,
     })
-  const openDetail = (transaction: Transaction) =>
+  // Top 5는 요약만 들고 있으므로 상세 드로어에는 스토어의 실제 거래를 찾아 넘긴다
+  const openDetail = (top: TopTransaction) => {
+    const transaction = useTransactionStore
+      .getState()
+      .transactions[ledgerId]?.find((tx) => tx.id === top.id)
+    if (!transaction) return
     openTransactionDetail({
       ledgerId,
       transaction,
       onSaved: (date) => setMonth(clampMonth(date, thisMonth)),
     })
+  }
   const openAdd = () =>
     openTransactionDrawer({
       ledgerId,
@@ -116,25 +108,20 @@ export function StatisticsPageDesktop() {
           className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3"
         >
           <span className="text-body-d">이 달 거래를 불러오지 못했어요</span>
-          <Button size="sm" variant="outline" onClick={data.retry}>
+          <Button size="sm" variant="outline" onClick={stats.retry}>
             다시 시도
           </Button>
         </div>
       ) : null}
 
-      {unreadableNotice ? (
+      {ready && data.unreadableNotice ? (
         <p role="status" className="flex items-center gap-2 text-caption text-muted-foreground">
           <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {unreadableNotice}
+          {data.unreadableNotice}
         </p>
       ) : null}
 
-      <SummaryCards
-        totals={ready ? data.totals : null}
-        prevTotals={data.prevTotals}
-        month={month}
-        now={now}
-      />
+      <SummaryCards data={ready ? data : null} />
 
       {empty ? (
         <section
@@ -154,29 +141,31 @@ export function StatisticsPageDesktop() {
       ) : failed ? null : (
         <>
           <TrendCard
-            points={data.trendStatus === 'ready' && !loading ? data.trend : null}
-            failed={data.trendStatus === 'error'}
-            onRetry={data.retry}
-            notice={trendNotice}
+            points={ready && stats.trendStatus === 'ready' ? data.trend : null}
+            failed={stats.trendStatus === 'error'}
+            onRetry={stats.retry}
+            notice={stats.trendStatus === 'ready' && data ? data.trendUnreadableNotice : null}
           />
 
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
             <CategoryCard
-              transactions={ready ? data.transactions : null}
+              data={ready ? data : null}
               tab={tab}
               onTabChange={setTab}
               onSelectCategory={openCategory}
             />
             <TopTransactionsCard
               type={topType}
-              transactions={ready ? top : null}
+              transactions={
+                ready ? (topType === 'income' ? data.topIncomes : data.topExpenses) : null
+              }
               onOpen={openDetail}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <WeekdayCard rows={ready ? weekday : null} />
-            <IndicatorsCard indicators={ready ? indicators : null} />
+            <WeekdayCard rows={ready ? data.weekdays : null} />
+            <IndicatorsCard metrics={ready ? data.metrics : null} />
           </div>
         </>
       )}
