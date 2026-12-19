@@ -150,14 +150,15 @@ export function useTransactionImport(ledgerId: string): UseTransactionImport {
             if (runId === runIdRef.current) setProgress({ added, total })
           },
         })
-        nextIndexRef.current = outcome.nextIndex
         if (runId !== runIdRef.current) return // 닫힘: 추가된 건은 남고 화면은 이미 초기화됨
+        nextIndexRef.current = outcome.nextIndex
         if (outcome.error) dispatch({ type: 'apply-failed', message: APPLY_ERROR })
         else dispatch({ type: 'apply-succeeded' })
       } catch {
         if (runId === runIdRef.current) dispatch({ type: 'apply-failed', message: APPLY_ERROR })
       } finally {
-        applyingRef.current = false
+        // 닫힌 뒤 늦게 끝난 실행이 새 실행의 플래그를 풀지 않게 한다
+        if (runId === runIdRef.current) applyingRef.current = false
       }
     },
     [ledgerId]

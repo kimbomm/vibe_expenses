@@ -13,11 +13,12 @@ export interface ExportPeriod {
   endKey?: string
 }
 
-export type ExportRangeError = 'range-incomplete' | 'range-reversed'
+export type ExportRangeError = 'range-incomplete' | 'range-reversed' | 'range-future'
 
 export const EXPORT_RANGE_MESSAGES: Record<ExportRangeError, string> = {
   'range-incomplete': '시작월과 끝월을 골라 주세요',
   'range-reversed': '시작월이 끝월보다 늦어요',
+  'range-future': '시작월이 이번 달보다 늦어요',
 }
 
 export type ExportRangeResult =
@@ -103,9 +104,9 @@ export function resolveExportRange(
         return { ok: false, error: 'range-incomplete' }
       }
       if (period.startKey > period.endKey) return { ok: false, error: 'range-reversed' }
+      if (period.startKey > currentKey) return { ok: false, error: 'range-future' }
       startKey = period.startKey
       endKey = period.endKey > currentKey ? currentKey : period.endKey
-      if (startKey > endKey) startKey = endKey
       break
     }
   }

@@ -76,6 +76,9 @@ describe('내보내기 기간 → 월 목록', () => {
       ctx
     )
     expect(clamped.ok && clamped.monthKeys).toEqual(['2026-11', '2026-12'])
+    expect(
+      resolveExportRange({ kind: 'custom', startKey: '2027-01', endKey: '2027-03' }, ctx)
+    ).toEqual({ ok: false, error: 'range-future' })
   })
 
   it('전체 시작 월: 가계부 생성 월과 캐시된 가장 이른 거래 중 이른 쪽, 둘 다 없으면 이번 달', () => {
