@@ -13,7 +13,7 @@ import type { CategoryType } from '@vibe/core/types'
 import { CategoryNameDialog } from '../../features/category-manage/ui/desktop/CategoryNameDialog'
 import { SubcategoryAddRow } from '../../features/category-manage/ui/desktop/SubcategoryAddRow'
 import { SubcategoryRow } from '../../features/category-manage/ui/desktop/SubcategoryRow'
-import { ImportCategoryModalDesktop as ImportCategoryModal } from '../../features/category-import/ui/desktop/ImportCategoryModalDesktop'
+import { ImportCategoryModal } from '../../features/data-manage/ui/desktop/DataModals'
 
 const TYPE_OPTIONS = CATEGORY_TYPE_OPTIONS.map((o) => ({ value: o.type, label: o.label }))
 const RENAME_NOTICE = '이름을 바꾸거나 지워도 이미 기록한 거래의 카테고리는 바뀌지 않아요'

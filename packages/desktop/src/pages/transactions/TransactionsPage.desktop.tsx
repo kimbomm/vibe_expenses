@@ -46,8 +46,10 @@ import {
   type TransactionDrawerRequest,
 } from '../../features/transaction-create/model/transactionDrawerStore'
 import { openTransactionDetail } from '../../features/transaction-detail/model/transactionDetailStore'
-import { ImportTransactionModalDesktop as ImportTransactionModal } from '../../features/transaction-import/ui/desktop/ImportTransactionModalDesktop'
-import { ExportTransactionModalDesktop as ExportTransactionModal } from '../../features/transaction-export/ui/desktop/ExportTransactionModalDesktop'
+import {
+  ExportTransactionModal,
+  ImportTransactionModal,
+} from '../../features/data-manage/ui/desktop/DataModals'
 import { CalendarViewDesktop as CalendarView } from '../../widgets/transaction-calendar/ui/CalendarView.desktop'
 import {
   TransactionTable,
