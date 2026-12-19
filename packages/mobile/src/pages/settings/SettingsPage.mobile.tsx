@@ -1,125 +1,221 @@
-import { Link } from 'react-router-dom'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@vibe/ui-desktop/card'
-import { Button } from '@vibe/ui-desktop/button'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Bell,
+  BookOpen,
+  Database,
+  Download,
+  LogOut,
+  Mail,
+  Moon,
+  Shield,
+  Tag,
+  Trash2,
+  Users,
+} from 'lucide-react'
+import { Avatar } from '@vibe/ui-mobile/Avatar'
+import { ConfirmSheet } from '@vibe/ui-mobile/ConfirmSheet'
+import { SettingsRow } from '@vibe/ui-mobile/SettingsRow'
+import { SettingsSection } from '@vibe/ui-mobile/SettingsSection'
+import { showToast } from '@vibe/ui-mobile/showToast'
+import { LOGIN_PATH } from '@vibe/core/config/routePaths'
+import { ROUTES } from '@vibe/core/config/routes'
 import { useAuthStore } from '@vibe/core/entities/user/model/store'
-import { useInvitationStore } from '@vibe/core/entities/invitation/model/store'
-import { formatDateString } from '@vibe/core/lib/utils'
-import { User, Mail, ChevronRight } from 'lucide-react'
+import { useInstallPrompt } from '@vibe/core/hooks/useInstallPrompt'
+import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
+import { usePendingInvitationCount } from '@vibe/core/hooks/usePendingInvitationCount'
+import { useThemeMode } from '@vibe/core/hooks/useThemeMode'
+import { useCurrentLedger } from '../../widgets/layout/main-layout/model/useCurrentLedger'
+import {
+  InstallSheet,
+  NotificationSheet,
+  PrivacySheet,
+  ThemeSheet,
+} from '../../features/settings/ui/mobile/SettingsSheets'
 
+import { THEME_LABEL } from '../../features/settings/ui/mobile/themeLabel'
+
+type SheetKey = 'theme' | 'notification' | 'install' | 'privacy' | 'deleteAccount' | null
+
+/** 설정 허브(모바일). 쌓이는 화면이라 앱 바(뒤로)는 셸이 그린다 */
 export function SettingsPageMobile() {
-  const { user } = useAuthStore()
-  const { pendingCount } = useInvitationStore()
+  const navigate = useNavigate()
+  const user = useAuthStore((state) => state.user)
+  const loading = useAuthStore((state) => state.loading)
+  const signOut = useAuthStore((state) => state.signOut)
+  const pendingCount = usePendingInvitationCount()
+  const { mode, setMode } = useThemeMode()
+  const { canInstall, isInstalled, isIOS, promptInstall } = useInstallPrompt()
+  const { currentLedgerId } = useCurrentLedger()
+  const { isOwner, canEdit } = useLedgerPermission(currentLedgerId ?? undefined)
+  const [sheet, setSheet] = useState<SheetKey>(null)
+  const [signingOut, setSigningOut] = useState(false)
+  const close = () => setSheet(null)
+
+  const handleLogout = async () => {
+    if (signingOut) return
+    setSigningOut(true)
+    try {
+      await signOut()
+      navigate(LOGIN_PATH, { replace: true })
+    } catch {
+      showToast('로그아웃하지 못했어요. 다시 시도해 주세요.')
+      setSigningOut(false)
+    }
+  }
+
+  const handleInstall = async () => {
+    const result = await promptInstall()
+    if (result === 'accepted') {
+      showToast('앱을 설치하고 있어요.')
+      close()
+    } else if (result === 'unavailable') {
+      showToast('지금은 설치 안내를 띄울 수 없어요.')
+    }
+  }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">설정</h1>
-        <p className="mt-1 text-muted-foreground">계정 및 앱 설정</p>
-      </div>
-
-      {/* 받은 초대 */}
-      <Link to="/invitations">
-        <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-          <CardContent className="flex items-center justify-between p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                <Mail className="h-5 w-5 text-primary-ink" />
-              </div>
-              <div>
-                <h4 className="font-medium">받은 초대</h4>
-                <p className="text-sm text-muted-foreground">
-                  다른 가계부에서 보낸 초대를 확인하세요
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {pendingCount > 0 && (
-                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground">
-                  {pendingCount}
-                </span>
-              )}
-              <ChevronRight className="h-5 w-5 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-      </Link>
-
-      {/* 프로필 */}
-      <Card>
-        <CardHeader>
-          <CardTitle>프로필</CardTitle>
-          <CardDescription>계정 정보를 확인하세요</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            {user?.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={user.displayName || '프로필'}
-                className="h-16 w-16 rounded-full"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none'
-                  e.currentTarget.nextElementSibling?.classList.remove('hidden')
-                }}
-              />
-            ) : null}
-            <div
-              className={`flex h-16 w-16 items-center justify-center rounded-full bg-muted ${user?.photoURL ? 'hidden' : ''}`}
-            >
-              <User className="h-8 w-8 text-muted-foreground" />
-            </div>
-            <div>
-              <h3 className="font-semibold">{user?.displayName || '사용자'}</h3>
-              <p className="text-sm text-muted-foreground">{user?.email || ''}</p>
-            </div>
+    <div className="space-y-6 pb-[env(safe-area-inset-bottom)]">
+      {/* 프로필. 사용자 정보를 기다리는 동안 이니셜 아바타와 스켈레톤 */}
+      <section
+        aria-label="프로필"
+        aria-busy={loading && !user}
+        className="flex items-center gap-4 rounded-2xl border bg-card p-4"
+      >
+        <Avatar
+          name={user?.displayName ?? user?.email}
+          photoURL={user?.photoURL}
+          className="h-14 w-14 text-title"
+        />
+        {user ? (
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-body-m font-bold">{user.displayName || '사용자'}</p>
+            <p className="truncate text-body-d text-muted-foreground">{user.email ?? ''}</p>
           </div>
-          {user?.metadata?.creationTime && (
-            <div className="text-sm text-muted-foreground">
-              가입일: {formatDateString(new Date(user.metadata.creationTime))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 앱 설정 */}
-      <Card>
-        <CardHeader>
-          <CardTitle>앱 설정</CardTitle>
-          <CardDescription>알림 및 표시 설정</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h4 className="font-medium">다크 모드</h4>
-              <p className="text-sm text-muted-foreground">테마를 변경합니다</p>
-            </div>
-            <Button variant="outline">변경</Button>
+        ) : (
+          <div aria-hidden="true" className="space-y-2 flex-1 motion-safe:animate-pulse">
+            <div className="h-4 w-2/5 rounded-md bg-muted" />
+            <div className="h-3.5 w-3/5 rounded-md bg-muted" />
           </div>
-          <div className="flex items-center justify-between">
-            <div>
-              <h4 className="font-medium">통화 설정</h4>
-              <p className="text-sm text-muted-foreground">기본 통화: KRW</p>
-            </div>
-            <Button variant="outline">변경</Button>
-          </div>
-        </CardContent>
-      </Card>
+        )}
+      </section>
 
-      {/* 계정 관리 */}
-      <Card>
-        <CardHeader>
-          <CardTitle>계정 관리</CardTitle>
-          <CardDescription>계정 관련 작업</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <Button variant="outline" className="w-full justify-start">
-            데이터 내보내기
-          </Button>
-          <Button variant="destructive" className="w-full justify-start">
-            계정 삭제
-          </Button>
-        </CardContent>
-      </Card>
+      <SettingsSection>
+        <SettingsRow
+          kind="link"
+          icon={<Mail className="h-5 w-5" aria-hidden="true" />}
+          label="받은 초대"
+          description={
+            pendingCount > 0 ? `${pendingCount}건이 기다리고 있어요` : '새 초대가 없어요'
+          }
+          value={pendingCount > 0 ? `${pendingCount}` : undefined}
+          onClick={() => navigate(ROUTES.invitations())}
+        />
+      </SettingsSection>
+
+      {currentLedgerId ? (
+        <SettingsSection title="현재 가계부">
+          {isOwner ? (
+            <SettingsRow
+              kind="link"
+              icon={<BookOpen className="h-5 w-5" aria-hidden="true" />}
+              label="가계부 관리"
+              onClick={() => navigate(ROUTES.ledgers())}
+            />
+          ) : null}
+          <SettingsRow
+            kind="link"
+            icon={<Users className="h-5 w-5" aria-hidden="true" />}
+            label="멤버"
+            onClick={() => navigate(ROUTES.members({ ledgerId: currentLedgerId }))}
+          />
+          <SettingsRow
+            kind="link"
+            icon={<Tag className="h-5 w-5" aria-hidden="true" />}
+            label="카테고리"
+            onClick={() => navigate(ROUTES.categories({ ledgerId: currentLedgerId }))}
+          />
+          <SettingsRow
+            kind="link"
+            comingSoon
+            icon={<Database className="h-5 w-5" aria-hidden="true" />}
+            label="데이터 관리"
+            description={canEdit ? '가져오기와 내보내기' : '내보내기'}
+            onClick={() => {}}
+          />
+        </SettingsSection>
+      ) : null}
+
+      <SettingsSection title="앱">
+        <SettingsRow
+          kind="link"
+          icon={<Bell className="h-5 w-5" aria-hidden="true" />}
+          label="알림"
+          value="꺼짐"
+          onClick={() => setSheet('notification')}
+        />
+        <SettingsRow
+          kind="link"
+          icon={<Moon className="h-5 w-5" aria-hidden="true" />}
+          label="화면 모드"
+          value={THEME_LABEL[mode]}
+          onClick={() => setSheet('theme')}
+        />
+        <SettingsRow
+          kind="link"
+          icon={<Download className="h-5 w-5" aria-hidden="true" />}
+          label="앱 설치"
+          value={isInstalled ? '설치됨' : undefined}
+          onClick={() => setSheet('install')}
+        />
+        <SettingsRow
+          kind="link"
+          icon={<Shield className="h-5 w-5" aria-hidden="true" />}
+          label="개인정보·쿠키"
+          onClick={() => setSheet('privacy')}
+        />
+      </SettingsSection>
+
+      <SettingsSection title="계정">
+        <SettingsRow
+          kind="link"
+          icon={<LogOut className="h-5 w-5" aria-hidden="true" />}
+          label={signingOut ? '로그아웃하는 중…' : '로그아웃'}
+          onClick={handleLogout}
+        />
+        <SettingsRow
+          kind="danger"
+          icon={<Trash2 className="h-5 w-5" aria-hidden="true" />}
+          label="계정 삭제"
+          onClick={() => setSheet('deleteAccount')}
+        />
+      </SettingsSection>
+
+      <ThemeSheet open={sheet === 'theme'} onClose={close} mode={mode} onSelect={setMode} />
+      <NotificationSheet open={sheet === 'notification'} onClose={close} />
+      <PrivacySheet open={sheet === 'privacy'} onClose={close} />
+      <InstallSheet
+        open={sheet === 'install'}
+        onClose={close}
+        canInstall={canInstall}
+        isInstalled={isInstalled}
+        isIOS={isIOS}
+        onInstall={handleInstall}
+      />
+      <ConfirmSheet
+        open={sheet === 'deleteAccount'}
+        onClose={close}
+        // 실제 삭제는 하지 않는다(D5 대기). 의도를 확인한 뒤 준비 중이라고 정직하게 알린다
+        onConfirm={() => {
+          close()
+          showToast('계정 삭제는 아직 준비 중이에요. 데이터는 그대로 있어요.')
+        }}
+        title="계정을 삭제할까요?"
+        description="삭제하면 되돌릴 수 없어요. 이 기능은 아직 준비 중이라 지금은 아무것도 지워지지 않아요."
+        confirmLabel="삭제"
+        destructive
+        requireText="삭제"
+      />
     </div>
   )
 }
