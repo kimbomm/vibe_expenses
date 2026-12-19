@@ -89,6 +89,16 @@ describe('부채 잠금', () => {
     expect(doc()!.asset.부채).toBeDefined()
     expect(fakeDb.writes).toBe(0)
   })
+  it('부채 대분류 안의 소분류는 추가·이름 변경·삭제할 수 있다', async () => {
+    const h = useCategoryManage(L, 'asset')
+    expect((await h.addSub('부채', '전세 대출')).ok).toBe(true)
+    expect((await h.renameSub('부채', '할부', '카드 할부')).ok).toBe(true)
+    expect((await h.deleteSub('부채', '기타 부채')).ok).toBe(true)
+    expect(doc()!.asset.부채).toEqual(
+      expect.arrayContaining(['신용카드', '대출', '카드 할부', '전세 대출'])
+    )
+    expect(doc()!.asset.부채).not.toContain('기타 부채')
+  })
   it('다른 종류의 같은 이름은 잠그지 않는다', () => {
     expect(useCategoryManage(L, 'expense').getLockReason('부채')).toBeNull()
   })

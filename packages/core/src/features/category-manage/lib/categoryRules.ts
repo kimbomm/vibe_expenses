@@ -16,7 +16,7 @@ export const CATEGORY_NAME_MESSAGES = {
 } as const
 
 export const LIABILITY_LOCK_REASON =
-  '부채 카테고리는 자산 화면과 연결되어 있어 수정하거나 삭제할 수 없어요'
+  '부채 대분류는 자산 화면과 연결되어 있어 이름을 바꾸거나 삭제할 수 없어요. 소분류는 바꿀 수 있어요'
 
 export const VIEWER_DENIED_MESSAGE = '카테고리를 바꿀 권한이 없어요'
 
