@@ -5,9 +5,13 @@ import type {
   Breakdown,
   StatisticsData,
 } from '@vibe/core/features/statistics/lib/summarizeStatistics'
-import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
+import {
+  assignChartColors,
+  CHART_OTHER_KEY,
+  toDonutSlices,
+} from '@vibe/core/features/statistics/lib/chartColors'
 import { formatCompactWon, formatWon } from '../../../../shared/formatWon'
-import { DONUT_SIZE, type DonutSlice } from './chartTypes'
+import { DONUT_SIZE, type DonutSlice as DonutDrawSlice } from './chartTypes'
 
 const DonutChart = lazy(() => import('./DonutChart'))
 
@@ -24,38 +28,25 @@ const TAB_TITLE: Record<Tab, string> = {
   income: '수입',
   payment: '결제수단별 지출',
 }
-/** 색이 6개뿐이라 목록·도넛은 상위 6개까지 보이고 나머지는 "그 외"로 묶는다 */
-const MAX_ROWS = 6
-const OTHER_COLOR = 'hsl(var(--muted-foreground))'
-
 interface Row {
   name: string
   amount: number
   share: number
   color: string
-  /** 그 외 묶음은 눌러도 열 수 있는 내역이 없다 */
+  /** 기타 묶음은 눌러도 열 수 있는 내역이 없다 */
   other?: boolean
 }
 
+/** 금액 순위 상위 5개가 chart-1~5, 나머지는 "기타 N개"(chart-6). 도넛·목록이 같은 색 번호를 쓴다 */
 function toRows(breakdown: Breakdown): Row[] {
-  const head = breakdown.slices.slice(0, MAX_ROWS).map((s) => ({
-    name: s.name,
-    amount: s.amount,
-    share: s.share,
-    color: getCategoryColor(s.name).cssVar,
+  const colored = assignChartColors(breakdown.slices)
+  return toDonutSlices(colored).map((d) => ({
+    name: d.name,
+    amount: d.amount,
+    share: breakdown.total > 0 ? d.amount / breakdown.total : 0,
+    color: `var(--chart-${d.colorIndex})`,
+    other: d.key === CHART_OTHER_KEY,
   }))
-  const rest = breakdown.slices.slice(MAX_ROWS)
-  if (rest.length === 0) return head
-  return [
-    ...head,
-    {
-      name: `그 외 ${rest.length}개`,
-      amount: rest.reduce((sum, s) => sum + s.amount, 0),
-      share: rest.reduce((sum, s) => sum + s.share, 0),
-      color: OTHER_COLOR,
-      other: true,
-    },
-  ]
 }
 
 interface CategoryCardProps {
@@ -74,7 +65,11 @@ export function CategoryCard({ data, onSelectExpenseCategory }: CategoryCardProp
         ? data.incomeCategories
         : data.paymentMethods
   const rows = toRows(breakdown)
-  const slices: DonutSlice[] = rows.map((r) => ({ name: r.name, amount: r.amount, color: r.color }))
+  const slices: DonutDrawSlice[] = rows.map((r) => ({
+    name: r.name,
+    amount: r.amount,
+    color: r.color,
+  }))
   const description = describeBreakdown(TAB_TITLE[tab], breakdown)
 
   return (
