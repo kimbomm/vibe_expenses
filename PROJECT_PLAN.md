@@ -162,7 +162,7 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 3. 구조·품질
 
-- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~9 완료, 남은 것 PR-10 카테고리, PR-11 데이터 관리, PR-12 정리)
+- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~10 완료, 남은 것 PR-11 데이터 관리, PR-12 정리)
 - e2e 테스트, 핵심 사용자 플로우, UI 컴포넌트 테스트
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
@@ -170,8 +170,8 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 4. UX 리뉴얼
 
 - 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템: `docs/design/design-system.*`. 구현은 `docs/specs/stage3-redesign.md` PR 순서대로 진행 중
-- 3단계에서 남은 화면: PR-10 카테고리, PR-11 데이터 관리(모바일 카테고리 가져오기 진입점 포함), PR-12 정리(옛 화면, `ui-desktop` 임시 공유 제거)
-- 새 셸 안에 옛 화면(카테고리·데이터 관리)이 섞여 있고 `alert()`·`confirm()`이 19건(4개 파일) 남아 있다. PR-10·11에서 교체
+- 3단계에서 남은 화면: PR-11 데이터 관리(모바일 카테고리 가져오기 진입점 포함), PR-12 정리(옛 화면, `ui-desktop` 임시 공유 제거)
+- 새 셸 안에 옛 화면(데이터 관리)이 섞여 있고 `alert()`가 7건(2개 파일, import 훅) 남아 있다. PR-11에서 교체
 - 3단계 완료 후 운영 배포 전: qa 점검(실화면 390px·1280px 라이트·다크, 권한별), 읽기 수 비교
 - 알림(예산·멤버 활동)은 설정에서 "준비 중" 상태. 분석·광고는 수집하지 않음(광고 네트워크 선택 후 재검토)
 
