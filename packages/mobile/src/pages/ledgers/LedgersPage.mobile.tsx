@@ -9,8 +9,6 @@ import { ListScreen } from '@vibe/ui-mobile/ListScreen'
 import { ListSkeleton } from '@vibe/ui-mobile/ListSkeleton'
 import { showToast } from '@vibe/ui-mobile/showToast'
 import { ROUTES } from '@vibe/core/config/routes'
-import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
-import { useAuthStore } from '@vibe/core/entities/user/model/store'
 import { useLedgerManage } from '@vibe/core/features/ledger-manage/model/useLedgerManage'
 import { LedgerFormSheet } from '../../features/ledger-manage/ui/mobile/LedgerFormSheet'
 import { LEDGER_ROW_HEIGHT, LedgerRow } from '../../features/ledger-manage/ui/mobile/LedgerRow'
@@ -36,10 +34,8 @@ interface LedgersPageMobileProps {
 export function LedgersPageMobile({ mode = 'list' }: LedgersPageMobileProps) {
   const { ledgerId } = useParams<{ ledgerId?: string }>()
   const navigate = useNavigate()
-  const user = useAuthStore((state) => state.user)
-  const fetchLedgers = useLedgerStore((state) => state.fetchLedgers)
   const { currentLedgerId } = useCurrentLedger()
-  const { items, loading, error, validate, createLedger, updateLedger } = useLedgerManage(
+  const { items, loading, error, retry, validate, createLedger, updateLedger } = useLedgerManage(
     currentLedgerId ?? undefined
   )
 
@@ -62,10 +58,6 @@ export function LedgersPageMobile({ mode = 'list' }: LedgersPageMobileProps) {
     navigate(ROUTES.dashboard({ ledgerId: id }), { replace: true })
   }
 
-  const retry = () => {
-    if (user?.uid) void fetchLedgers(user.uid)
-  }
-
   const editing = sheet?.kind === 'edit' ? items.find((item) => item.id === sheet.ledgerId) : null
 
   const isEmpty = !loading && !error && items.length === 0
@@ -80,7 +72,7 @@ export function LedgersPageMobile({ mode = 'list' }: LedgersPageMobileProps) {
     <div className="-mx-4 -my-6 flex flex-1 flex-col">
       <ListScreen footer={items.length > 0 ? createButton : undefined}>
         {error && items.length === 0 ? (
-          <ErrorState title="가계부를 불러오지 못했어요" onRetry={retry} />
+          <ErrorState title="가계부를 불러오지 못했어요" onRetry={() => void retry()} />
         ) : loading && items.length === 0 ? (
           <div role="status" aria-label="불러오는 중">
             <ListSkeleton rows={3} rowHeight={LEDGER_ROW_HEIGHT} />

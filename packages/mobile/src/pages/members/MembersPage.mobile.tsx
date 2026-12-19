@@ -5,6 +5,7 @@ import { AppBar } from '@vibe/ui-mobile/AppBar'
 import { Button } from '@vibe/ui-mobile/Button'
 import { ComingSoonCard } from '@vibe/ui-mobile/ComingSoonCard'
 import { EmptyState } from '@vibe/ui-mobile/EmptyState'
+import { ErrorState } from '@vibe/ui-mobile/ErrorState'
 import { IconButton } from '@vibe/ui-mobile/IconButton'
 import { ListGroupHeader } from '@vibe/ui-mobile/ListGroupHeader'
 import { ListSkeleton } from '@vibe/ui-mobile/ListSkeleton'
@@ -41,6 +42,8 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
     pendingInvitations,
     usage,
     loading,
+    pendingError,
+    retryPending,
     isOwner,
     canInvite,
     checkEmail,
@@ -58,6 +61,8 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
   const canOpenInvite = canInvite && !usage.isFull
   // 소유자만 대기 초대를 읽을 수 있다. 처음 읽는 동안 자리를 비워 두지 않고 스켈레톤을 보인다
   const pendingLoading = isOwner && loading && pendingCount === 0
+  // 조회에 실패했는데 빈 목록처럼 보이지 않게 오류와 [다시 시도]를 보인다
+  const pendingFailed = isOwner && !!pendingError && pendingCount === 0
 
   const handleCancel = async (invitationId: string) => {
     setCancellingId(invitationId)
@@ -123,6 +128,12 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
               <ListSkeleton rows={1} rowHeight={MEMBER_ROW_HEIGHT} />
             </div>
           ) : null}
+          {pendingFailed ? (
+            <ErrorState
+              title="대기 중인 초대를 불러오지 못했어요"
+              onRetry={() => void retryPending()}
+            />
+          ) : null}
           {pendingCount > 0 ? (
             <>
               <ListGroupHeader>대기 중인 초대 {pendingCount}건</ListGroupHeader>
@@ -142,7 +153,7 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
           ) : null}
 
           <div className="space-y-3 mt-4 px-4">
-            {members.length === 1 && pendingCount === 0 && !pendingLoading ? (
+            {members.length === 1 && pendingCount === 0 && !pendingLoading && !pendingFailed ? (
               <Notice
                 title="혼자 쓰는 가계부예요"
                 actions={

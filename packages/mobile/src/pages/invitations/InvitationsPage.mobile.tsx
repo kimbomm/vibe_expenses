@@ -5,6 +5,7 @@ import { AlertCircle, Check, Mail, X } from 'lucide-react'
 import { Badge } from '@vibe/ui-mobile/Badge'
 import { Button } from '@vibe/ui-mobile/Button'
 import { EmptyState } from '@vibe/ui-mobile/EmptyState'
+import { ErrorState } from '@vibe/ui-mobile/ErrorState'
 import { ListGroupHeader } from '@vibe/ui-mobile/ListGroupHeader'
 import { ListRow } from '@vibe/ui-mobile/ListRow'
 import { ListSkeleton } from '@vibe/ui-mobile/ListSkeleton'
@@ -23,7 +24,7 @@ const LAST_LEDGER_KEY = 'lastLedgerId'
  */
 export function InvitationsPageMobile() {
   const navigate = useNavigate()
-  const { pending, past, loading, refresh, accept, reject } = useReceivedInvitations()
+  const { pending, past, loading, error, retry, refresh, accept, reject } = useReceivedInvitations()
   const [busy, setBusy] = useState<{ id: string; action: 'accept' | 'reject' } | null>(null)
   const [acceptError, setAcceptError] = useState<string | null>(null)
   // 첫 조회가 시작되기 전 한 프레임에 "초대가 없어요"가 번쩍이지 않도록 조회가 시작됐는지 본다
@@ -66,11 +67,14 @@ export function InvitationsPageMobile() {
   }
 
   const isEmpty = pending.length === 0 && past.length === 0
-  const showSkeleton = isEmpty && (loading || !started)
+  const showFetchError = isEmpty && !!error
+  const showSkeleton = isEmpty && !showFetchError && (loading || !started)
 
   return (
     <div className="-mx-4 -my-6 flex flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
-      {showSkeleton ? (
+      {showFetchError ? (
+        <ErrorState title="초대를 불러오지 못했어요" onRetry={() => void retry()} />
+      ) : showSkeleton ? (
         <div role="status" aria-label="불러오는 중">
           <ListSkeleton rows={3} rowHeight={72} />
         </div>
