@@ -118,7 +118,7 @@ app -> pages -> widgets -> features -> entities -> shared
 10. 거래 월 이동은 `writeBatch` 한 번으로 처리한다(develop, C-2). 운영에는 아직 옛 방식(`addDoc` 후 `deleteDoc`)이 배포돼 있다
 11. 가계부 삭제는 가계부 문서만 지우고 하위 문서·카테고리는 남는다(D5). 멤버 본인 탈퇴 기능이 없다. 설정의 계정 삭제는 확인 입력까지만 있고 실제로 지우지 않는다
 12. 거래·카테고리 문서의 필드 검증이 규칙에 없다
-13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~8이 develop에 머지됐고 PR-9(가계부·멤버·초대)가 진행 중이다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
+13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~9가 develop에 머지됐다(PR-9 가계부·멤버·초대, 2026-12-19). 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
 14. 가계부·멤버·초대·카테고리·데이터 관리 화면은 아직 옛 화면이고 `alert()`·`confirm()`을 쓴다. 모바일은 카테고리 가져오기 진입점이 없다(PR-11 전까지)
 
 ## 8. 우선 개선 백로그
@@ -162,7 +162,7 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 3. 구조·품질
 
-- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-9 진행, PR-10 카테고리, PR-11 데이터 관리, PR-12 정리)
+- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~9 완료, 남은 것 PR-10 카테고리, PR-11 데이터 관리, PR-12 정리)
 - e2e 테스트, 핵심 사용자 플로우, UI 컴포넌트 테스트
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
@@ -170,8 +170,8 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 4. UX 리뉴얼
 
 - 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템: `docs/design/design-system.*`. 구현은 `docs/specs/stage3-redesign.md` PR 순서대로 진행 중
-- 3단계에서 남은 화면: PR-9 가계부·멤버·초대, PR-10 카테고리, PR-11 데이터 관리(모바일 카테고리 가져오기 진입점 포함), PR-12 정리(옛 화면, `ui-desktop` 임시 공유 제거)
-- 새 셸 안에 옛 화면(가계부·멤버·초대·카테고리·데이터 관리)이 섞여 있고 `alert()`·`confirm()`이 49건(12개 파일) 남아 있다. PR-9~11에서 교체
+- 3단계에서 남은 화면: PR-10 카테고리, PR-11 데이터 관리(모바일 카테고리 가져오기 진입점 포함), PR-12 정리(옛 화면, `ui-desktop` 임시 공유 제거)
+- 새 셸 안에 옛 화면(카테고리·데이터 관리)이 섞여 있고 `alert()`·`confirm()`이 19건(4개 파일) 남아 있다. PR-10·11에서 교체
 - 3단계 완료 후 운영 배포 전: qa 점검(실화면 390px·1280px 라이트·다크, 권한별), 읽기 수 비교
 - 알림(예산·멤버 활동)은 설정에서 "준비 중" 상태. 분석·광고는 수집하지 않음(광고 네트워크 선택 후 재검토)
 
@@ -185,7 +185,7 @@ app -> pages -> widgets -> features -> entities -> shared
 - 링크 초대·멤버 본인 탈퇴를 할지
 - `scripts/migragtion` 폴더명 정정
 
-결정 완료(대기 아님): 운영 배포는 3단계 전체(PR-12) 완료 후 한 번(`docs/specs/stage3-redesign.md` 8절 결정 1), 1단계 `src/` 동결과 모노레포 전환, 초대는 owner만, 가계부 이름 50자·설명 200자(PR-9).
+결정 완료(대기 아님): 운영 배포는 3단계 전체(PR-12) 완료 후 한 번(`docs/specs/stage3-redesign.md` 8절 결정 1), 1단계 `src/` 동결과 모노레포 전환, 초대는 owner만, 가계부 이름 50자·설명 200자, 설정 "가계부 관리" 행 모두에게, 링크 초대 카드 owner에게만(PR-9).
 
 ## 9. 비기능 요구
 
