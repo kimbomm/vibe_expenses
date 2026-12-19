@@ -48,16 +48,6 @@ const TransactionEntryRedirectMobile = lazy(() =>
     default: m.TransactionEntryRedirectMobile,
   }))
 )
-const ImportTransactionPageMobile = lazy(() =>
-  import('./pages/transactions/ImportTransactionPage.mobile').then((m) => ({
-    default: m.ImportTransactionPageMobile,
-  }))
-)
-const ExportTransactionPageMobile = lazy(() =>
-  import('./pages/transactions/ExportTransactionPage.mobile').then((m) => ({
-    default: m.ExportTransactionPageMobile,
-  }))
-)
 const AssetsPageMobile = lazy(() =>
   import('./pages/assets/AssetsPage.mobile').then((m) => ({ default: m.AssetsPageMobile }))
 )
@@ -70,11 +60,6 @@ const AssetEntryRedirectMobile = lazy(() =>
 const AssetDetailPageMobile = lazy(() =>
   import('./pages/assets/AssetDetailPage.mobile').then((m) => ({
     default: m.AssetDetailPageMobile,
-  }))
-)
-const ExportAssetPageMobile = lazy(() =>
-  import('./pages/assets/ExportAssetPage.mobile').then((m) => ({
-    default: m.ExportAssetPageMobile,
   }))
 )
 const StatisticsPageMobile = lazy(() =>
@@ -90,10 +75,10 @@ const CategoriesPageMobile = lazy(() =>
     default: m.CategoriesPageMobile,
   }))
 )
-// 진입점 없음(PR-8에서 카테고리 화면 버튼 제거). PR-11 데이터 관리에서 대체한다. 옛 주소는 유지
-const ImportCategoryPageMobile = lazy(() =>
-  import('./pages/settings/ImportCategoryPage.mobile').then((m) => ({
-    default: m.ImportCategoryPageMobile,
+// 옛 가져오기·내보내기 주소는 설정 > 데이터 관리 시트로 대체됐다(주소는 PR-12까지 유지)
+const DataManageEntryRedirectMobile = lazy(() =>
+  import('./pages/settings/DataManageEntryRedirect.mobile').then((m) => ({
+    default: m.DataManageEntryRedirectMobile,
   }))
 )
 const MembersPageMobile = lazy(() =>
@@ -150,12 +135,12 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   ),
   transactionImport: (
     <Suspense fallback={<ScreenLoading />}>
-      <ImportTransactionPageMobile />
+      <DataManageEntryRedirectMobile sheet="transactionImport" />
     </Suspense>
   ),
   transactionExport: (
     <Suspense fallback={<ScreenLoading />}>
-      <ExportTransactionPageMobile />
+      <DataManageEntryRedirectMobile sheet="transactionExport" />
     </Suspense>
   ),
   assets: (
@@ -180,7 +165,7 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   ),
   assetExport: (
     <Suspense fallback={<ScreenLoading />}>
-      <ExportAssetPageMobile />
+      <DataManageEntryRedirectMobile sheet="assetExport" />
     </Suspense>
   ),
   statistics: (
@@ -200,7 +185,7 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   ),
   categoryImport: (
     <Suspense fallback={<ScreenLoading />}>
-      <ImportCategoryPageMobile />
+      <DataManageEntryRedirectMobile sheet="categoryImport" />
     </Suspense>
   ),
   members: (
