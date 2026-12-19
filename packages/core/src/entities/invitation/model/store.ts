@@ -12,6 +12,9 @@ import {
   updateMemberRole as updateMemberRoleApi,
 } from '../api/invitationApi'
 
+// 대기 초대 캐시 유효 시간(자산 캐시와 같은 10분). 지나면 화면에 들어올 때 다시 읽는다
+export const PENDING_INVITATION_CACHE_TTL_MS = 10 * 60 * 1000
+
 interface InvitationState {
   // 받은 초대 목록
   receivedInvitations: Invitation[]
@@ -26,6 +29,10 @@ interface InvitationState {
   // 조회 실패 문구(액션 오류와 분리). 화면의 [다시 시도]가 쓴다
   receivedFetchError: string | null
   pendingFetchErrors: Record<string, string | null>
+  // 대기 초대 마지막 조회 성공 시각(ms). 캐시 만료 판단용
+  pendingFetchedAt: Record<string, number>
+  // 대기 초대 조회 중인 가계부(권한 변경·내보내기 등 다른 로딩과 분리)
+  pendingFetching: Record<string, boolean>
 
   // 받은 초대 조회
   fetchReceivedInvitations: (email: string) => Promise<void>
@@ -72,6 +79,8 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
   error: null,
   receivedFetchError: null,
   pendingFetchErrors: {},
+  pendingFetchedAt: {},
+  pendingFetching: {},
 
   fetchReceivedInvitations: async (email: string) => {
     set({ loading: true, receivedFetchError: null })
@@ -87,6 +96,7 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
   fetchPendingInvitations: async (ledgerId: string) => {
     set((state) => ({
       loading: true,
+      pendingFetching: { ...state.pendingFetching, [ledgerId]: true },
       pendingFetchErrors: { ...state.pendingFetchErrors, [ledgerId]: null },
     }))
     try {
@@ -96,6 +106,8 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
           ...state.pendingInvitations,
           [ledgerId]: invitations,
         },
+        pendingFetchedAt: { ...state.pendingFetchedAt, [ledgerId]: Date.now() },
+        pendingFetching: { ...state.pendingFetching, [ledgerId]: false },
         loading: false,
       }))
     } catch (error) {
@@ -105,6 +117,7 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
           ...state.pendingFetchErrors,
           [ledgerId]: '초대 목록을 불러오는데 실패했습니다.',
         },
+        pendingFetching: { ...state.pendingFetching, [ledgerId]: false },
         loading: false,
       }))
     }
@@ -234,6 +247,8 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
       error: null,
       receivedFetchError: null,
       pendingFetchErrors: {},
+      pendingFetchedAt: {},
+      pendingFetching: {},
     })
   },
 }))

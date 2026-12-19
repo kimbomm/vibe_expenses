@@ -25,7 +25,8 @@ import { useGoBack } from '../../widgets/layout/main-layout/model/useGoBack'
 /**
  * 모바일 멤버(쌓이는 목록 화면, 자기 앱 바). 소유자만 앱 바 + 로 초대하고, 행을 눌러 권한 변경·내보내기를
  * 한다. 편집 가능·보기 전용 멤버는 목록만 본다. 링크 초대는 준비 중인 비활성 카드다.
- * 읽기: 가계부는 store 캐시, 대기 초대는 소유자가 처음 열 때 1회(재진입 0). 권한 변경·내보내기 뒤에는
+ * 읽기: 가계부는 store 캐시, 대기 초대는 소유자가 열 때 캐시가 없거나 10분이 지났으면 1회(그 안 재진입 0).
+ * 대기 초대를 모르는 동안(조회 중·실패)에는 건수와 "혼자 쓰는 가계부" 안내를 숨긴다. 권한 변경·내보내기 뒤에는
  * 가계부 목록 재조회 1회(기존 동작).
  */
 export function MembersPageMobile() {
@@ -41,7 +42,8 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
     members,
     pendingInvitations,
     usage,
-    loading,
+    pendingLoading: pendingFetching,
+    pendingKnown,
     pendingError,
     retryPending,
     isOwner,
@@ -60,7 +62,7 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
   const pendingCount = pendingInvitations.length
   const canOpenInvite = canInvite && !usage.isFull
   // 소유자만 대기 초대를 읽을 수 있다. 처음 읽는 동안 자리를 비워 두지 않고 스켈레톤을 보인다
-  const pendingLoading = isOwner && loading && pendingCount === 0
+  const pendingLoading = pendingFetching && pendingCount === 0
   // 조회에 실패했는데 빈 목록처럼 보이지 않게 오류와 [다시 시도]를 보인다
   const pendingFailed = isOwner && !!pendingError && pendingCount === 0
 
@@ -108,7 +110,7 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
       ) : (
         <>
           <ListGroupHeader aside={`최대 ${usage.max}명`}>
-            멤버 {members.length}명{isOwner ? ` · 초대 대기 ${pendingCount}건` : ''}
+            멤버 {members.length}명{isOwner && pendingKnown ? ` · 초대 대기 ${pendingCount}건` : ''}
           </ListGroupHeader>
           {canInvite && usage.isFull ? (
             <p role="status" className="px-4 pb-2 text-body-d text-muted-foreground">
@@ -153,7 +155,7 @@ function MembersScreen({ ledgerId }: { ledgerId: string }) {
           ) : null}
 
           <div className="space-y-3 mt-4 px-4">
-            {members.length === 1 && pendingCount === 0 && !pendingLoading && !pendingFailed ? (
+            {members.length === 1 && pendingKnown && pendingCount === 0 && !pendingLoading ? (
               <Notice
                 title="혼자 쓰는 가계부예요"
                 actions={

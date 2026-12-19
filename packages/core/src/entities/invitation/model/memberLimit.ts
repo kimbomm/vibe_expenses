@@ -4,13 +4,22 @@ export const MAX_LEDGER_MEMBERS = 10
 export interface MemberUsage {
   used: number
   max: number
+  /** 멤버 수만으로도 가득 찼거나, 대기 초대까지 알고 있을 때만 true */
   isFull: boolean
+  /** 대기 초대 수를 확정값으로 알고 있는가(owner가 조회에 성공했을 때). 모르면 used는 하한값 */
+  known: boolean
 }
 
 // 현재 인원 = 멤버 + 대기 중인 초대
-export function getMemberUsage(memberCount: number, pendingInvitationCount: number): MemberUsage {
+// 대기 초대를 모르면(known=false) 멤버 수만으로 가득 찼을 때만 가득으로 본다(나머지는 서버가 판정)
+export function getMemberUsage(
+  memberCount: number,
+  pendingInvitationCount: number,
+  known = true
+): MemberUsage {
   const used = memberCount + pendingInvitationCount
-  return { used, max: MAX_LEDGER_MEMBERS, isFull: used >= MAX_LEDGER_MEMBERS }
+  const isFull = (known ? used : memberCount) >= MAX_LEDGER_MEMBERS
+  return { used, max: MAX_LEDGER_MEMBERS, isFull, known }
 }
 
 // 초대 생성 오류를 사용자가 이해할 수 있는 문구로 바꾼다

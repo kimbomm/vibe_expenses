@@ -37,6 +37,7 @@ export function LedgerFormFields({
         <Input
           id={nameId}
           value={values.name}
+          // 50자 초과 입력을 막지 않고 검사 문구로 안내하려고 입력 한도를 여유 있게 둔다(저장은 50자까지)
           maxLength={LEDGER_NAME_MAX_LENGTH + 20}
           placeholder="예: 우리 집 가계부"
           disabled={disabled}
