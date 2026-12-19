@@ -22,12 +22,39 @@
       property="og:description"
       content="한 지갑처럼 함께 쓰는 공유 가계부. 실시간 공유, 역할별 권한, 암호화."
     />
+    <script>
+      // 첫 화면 깜빡임 방지: 셸 로드 전에 화면 모드(.dark)를 적용하고 system이면 OS 설정을 따라간다.
+      // 키·규칙은 packages/core/src/lib/theme/themeMode.ts와 같다
+      ;(function () {
+        var q = window.matchMedia('(prefers-color-scheme: dark)')
+        function apply() {
+          var m = null
+          try {
+            m = localStorage.getItem('hanjigap-theme-mode')
+          } catch (e) {}
+          var dark = m === 'dark' || (m !== 'light' && q.matches)
+          var r = document.documentElement
+          r.classList.toggle('dark', dark)
+          r.style.colorScheme = dark ? 'dark' : 'light'
+        }
+        apply()
+        q.addEventListener('change', apply)
+        window.addEventListener('storage', apply)
+      })()
+    </script>
   </head>
   <body>
     <div id="root">
       <!-- 셸 청크가 도착해 React가 그리기 전까지 보이는 로딩 표시. main.tsx의 ShellLoading과 같은 모양 -->
       <div
-        style="display: flex; min-height: 100vh; align-items: center; justify-content: center; font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--color-muted-foreground, #6b7280)"
+        style="
+          display: flex;
+          min-height: 100vh;
+          align-items: center;
+          justify-content: center;
+          font-family: 'Noto Sans KR', system-ui, sans-serif;
+          color: var(--color-muted-foreground, #6b7280);
+        "
       >
         로딩 중...
       </div>

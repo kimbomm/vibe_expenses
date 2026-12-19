@@ -4,8 +4,11 @@ import './index.css'
 import { shellPromise } from './shell'
 import { ShellLoading } from './shared/ui/ShellLoading'
 import { reloadOnPreloadError } from './shared/lib/reloadOnPreloadError'
+import { captureInstallPrompt } from '@vibe/core/lib/pwa/installPrompt'
 
 reloadOnPreloadError()
+// 셸 로드 전에 오는 beforeinstallprompt를 놓치지 않도록 먼저 등록한다
+captureInstallPrompt()
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
