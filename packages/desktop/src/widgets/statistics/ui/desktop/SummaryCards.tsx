@@ -27,14 +27,16 @@ function Skeleton() {
 }
 
 /** 전월 합계를 아직 못 읽었으면 빈 줄(높이 유지), 전월이 0이면 "전월 기록 없음" */
-function compareText(current: number, previous: number | undefined) {
+function compareText(current: number, previous: number | undefined, incomplete: boolean) {
   if (previous === undefined) return '\u00a0'
-  return describeExpenseComparison(compare(current, previous)) ?? '전월 기록 없음'
+  return describeExpenseComparison(compare(current, previous, incomplete)) ?? '전월 기록 없음'
 }
 
 export function SummaryCards({ data }: SummaryCardsProps) {
   const totals = data?.totals ?? null
   const prev = data?.previousTotals
+  // 이번 달이나 전월에 읽을 수 없는 금액이 있으면 비교가 불완전하다(core와 같은 기준)
+  const incomplete = (totals?.unreadableCount ?? 0) > 0 || (prev?.unreadableCount ?? 0) > 0
   const rate = data?.metrics.savingsRate ?? null
   const perDay = data?.metrics.avgExpensePerDay ?? null
 
@@ -47,7 +49,7 @@ export function SummaryCards({ data }: SummaryCardsProps) {
             <div className={cn(AMOUNT, 'text-income')}>
               {totals.income > 0 ? formatWon(totals.income, '+') : formatWon(0)}
             </div>
-            <div className={SUB}>{compareText(totals.income, prev?.income)}</div>
+            <div className={SUB}>{compareText(totals.income, prev?.income, incomplete)}</div>
           </>
         ) : (
           <Skeleton />
@@ -61,7 +63,7 @@ export function SummaryCards({ data }: SummaryCardsProps) {
             <div className={AMOUNT}>
               {totals.expense > 0 ? formatWon(totals.expense, '−') : formatWon(0)}
             </div>
-            <div className={SUB}>{compareText(totals.expense, prev?.expense)}</div>
+            <div className={SUB}>{compareText(totals.expense, prev?.expense, incomplete)}</div>
           </>
         ) : (
           <Skeleton />

@@ -4,6 +4,7 @@ import { cn } from '@vibe/core/lib/utils'
 import type { StatisticsData } from '@vibe/core/features/statistics/lib/summarizeStatistics'
 import {
   assignChartColors,
+  CHART_NAMED_COUNT,
   CHART_OTHER_KEY,
   toDonutSlices,
 } from '@vibe/core/features/statistics/lib/chartColors'
@@ -140,7 +141,12 @@ export function CategoryCard({ data, tab, onTabChange, onSelectCategory }: Categ
                   const key = item.key
                   // 묶은 "기타 N개" 행은 이동하지 않는다
                   const rowClickable = clickable && key !== CHART_OTHER_KEY
-                  const share = total > 0 ? item.amount / total : 0
+                  // 퍼센트는 core가 합 100으로 맞춘 값. 묶은 "기타" 행은 100에서 상위 합을 뺀다(모바일과 같다)
+                  const percent =
+                    key === CHART_OTHER_KEY
+                      ? 100 -
+                        items.slice(0, CHART_NAMED_COUNT).reduce((sum, s) => sum + s.percent, 0)
+                      : (items.find((s) => s.name === item.name)?.percent ?? 0)
                   const label = (
                     <>
                       <i
@@ -178,7 +184,7 @@ export function CategoryCard({ data, tab, onTabChange, onSelectCategory }: Categ
                       </th>
                       <td className="truncate text-right tabular-nums">{formatWon(item.amount)}</td>
                       <td className="pr-1 text-right text-caption text-muted-foreground tabular-nums">
-                        {Math.round(share * 100)}%
+                        {percent}%
                       </td>
                     </tr>
                   )
