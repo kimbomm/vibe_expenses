@@ -91,6 +91,19 @@ export function LedgersPageMobile({ mode = 'list' }: LedgersPageMobileProps) {
           />
         ) : (
           <>
+            {error ? (
+              <div
+                role="alert"
+                className="mx-4 mt-2 flex items-center gap-2 rounded-2xl border bg-card px-4 py-3"
+              >
+                <p className="min-w-0 flex-1 text-body-d text-expense">
+                  가계부를 새로 불러오지 못했어요
+                </p>
+                <Button variant="outline" size="sm" onClick={() => void retry()}>
+                  다시 시도
+                </Button>
+              </div>
+            ) : null}
             <ListGroupHeader>내 가계부 {items.length}개</ListGroupHeader>
             <ul className="divide-y border-y">
               {items.map((item) => (

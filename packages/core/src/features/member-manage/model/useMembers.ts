@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { useLedgerStore } from '../../../entities/ledger/model/store'
 import { useAuthStore } from '../../../entities/user/model/store'
-import { useInvitationStore } from '../../../entities/invitation/model/store'
+import {
+  PENDING_INVITATION_CACHE_TTL_MS,
+  useInvitationStore,
+} from '../../../entities/invitation/model/store'
 import { getInviteErrorMessage } from '../../../entities/invitation/model/memberLimit'
 import type { MemberUsage } from '../../../entities/invitation/model/memberLimit'
 import { failure, type ActionResult } from '../../../lib/actionResult'
@@ -15,6 +18,7 @@ import {
   type InvitableRole,
   type MemberPermissions,
 } from '../lib/memberPolicy'
+import { shouldFetchPending } from '../lib/pendingCache'
 
 export interface MemberRow extends Member {
   isMe: boolean
@@ -32,6 +36,10 @@ export interface UseMembersResult extends MemberPermissions {
   /** 멤버 + 대기 초대. 머리글 "멤버 N명 · 초대 대기 M건 / 최대 10명"에 쓴다 */
   usage: MemberUsage
   loading: boolean
+  /** 이 가계부의 대기 초대를 조회 중이다(owner만. 권한 변경·내보내기 등 다른 로딩과 분리) */
+  pendingLoading: boolean
+  /** 대기 초대 수를 확정값으로 안다(owner가 조회에 성공했고 실패 상태가 아님). 아니면 건수를 숨긴다 */
+  pendingKnown: boolean
   /** 대기 초대 조회 실패 문구(owner만 조회한다. 없으면 null). 초대 전송·취소 실패와는 별개 */
   pendingError: string | null
   /** 실패한 대기 초대 조회를 1회 다시 한다. 오류가 없거나 조회 중이면 아무것도 하지 않는다 */
@@ -51,8 +59,8 @@ const EMPTY_INVITATIONS: Invitation[] = []
 
 /**
  * 멤버 목록·권한 변경·내보내기·이메일 초대·대기 초대 취소(모바일 목록과 PC 표가 같이 쓴다).
- * 읽기: 가계부는 store 캐시를 쓴다. 대기 초대는 owner가 처음 열 때 가계부당 1회만 조회하고
- * (store에 있으면 다시 읽지 않음), 초대·취소 뒤 재조회는 store가 한다. 권한 변경·내보내기 뒤에는
+ * 읽기: 가계부는 store 캐시를 쓴다. 대기 초대는 owner가 화면에 들어올 때 캐시가 없거나 10분이
+ * 지났으면 1회 조회하고(10분 안 재진입 0회), 초대·취소 뒤 재조회는 store가 한다(캐시 즉시 갱신). 권한 변경·내보내기 뒤에는
  * 가계부 목록을 다시 읽는다(기존 동작, 1회).
  */
 export function useMembers(ledgerId: string | undefined): UseMembersResult {
@@ -60,6 +68,12 @@ export function useMembers(ledgerId: string | undefined): UseMembersResult {
   const ledger = useLedgerStore((s) => s.ledgers.find((l) => l.id === ledgerId))
   const fetchLedgers = useLedgerStore((s) => s.fetchLedgers)
   const loading = useInvitationStore((s) => s.loading)
+  const pendingFetching = useInvitationStore((s) =>
+    ledgerId ? (s.pendingFetching[ledgerId] ?? false) : false
+  )
+  const pendingFetchedAt = useInvitationStore((s) =>
+    ledgerId ? s.pendingFetchedAt[ledgerId] : undefined
+  )
   const cachedPending = useInvitationStore((s) =>
     ledgerId ? s.pendingInvitations[ledgerId] : undefined
   )
@@ -76,22 +90,35 @@ export function useMembers(ledgerId: string | undefined): UseMembersResult {
   const permissions = getMemberPermissions(ledger, userId)
   const { isOwner, canInvite, canManageMembers } = permissions
 
-  // 규칙상 대기 초대는 owner만 읽을 수 있어 owner일 때만, 아직 가져온 적 없을 때만 조회한다
-  const needsPendingFetch = !!ledgerId && isOwner && cachedPending === undefined
+  // 규칙상 대기 초대는 owner만 읽을 수 있다. 진입 시 캐시가 없거나 만료됐을 때만 읽는다.
+  // 조회 중·실패는 의존성에 넣지 않아 실패해도 자동으로 반복하지 않는다([다시 시도]로만 재시도)
   useEffect(() => {
-    if (needsPendingFetch && ledgerId) fetchPendingInvitations(ledgerId)
-  }, [needsPendingFetch, ledgerId, fetchPendingInvitations])
+    if (!ledgerId) return
+    const { pendingFetching: fetching } = useInvitationStore.getState()
+    if (
+      shouldFetchPending({
+        isOwner,
+        fetchedAt: pendingFetchedAt,
+        fetching: fetching[ledgerId] ?? false,
+        now: Date.now(),
+        ttlMs: PENDING_INVITATION_CACHE_TTL_MS,
+      })
+    ) {
+      void fetchPendingInvitations(ledgerId)
+    }
+  }, [ledgerId, isOwner, pendingFetchedAt, fetchPendingInvitations])
 
   const pendingError = isOwner ? pendingFetchError : null
   const retryPending = useCallback(async () => {
-    if (ledgerId && isOwner && shouldRetryFetch(pendingError, loading)) {
+    if (ledgerId && isOwner && shouldRetryFetch(pendingError, pendingFetching)) {
       await fetchPendingInvitations(ledgerId)
     }
-  }, [ledgerId, isOwner, pendingError, loading, fetchPendingInvitations])
+  }, [ledgerId, isOwner, pendingError, pendingFetching, fetchPendingInvitations])
 
   const pendingInvitations = isOwner ? (cachedPending ?? EMPTY_INVITATIONS) : EMPTY_INVITATIONS
   const memberCount = ledger?.members.length ?? 0
-  const usage = computeMemberUsage(memberCount, pendingInvitations.length, isOwner)
+  const pendingKnown = !isOwner || (cachedPending !== undefined && !pendingError)
+  const usage = computeMemberUsage(memberCount, pendingInvitations.length, isOwner, pendingKnown)
 
   const members = useMemo<MemberRow[]>(
     () =>
@@ -195,6 +222,8 @@ export function useMembers(ledgerId: string | undefined): UseMembersResult {
     pendingInvitations,
     usage,
     loading,
+    pendingLoading: isOwner && pendingFetching,
+    pendingKnown,
     pendingError,
     retryPending,
     checkEmail,

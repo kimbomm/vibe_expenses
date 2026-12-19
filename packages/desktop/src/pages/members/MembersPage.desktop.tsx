@@ -17,7 +17,7 @@ import { isTyping } from '../../shared/isTyping'
 /**
  * PC 멤버 화면(PC1 표 + PC2 초대 다이얼로그 + PC3 내보내기 확인).
  * 권한 변경·내보내기·초대·초대 취소는 owner만 보인다(viewer·editor는 목록만).
- * 대기 초대 조회는 owner만, 가계부당 1회(useMembers가 캐시를 쓴다)
+ * 대기 초대 조회는 owner만, 캐시가 없거나 10분이 지났을 때 1회(useMembers가 캐시를 쓴다)
  */
 export function MembersPageDesktop() {
   const { ledgerId } = useParams<{ ledgerId: string }>()
@@ -28,7 +28,8 @@ export function MembersPageDesktop() {
     members,
     pendingInvitations,
     usage,
-    loading,
+    pendingLoading: pendingFetching,
+    pendingKnown,
     pendingError,
     retryPending,
     isOwner,
@@ -118,16 +119,15 @@ export function MembersPageDesktop() {
   const pendingCount = pendingInvitations.length
   // 조회에 실패했는데 빈 목록처럼 보이지 않게 오류와 [다시 시도]를 보인다
   const pendingFailed = isOwner && !!pendingError && pendingCount === 0
-  const aloneAsOwner =
-    memberCount <= 1 && pendingCount === 0 && !(isOwner && loading) && !pendingFailed
+  const aloneAsOwner = memberCount <= 1 && pendingKnown && pendingCount === 0 && !pendingFetching
 
   return (
     <div className="space-y-4">
       <div className="flex flex-row flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">멤버</h1>
         <span className="text-label text-muted-foreground">
-          멤버 {memberCount}명{isOwner ? ` · 초대 대기 ${pendingCount}건` : ''} / 최대{' '}
-          {MAX_LEDGER_MEMBERS}명
+          멤버 {memberCount}명{isOwner && pendingKnown ? ` · 초대 대기 ${pendingCount}건` : ''} /
+          최대 {MAX_LEDGER_MEMBERS}명
         </span>
         <span className="flex-1" />
         {showInvite ? (
@@ -147,7 +147,7 @@ export function MembersPageDesktop() {
         <MemberTable
           members={members}
           pendingInvitations={pendingInvitations}
-          pendingLoading={isOwner && loading}
+          pendingLoading={pendingFetching}
           canInvite={canInvite}
           savingUserId={savingUserId}
           onChangeRole={handleChangeRole}
@@ -179,26 +179,28 @@ export function MembersPageDesktop() {
         </div>
       ) : null}
 
-      <div className="flex items-center gap-3 rounded-xl border bg-card p-4">
-        <Link2 className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <div id="link-invite-title" className="text-body-d font-bold">
-            링크로 초대하기
+      {canInvite ? (
+        <div className="flex items-center gap-3 rounded-xl border bg-card p-4">
+          <Link2 className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <div id="link-invite-title" className="text-body-d font-bold">
+              링크로 초대하기
+            </div>
+            <div id="link-invite-desc" className="text-label text-muted-foreground">
+              준비 중이에요
+            </div>
           </div>
-          <div id="link-invite-desc" className="text-label text-muted-foreground">
-            준비 중이에요
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled
+            aria-disabled="true"
+            aria-describedby="link-invite-title link-invite-desc"
+          >
+            링크 만들기
+          </Button>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled
-          aria-disabled="true"
-          aria-describedby="link-invite-title link-invite-desc"
-        >
-          링크 만들기
-        </Button>
-      </div>
+      ) : null}
 
       <InviteMemberDialog
         open={inviteOpen}

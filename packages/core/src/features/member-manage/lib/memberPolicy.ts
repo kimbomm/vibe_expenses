@@ -37,14 +37,16 @@ export function getMemberPermissions(
 
 /**
  * 인원 사용량 = 멤버 + 대기 초대. 대기 초대는 owner만 읽을 수 있어
- * owner가 아니면 대기 초대 수를 0으로 센다(알 수 없음).
+ * owner가 아니면 대기 초대 수를 0으로 센다. owner여도 조회 전·실패(pendingKnown=false)면
+ * 대기 초대 수를 모르므로 known=false로 두고 가득 참 판정은 멤버 수만 쓴다.
  */
 export function computeMemberUsage(
   memberCount: number,
   pendingCount: number,
-  isOwner: boolean
+  isOwner: boolean,
+  pendingKnown = true
 ): MemberUsage {
-  return getMemberUsage(memberCount, isOwner ? pendingCount : 0)
+  return getMemberUsage(memberCount, isOwner ? pendingCount : 0, !isOwner || pendingKnown)
 }
 
 /** 권한 변경·내보내기 대상이 될 수 있는 멤버인가(owner 본인 제외, 자기 자신 제외) */

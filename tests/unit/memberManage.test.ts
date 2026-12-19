@@ -9,6 +9,7 @@ import {
   computeMemberUsage,
   getMemberPermissions,
 } from '../../packages/core/src/features/member-manage/lib/memberPolicy'
+import { shouldFetchPending } from '../../packages/core/src/features/member-manage/lib/pendingCache'
 import { MAX_LEDGER_MEMBERS } from '../../packages/core/src/entities/invitation/model/memberLimit'
 import { splitReceivedInvitations } from '../../packages/core/src/features/invitation-received/lib/splitInvitations'
 import {
@@ -58,8 +59,15 @@ describe('인원 한도와 권한 판정', () => {
       used: 9,
       max: MAX_LEDGER_MEMBERS,
       isFull: false,
+      known: true,
     })
     expect(computeMemberUsage(7, 3, true).isFull).toBe(true)
+  })
+  it('대기 초대를 모르면 멤버 수만으로 가득 참을 판정한다', () => {
+    const unknown = computeMemberUsage(7, 0, true, false)
+    expect(unknown.known).toBe(false)
+    expect(unknown.isFull).toBe(false)
+    expect(computeMemberUsage(10, 0, true, false).isFull).toBe(true)
   })
   it('owner가 아니면 대기 초대를 세지 않는다', () => {
     expect(computeMemberUsage(7, 5, false).used).toBe(7)
@@ -122,5 +130,20 @@ describe('받은 초대 분리', () => {
     const { pending, past } = splitReceivedInvitations(list)
     expect(pending).toHaveLength(1)
     expect(past).toHaveLength(5)
+  })
+})
+
+describe('대기 초대 캐시 재조회 판단', () => {
+  const base = { isOwner: true, fetching: false, now: 1_000_000, ttlMs: 600_000 }
+  it('한 번도 못 읽었으면 읽는다', () => {
+    expect(shouldFetchPending({ ...base, fetchedAt: undefined })).toBe(true)
+  })
+  it('TTL 안이면 읽지 않고, 지나면 읽는다', () => {
+    expect(shouldFetchPending({ ...base, fetchedAt: base.now - 599_999 })).toBe(false)
+    expect(shouldFetchPending({ ...base, fetchedAt: base.now - 600_000 })).toBe(true)
+  })
+  it('owner가 아니거나 이미 조회 중이면 읽지 않는다', () => {
+    expect(shouldFetchPending({ ...base, isOwner: false, fetchedAt: undefined })).toBe(false)
+    expect(shouldFetchPending({ ...base, fetching: true, fetchedAt: undefined })).toBe(false)
   })
 })
