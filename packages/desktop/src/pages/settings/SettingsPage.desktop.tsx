@@ -15,11 +15,13 @@ import { usePendingInvitationCount } from '@vibe/core/hooks/usePendingInvitation
 import { LOGIN_PATH } from '@vibe/core/config/routePaths'
 import { ROUTES } from '@vibe/core/config/routes'
 import type { ThemeMode } from '@vibe/core/lib/theme/themeMode'
+import {
+  ExportAssetModal,
+  ExportTransactionModal,
+  ImportCategoryModal,
+  ImportTransactionModal,
+} from '../../features/data-manage/ui/desktop/DataModals'
 import { useViewedLedger } from '../../widgets/layout/model/useCurrentLedger'
-import { ImportTransactionModalDesktop as ImportTransactionModal } from '../../features/transaction-import/ui/desktop/ImportTransactionModalDesktop'
-import { ExportTransactionModalDesktop as ExportTransactionModal } from '../../features/transaction-export/ui/desktop/ExportTransactionModalDesktop'
-import { ExportAssetModalDesktop as ExportAssetModal } from '../../features/asset-export/ui/desktop/ExportAssetModalDesktop'
-import { ImportCategoryModalDesktop as ImportCategoryModal } from '../../features/category-import/ui/desktop/ImportCategoryModalDesktop'
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: '시스템' },
