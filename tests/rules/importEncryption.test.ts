@@ -52,10 +52,12 @@ beforeAll(async () => {
       updatedAt: Timestamp.now(),
     })
   })
-  holder.db = env.authenticatedContext('editor', {
-    email: 'editor@x.com',
-    email_verified: true,
-  }).firestore()
+  holder.db = env
+    .authenticatedContext('editor', {
+      email: 'editor@x.com',
+      email_verified: true,
+    })
+    .firestore()
 })
 
 afterAll(async () => {
