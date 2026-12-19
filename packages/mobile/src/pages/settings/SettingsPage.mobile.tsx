@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
   BookOpen,
@@ -34,12 +34,34 @@ import {
 } from '../../features/settings/ui/mobile/SettingsSheets'
 
 import { THEME_LABEL } from '../../features/settings/ui/mobile/themeLabel'
+import { DataManageListSheet } from '../../features/settings/ui/mobile/DataManageListSheet'
+import {
+  isImportSheet,
+  readDataSheetState,
+  type DataSheetKey,
+} from '../../features/settings/ui/mobile/dataManage'
 
-type SheetKey = 'theme' | 'notification' | 'install' | 'privacy' | 'deleteAccount' | null
+// 엑셀 처리 코드는 데이터 관리 시트를 열 때만 내려받는다(초기 로드에 넣지 않는다)
+const DataManageSheets = lazy(() =>
+  import('../../features/settings/ui/mobile/DataManageSheets').then((m) => ({
+    default: m.DataManageSheets,
+  }))
+)
+
+type SheetKey =
+  | 'theme'
+  | 'notification'
+  | 'install'
+  | 'privacy'
+  | 'deleteAccount'
+  | 'dataList'
+  | DataSheetKey
+  | null
 
 /** 설정 허브(모바일). 쌓이는 화면이라 앱 바(뒤로)는 셸이 그린다 */
 export function SettingsPageMobile() {
   const navigate = useNavigate()
+  const location = useLocation()
   const user = useAuthStore((state) => state.user)
   const loading = useAuthStore((state) => state.loading)
   const signOut = useAuthStore((state) => state.signOut)
@@ -48,9 +70,19 @@ export function SettingsPageMobile() {
   const { canInstall, isInstalled, isIOS, promptInstall } = useInstallPrompt()
   const { currentLedgerId } = useCurrentLedger()
   const { canEdit } = useLedgerPermission(currentLedgerId ?? undefined)
-  const [sheet, setSheet] = useState<SheetKey>(null)
+  // 옛 가져오기·내보내기 주소에서 온 경우 해당 시트를 바로 연다(권한은 라우트 가드가 이미 확인했다)
+  const [sheet, setSheet] = useState<SheetKey>(() => readDataSheetState(location.state))
   const [signingOut, setSigningOut] = useState(false)
   const close = () => setSheet(null)
+
+  // 새로고침해도 시트가 다시 열리지 않도록 state를 비운다
+  useEffect(() => {
+    if (readDataSheetState(location.state)) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+    // 처음 한 번만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleLogout = async () => {
     if (signingOut) return
@@ -135,11 +167,10 @@ export function SettingsPageMobile() {
           />
           <SettingsRow
             kind="link"
-            comingSoon
             icon={<Database className="h-5 w-5" aria-hidden="true" />}
             label="데이터 관리"
             description={canEdit ? '가져오기와 내보내기' : '내보내기'}
-            onClick={() => {}}
+            onClick={() => setSheet('dataList')}
           />
         </SettingsSection>
       ) : null}
@@ -200,6 +231,22 @@ export function SettingsPageMobile() {
         isIOS={isIOS}
         onInstall={handleInstall}
       />
+      <DataManageListSheet
+        open={sheet === 'dataList'}
+        onClose={close}
+        canEdit={canEdit}
+        onSelect={setSheet}
+      />
+      {currentLedgerId &&
+      (sheet === 'transactionImport' ||
+        sheet === 'categoryImport' ||
+        sheet === 'transactionExport' ||
+        sheet === 'assetExport') &&
+      (canEdit || !isImportSheet(sheet)) ? (
+        <Suspense fallback={null}>
+          <DataManageSheets ledgerId={currentLedgerId} sheet={sheet} onClose={close} />
+        </Suspense>
+      ) : null}
       <ConfirmSheet
         open={sheet === 'deleteAccount'}
         onClose={close}
