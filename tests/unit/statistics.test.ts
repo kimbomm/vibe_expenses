@@ -4,6 +4,7 @@ import {
   describeBreakdown,
   describeExpenseComparison,
   describeTrend,
+  roundPercents,
   elapsedDays,
   shiftMonthKey,
   summarizeCategories,
@@ -198,5 +199,33 @@ describe('비교·텍스트 대체', () => {
     expect(s.trendDescription).toBe(describeTrend(s.trend))
     expect(describeBreakdown('지출', summarizeCategories([], 'expense'))).toBe('지출 기록이 없어요')
     expect(s.expenseCategoryDescription).toContain('식비 100%(3,000원)')
+  })
+})
+
+describe('전월 비교 불완전 표식과 퍼센트 보정', () => {
+  it('전월에 읽을 수 없는 항목이 있으면 문구 뒤에 일부 금액 제외를 붙인다', () => {
+    const data = [
+      tx({ type: 'expense', amount: 1000, date: new Date(2026, 11, 3, 12) }),
+      tx({ type: 'expense', amount: 800, date: new Date(2026, 10, 3, 12) }),
+      tx({ type: 'expense', amount: NaN, date: new Date(2026, 10, 4, 12) }),
+    ]
+    const s = summarizeStatistics(data, '2026-12')
+    expect(s.expenseComparison?.incomplete).toBe(true)
+    expect(describeExpenseComparison(s.expenseComparison)).toBe(
+      '전월보다 25% 많아요 · 일부 금액 제외'
+    )
+    expect(describeExpenseComparison(compare(88, 100))).toBe('전월보다 12% 적어요')
+  })
+
+  it('카테고리 퍼센트 합은 항상 100이다', () => {
+    const data = [1, 1, 1].map((n, i) =>
+      tx({ type: 'expense', amount: n, date: new Date(2026, 11, 3, 12), category1: `c${i}` })
+    )
+    const { slices } = summarizeCategories(data, 'expense')
+    expect(slices.map((c) => c.percent).sort()).toEqual([33, 33, 34])
+    expect(roundPercents([0.505, 0.495])).toEqual([51, 49])
+    expect(roundPercents([0, 0])).toEqual([0, 0])
+    const many = [3, 3, 3, 3, 3, 3, 1].map((v) => v / 19)
+    expect(roundPercents(many).reduce((a, b) => a + b, 0)).toBe(100)
   })
 })
