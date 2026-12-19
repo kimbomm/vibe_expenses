@@ -74,7 +74,11 @@ export function TrendCard({ points, failed, onRetry, notice }: TrendCardProps) {
           <p className="mb-2 h-5 text-body-d text-muted-foreground">{trendSummary(points)}</p>
           {/* 차트는 그림이므로 보조기술에는 숨기고, 같은 값을 표로 준다 */}
           <div aria-hidden="true" style={{ height: CHART_HEIGHT }}>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              initialDimension={{ width: 640, height: 220 }}
+            >
               <BarChart data={points} barGap={4} barCategoryGap="28%" accessibilityLayer={false}>
                 <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
                 <XAxis

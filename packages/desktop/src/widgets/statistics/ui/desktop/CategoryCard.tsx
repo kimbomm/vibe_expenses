@@ -93,7 +93,11 @@ export function CategoryCard({
             style={{ width: DONUT_SIZE, height: DONUT_SIZE }}
             aria-hidden="true"
           >
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              initialDimension={{ width: 176, height: 176 }}
+            >
               <PieChart accessibilityLayer={false}>
                 <Pie
                   data={chartData}
@@ -122,7 +126,7 @@ export function CategoryCard({
             </div>
           </div>
 
-          <div className="max-h-60 min-w-0 flex-1 overflow-y-auto">
+          <div className="min-w-0 flex-1">
             <table className="w-full table-fixed text-body-d">
               <caption className="sr-only">
                 {TAB_OPTIONS.find((o) => o.value === tab)?.label}별 금액과 비율
