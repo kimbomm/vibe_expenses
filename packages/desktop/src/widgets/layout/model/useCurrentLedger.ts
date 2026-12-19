@@ -6,6 +6,8 @@ import { ROUTES } from '@vibe/core/config/routes'
 import { ROUTE_PATHS } from '@vibe/core/config/routePaths'
 import { useSidebarLedger } from '@vibe/core/widgets/layout/sidebar/model/useSidebarLedger'
 
+import { pickCurrentLedger } from './pickCurrentLedger'
+
 type LedgerRoute = (params: { ledgerId: string }) => string
 
 // 가계부를 바꿔도 같은 화면에 머무를 수 있는 경로. 그 밖(수정 화면 등)은 대시보드로 간다
@@ -17,6 +19,20 @@ const SWITCHABLE: { key: keyof typeof ROUTE_PATHS; build: LedgerRoute }[] = [
   { key: 'categories', build: ROUTES.categories },
   { key: 'members', build: ROUTES.members },
 ]
+
+/**
+ * 조회 없이 store의 가계부 목록만으로 "지금 보는 가계부"를 계산한다.
+ * 설정·오류 화면처럼 레이아웃이 이미 조회한 값을 읽기만 하는 곳에서 쓴다(읽기 수 증가 없음)
+ */
+export function useViewedLedger() {
+  const ledgers = useLedgerStore((s) => s.ledgers)
+  const location = useLocation()
+  const pathLedgerId = matchPath({ path: '/ledgers/:ledgerId/*', end: false }, location.pathname)
+    ?.params.ledgerId
+  const { current } = pickCurrentLedger(ledgers, pathLedgerId, localStorage.getItem('lastLedgerId'))
+  const homePath = current ? ROUTES.dashboard({ ledgerId: current.id }) : ROUTES.ledgers()
+  return { current, homePath }
+}
 
 /**
  * 셸 레이아웃이 쓰는 "지금 보는 가계부" 계산.
@@ -40,10 +56,11 @@ export function useCurrentLedger() {
 
   const pathLedgerId = matchPath({ path: '/ledgers/:ledgerId/*', end: false }, location.pathname)
     ?.params.ledgerId
-  const urlLedger = pathLedgerId ? ledgers.find((l) => l.id === pathLedgerId) : undefined
-  const lastLedgerId = localStorage.getItem('lastLedgerId')
-  const lastLedger = lastLedgerId ? ledgers.find((l) => l.id === lastLedgerId) : undefined
-  const current = urlLedger ?? lastLedger ?? ledgers[0] ?? null
+  const { current, urlLedger } = pickCurrentLedger(
+    ledgers,
+    pathLedgerId,
+    localStorage.getItem('lastLedgerId')
+  )
 
   // 주소로 실제 연 가계부만 "마지막 가계부"로 기억한다
   useEffect(() => {

@@ -4,7 +4,7 @@ import { Button } from '@vibe/ui-desktop/button'
 import { ErrorPage } from '@vibe/ui-desktop/error-page'
 import { ROUTES } from '@vibe/core/config/routes'
 import type { RequiredPermission } from '@vibe/core/hooks/permissionGuard'
-import { useCurrentLedger } from '../../widgets/layout/model/useCurrentLedger'
+import { useViewedLedger } from '../../widgets/layout/model/useCurrentLedger'
 
 type ForbiddenPageProps =
   | { variant: 'no-ledger' }
@@ -20,7 +20,7 @@ type ForbiddenPageProps =
 export function ForbiddenPageDesktop(props: ForbiddenPageProps) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { homePath } = useCurrentLedger()
+  const { homePath } = useViewedLedger()
   // 주소창으로 바로 들어왔으면 돌아갈 앱 안 화면이 없다
   const canGoBack = location.key !== 'default'
   const home = <Button onClick={() => navigate(homePath, { replace: true })}>홈으로</Button>

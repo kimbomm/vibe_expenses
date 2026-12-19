@@ -15,7 +15,7 @@ import { usePendingInvitationCount } from '@vibe/core/hooks/usePendingInvitation
 import { LOGIN_PATH } from '@vibe/core/config/routePaths'
 import { ROUTES } from '@vibe/core/config/routes'
 import type { ThemeMode } from '@vibe/core/lib/theme/themeMode'
-import { useCurrentLedger } from '../../widgets/layout/model/useCurrentLedger'
+import { useViewedLedger } from '../../widgets/layout/model/useCurrentLedger'
 import { ImportTransactionModalDesktop as ImportTransactionModal } from '../../features/transaction-import/ui/desktop/ImportTransactionModalDesktop'
 import { ExportTransactionModalDesktop as ExportTransactionModal } from '../../features/transaction-export/ui/desktop/ExportTransactionModalDesktop'
 import { ExportAssetModalDesktop as ExportAssetModal } from '../../features/asset-export/ui/desktop/ExportAssetModalDesktop'
@@ -51,8 +51,12 @@ function Row({
   )
 }
 
-function SoonBadge() {
-  return <span className="text-body-d text-muted-foreground">준비 중</span>
+function SoonBadge({ id }: { id: string }) {
+  return (
+    <span id={id} className="text-body-d text-muted-foreground">
+      준비 중
+    </span>
+  )
 }
 
 export function SettingsPageDesktop() {
@@ -62,7 +66,7 @@ export function SettingsPageDesktop() {
   const pendingCount = usePendingInvitationCount()
   const { mode, setMode } = useThemeMode()
   const { canInstall, isInstalled, isIOS, promptInstall } = useInstallPrompt()
-  const { current } = useCurrentLedger()
+  const { current } = useViewedLedger()
   const { canEdit } = useLedgerPermission(current?.id)
 
   const [dataModal, setDataModal] = useState<DataModal>(null)
@@ -201,12 +205,22 @@ export function SettingsPageDesktop() {
         </CardHeader>
         <CardContent className="space-y-2">
           <Row title="예산 알림" description="예산의 80%를 쓰면 알려요. 금액은 알림에 담지 않아요.">
-            <SoonBadge />
-            <Toggle checked={false} disabled aria-label="예산 알림" />
+            <SoonBadge id="soon-budget" />
+            <Toggle
+              checked={false}
+              disabled
+              aria-label="예산 알림"
+              aria-describedby="soon-budget"
+            />
           </Row>
           <Row title="멤버 활동" description="함께 쓰는 사람이 거래를 기록하면 알려요.">
-            <SoonBadge />
-            <Toggle checked={false} disabled aria-label="멤버 활동 알림" />
+            <SoonBadge id="soon-member" />
+            <Toggle
+              checked={false}
+              disabled
+              aria-label="멤버 활동 알림"
+              aria-describedby="soon-member"
+            />
           </Row>
         </CardContent>
       </Card>
@@ -354,9 +368,13 @@ export function SettingsPageDesktop() {
           내 계정과 내가 소유한 가계부, 거래, 자산이 모두 지워지고 되돌릴 수 없어요. 다른 멤버가
           있는 가계부는 소유자를 먼저 넘겨야 해요.
         </p>
+        <p className="mt-2 rounded-md bg-secondary p-3 text-sm">
+          계정 삭제는 아직 준비 중이에요. 지금은 삭제되지 않아요.
+        </p>
         {deleteNotice ? (
           <p role="status" className="mt-3 rounded-md bg-secondary p-3 text-sm">
-            계정 삭제는 아직 준비 중이에요. 지금은 아무것도 삭제되지 않았어요.
+            확인했어요. 계정 삭제 기능이 열리면 그때 다시 안내할게요. 지금은 아무것도 삭제되지
+            않았어요.
           </p>
         ) : (
           <div className="mt-3">
