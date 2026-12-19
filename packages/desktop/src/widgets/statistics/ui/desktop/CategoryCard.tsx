@@ -4,7 +4,7 @@ import { cn } from '@vibe/core/lib/utils'
 import type { StatisticsData } from '@vibe/core/features/statistics/lib/summarizeStatistics'
 import {
   assignChartColors,
-  donutKeyOf,
+  CHART_OTHER_KEY,
   toDonutSlices,
 } from '@vibe/core/features/statistics/lib/chartColors'
 import { SegmentedControl } from '@vibe/ui-desktop/segmented-control'
@@ -136,8 +136,11 @@ export function CategoryCard({ data, tab, onTabChange, onSelectCategory }: Categ
                 <col className="w-12" />
               </colgroup>
               <tbody>
-                {items.map((item) => {
-                  const key = donutKeyOf(items, item.name)
+                {slices.map((item) => {
+                  const key = item.key
+                  // 묶은 "기타 N개" 행은 이동하지 않는다
+                  const rowClickable = clickable && key !== CHART_OTHER_KEY
+                  const share = total > 0 ? item.amount / total : 0
                   const label = (
                     <>
                       <i
@@ -149,17 +152,17 @@ export function CategoryCard({ data, tab, onTabChange, onSelectCategory }: Categ
                   )
                   return (
                     <tr
-                      key={item.name}
+                      key={item.key}
                       className={cn(
                         'h-10 border-b last:border-b-0',
-                        clickable && 'hover:bg-accent'
+                        rowClickable && 'hover:bg-accent'
                       )}
                       onMouseEnter={() => setHovered(key)}
                       onMouseLeave={() => setHovered(null)}
-                      onClick={clickable ? () => onSelectCategory(item.name) : undefined}
+                      onClick={rowClickable ? () => onSelectCategory(item.name) : undefined}
                     >
                       <th scope="row" className="min-w-0 pl-1 text-left font-normal">
-                        {clickable ? (
+                        {rowClickable ? (
                           <button
                             type="button"
                             className="flex h-10 w-full min-w-0 items-center gap-2 text-left focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden"
@@ -175,7 +178,7 @@ export function CategoryCard({ data, tab, onTabChange, onSelectCategory }: Categ
                       </th>
                       <td className="truncate text-right tabular-nums">{formatWon(item.amount)}</td>
                       <td className="pr-1 text-right text-caption text-muted-foreground tabular-nums">
-                        {Math.round(item.share * 100)}%
+                        {Math.round(share * 100)}%
                       </td>
                     </tr>
                   )
