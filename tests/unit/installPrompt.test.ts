@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   captureInstallPrompt,
-  detectIOS,
-  detectStandalone,
   getDeferredPrompt,
   setDeferredPrompt,
   wasInstalledThisSession,
   type BeforeInstallPromptEvent,
 } from '@vibe/core/lib/pwa/installPrompt'
+import { detectIOS, detectStandalone } from '@vibe/core/lib/pwa/detectPlatform'
 
 describe('설치 상태 판별', () => {
   it('display-mode standalone 또는 iOS navigator.standalone이면 설치됨', () => {

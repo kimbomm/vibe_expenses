@@ -1,7 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
+import { detectIOS, detectStandalone } from '../lib/pwa/detectPlatform'
 import {
-  detectIOS,
-  detectStandalone,
   getDeferredPrompt,
   setDeferredPrompt,
   subscribeInstallPrompt,
