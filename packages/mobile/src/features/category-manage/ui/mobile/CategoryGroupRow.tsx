@@ -30,6 +30,8 @@ export function CategoryGroupRow({
 }: CategoryGroupRowProps) {
   const subCount = group.subcategories.length
   const writable = canEdit && !group.locked
+  // 부채 대분류는 잠겨도 소분류는 편집할 수 있다(옛 화면과 같은 동작)
+  const subWritable = canEdit
 
   return (
     <div>
@@ -84,7 +86,7 @@ export function CategoryGroupRow({
                   aria-hidden="true"
                 />
                 <span className="min-w-0 flex-1 truncate text-body-m">{sub.name}</span>
-                {writable ? (
+                {subWritable ? (
                   <IconButton label={`${sub.name} 수정`} onClick={() => onEditSub(sub.name)}>
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </IconButton>
@@ -92,10 +94,10 @@ export function CategoryGroupRow({
               </li>
             ))}
           </ul>
-          {subCount === 0 && !group.locked ? (
+          {subCount === 0 ? (
             <p className="py-3 pl-10 text-body-d text-muted-foreground">소분류가 없어요</p>
           ) : null}
-          {writable ? (
+          {subWritable ? (
             <button
               type="button"
               onClick={onAddSub}
