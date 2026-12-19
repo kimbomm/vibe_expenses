@@ -50,7 +50,7 @@ export function useExportAsset({ ledgerId, onCancel }: UseExportAssetOptions) {
       const headers = getAssetExportHeaders()
       // xlsx는 내보내기를 누를 때만 내려받는다
       const { generateExcel, downloadExcel } = await import('../../../lib/export/excelGenerator')
-      const blob = generateExcel(formattedAssets, headers, '자산현황')
+      const blob = await generateExcel(formattedAssets, headers, '자산현황')
       downloadExcel(blob, filename)
 
       setTimeout(() => {

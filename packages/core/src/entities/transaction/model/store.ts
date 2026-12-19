@@ -36,7 +36,9 @@ interface TransactionState {
   fetchTransactionsByMonths: (ledgerId: string, monthKeys: string[]) => Promise<void>
   addTransaction: (
     transaction: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>,
-    userId: string
+    userId: string,
+    /** refetch: false이면 저장 후 그 달을 다시 읽지 않는다(일괄 가져오기가 끝에 한 번만 읽는다) */
+    options?: { refetch?: boolean }
   ) => Promise<string>
   /** 수정 후 transactionId를 돌려준다. 날짜가 다른 달로 바뀌면 새 ID */
   updateTransaction: (
@@ -221,7 +223,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   },
 
   // 거래내역 추가
-  addTransaction: async (transaction, userId) => {
+  addTransaction: async (transaction, userId, options) => {
     try {
       // 암호화
       const encryptionKey = getEncryptionKey(transaction.ledgerId)
@@ -234,10 +236,13 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
       set((state) => ({ writeRevision: state.writeRevision + 1 }))
 
       // 생성 후 해당 월의 거래내역 다시 조회
-      const date = transaction.date instanceof Date ? transaction.date : new Date(transaction.date)
-      const year = date.getFullYear()
-      const month = date.getMonth() + 1
-      await get().fetchTransactionsByMonth(transaction.ledgerId, year, month)
+      if (options?.refetch !== false) {
+        const date =
+          transaction.date instanceof Date ? transaction.date : new Date(transaction.date)
+        const year = date.getFullYear()
+        const month = date.getMonth() + 1
+        await get().fetchTransactionsByMonth(transaction.ledgerId, year, month)
+      }
 
       return transactionId
     } catch (error) {

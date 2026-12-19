@@ -4,6 +4,7 @@
 
 import type { ValidatedCategory } from './categoryValidator'
 import { convertToCategoryMap } from './categoryValidator'
+export { summarizeCategories, type CategoryImportSummary } from './categoryValidator'
 import { useCategoryStore } from '../../entities/category/model/store'
 import { useTransactionStore } from '../../entities/transaction/model/store'
 import type { CategoryType } from '../../types'
