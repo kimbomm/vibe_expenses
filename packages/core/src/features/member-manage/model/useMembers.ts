@@ -5,6 +5,7 @@ import { useInvitationStore } from '../../../entities/invitation/model/store'
 import { getInviteErrorMessage } from '../../../entities/invitation/model/memberLimit'
 import type { MemberUsage } from '../../../entities/invitation/model/memberLimit'
 import { failure, type ActionResult } from '../../../lib/actionResult'
+import { shouldRetryFetch } from '../../../lib/fetchRetry'
 import type { Invitation, Ledger, Member } from '../../../types'
 import { checkInviteEmail, normalizeEmail, type InviteEmailCheck } from '../lib/inviteValidation'
 import {
@@ -31,6 +32,10 @@ export interface UseMembersResult extends MemberPermissions {
   /** 멤버 + 대기 초대. 머리글 "멤버 N명 · 초대 대기 M건 / 최대 10명"에 쓴다 */
   usage: MemberUsage
   loading: boolean
+  /** 대기 초대 조회 실패 문구(owner만 조회한다. 없으면 null). 초대 전송·취소 실패와는 별개 */
+  pendingError: string | null
+  /** 실패한 대기 초대 조회를 1회 다시 한다. 오류가 없거나 조회 중이면 아무것도 하지 않는다 */
+  retryPending: () => Promise<void>
   /** 초대 입력 검사(칸 아래 문구·저장 버튼 활성). 순수 계산이라 입력마다 불러도 읽기가 없다 */
   checkEmail: (email: string) => InviteEmailCheck
   changeRole: (userId: string, role: InvitableRole) => Promise<ActionResult>
@@ -58,6 +63,9 @@ export function useMembers(ledgerId: string | undefined): UseMembersResult {
   const cachedPending = useInvitationStore((s) =>
     ledgerId ? s.pendingInvitations[ledgerId] : undefined
   )
+  const pendingFetchError = useInvitationStore((s) =>
+    ledgerId ? (s.pendingFetchErrors[ledgerId] ?? null) : null
+  )
   const fetchPendingInvitations = useInvitationStore((s) => s.fetchPendingInvitations)
   const sendInvitation = useInvitationStore((s) => s.sendInvitation)
   const cancelInvitationInStore = useInvitationStore((s) => s.cancelInvitation)
@@ -73,6 +81,13 @@ export function useMembers(ledgerId: string | undefined): UseMembersResult {
   useEffect(() => {
     if (needsPendingFetch && ledgerId) fetchPendingInvitations(ledgerId)
   }, [needsPendingFetch, ledgerId, fetchPendingInvitations])
+
+  const pendingError = isOwner ? pendingFetchError : null
+  const retryPending = useCallback(async () => {
+    if (ledgerId && isOwner && shouldRetryFetch(pendingError, loading)) {
+      await fetchPendingInvitations(ledgerId)
+    }
+  }, [ledgerId, isOwner, pendingError, loading, fetchPendingInvitations])
 
   const pendingInvitations = isOwner ? (cachedPending ?? EMPTY_INVITATIONS) : EMPTY_INVITATIONS
   const memberCount = ledger?.members.length ?? 0
@@ -180,6 +195,8 @@ export function useMembers(ledgerId: string | undefined): UseMembersResult {
     pendingInvitations,
     usage,
     loading,
+    pendingError,
+    retryPending,
     checkEmail,
     changeRole,
     removeMember,

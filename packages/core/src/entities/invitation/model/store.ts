@@ -21,7 +21,11 @@ interface InvitationState {
   pendingCount: number
   // 로딩 상태
   loading: boolean
+  // 초대 전송·수락 등 액션 실패 문구
   error: string | null
+  // 조회 실패 문구(액션 오류와 분리). 화면의 [다시 시도]가 쓴다
+  receivedFetchError: string | null
+  pendingFetchErrors: Record<string, string | null>
 
   // 받은 초대 조회
   fetchReceivedInvitations: (email: string) => Promise<void>
@@ -66,20 +70,25 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
   pendingCount: 0,
   loading: false,
   error: null,
+  receivedFetchError: null,
+  pendingFetchErrors: {},
 
   fetchReceivedInvitations: async (email: string) => {
-    set({ loading: true, error: null })
+    set({ loading: true, receivedFetchError: null })
     try {
       const invitations = await getInvitationsByEmail(email)
       set({ receivedInvitations: invitations, loading: false })
     } catch (error) {
       console.error('받은 초대 조회 실패:', error)
-      set({ error: '초대 목록을 불러오는데 실패했습니다.', loading: false })
+      set({ receivedFetchError: '초대 목록을 불러오는데 실패했습니다.', loading: false })
     }
   },
 
   fetchPendingInvitations: async (ledgerId: string) => {
-    set({ loading: true, error: null })
+    set((state) => ({
+      loading: true,
+      pendingFetchErrors: { ...state.pendingFetchErrors, [ledgerId]: null },
+    }))
     try {
       const invitations = await getPendingInvitationsByLedger(ledgerId)
       set((state) => ({
@@ -91,7 +100,13 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
       }))
     } catch (error) {
       console.error('대기 초대 조회 실패:', error)
-      set({ error: '초대 목록을 불러오는데 실패했습니다.', loading: false })
+      set((state) => ({
+        pendingFetchErrors: {
+          ...state.pendingFetchErrors,
+          [ledgerId]: '초대 목록을 불러오는데 실패했습니다.',
+        },
+        loading: false,
+      }))
     }
   },
 
@@ -217,6 +232,8 @@ export const useInvitationStore = create<InvitationState>((set, get) => ({
       pendingCount: 0,
       loading: false,
       error: null,
+      receivedFetchError: null,
+      pendingFetchErrors: {},
     })
   },
 }))
