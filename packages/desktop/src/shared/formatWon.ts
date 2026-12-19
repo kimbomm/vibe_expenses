@@ -1,4 +1,5 @@
-import { formatNumber, isReadableAmount, UNREADABLE_AMOUNT_LABEL } from '@vibe/core/lib/utils'
+import { formatNumber } from '@vibe/core/lib/utils/format'
+import { isReadableAmount, UNREADABLE_AMOUNT_LABEL } from '@vibe/core/lib/utils/amount'
 
 /**
  * 금액 표시: 원 단위, 천 단위 쉼표. 부호는 sign으로 붙인다("−"는 마이너스 기호).
