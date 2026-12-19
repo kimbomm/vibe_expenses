@@ -91,11 +91,6 @@ export function validateTransactionRow(
   const skipCategoryValidation = options?.skipCategoryValidation ?? false
   const errors: ValidationError[] = []
 
-  // 디버깅: 마이그레이션 모드 확인
-  if (skipCategoryValidation) {
-    console.log('[Migration Mode] 카테고리/결제수단 검증 건너뛰기')
-  }
-
   // 타입 검증
   const type = normalizeType(row.type)
   if (!type) {
@@ -248,15 +243,19 @@ export function validateTransactionRows(
   options?: { skipCategoryValidation?: boolean }
 ): {
   valid: ValidatedTransaction[]
+  /** valid[i]가 엑셀의 몇 번째 행인지(헤더 제외 1행 = 2) */
+  validRowNumbers: number[]
   invalid: Array<{ row: number; errors: ValidationError[] }>
 } {
   const valid: ValidatedTransaction[] = []
+  const validRowNumbers: number[] = []
   const invalid: Array<{ row: number; errors: ValidationError[] }> = []
 
   rows.forEach((row, index) => {
     const result = validateTransactionRow(row, index, categories, options)
     if (result.valid && result.transaction) {
       valid.push(result.transaction)
+      validRowNumbers.push(index + 2)
     } else {
       invalid.push({
         row: index + 2, // Excel 행 번호 (헤더 제외, 1-based)
@@ -265,5 +264,5 @@ export function validateTransactionRows(
     }
   })
 
-  return { valid, invalid }
+  return { valid, validRowNumbers, invalid }
 }

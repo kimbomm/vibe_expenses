@@ -158,8 +158,32 @@ export function convertToCategoryMap(
   categories
     .filter((c) => c.type === type)
     .forEach((category) => {
-      map[category.category1] = category.category2
+      // 같은 대분류가 여러 행에 나오면 소분류를 합친다(마지막 행이 앞 행을 덮어쓰지 않게)
+      const merged = [...(map[category.category1] ?? []), ...category.category2]
+      map[category.category1] = [...new Set(merged)]
     })
 
   return map
+}
+
+export interface CategoryImportSummary {
+  /** 적용 후 대분류 수(종류별 합) */
+  category1Count: number
+  /** 적용 후 소분류 수(종류별 합) */
+  category2Count: number
+}
+
+/** 덮어쓰기로 실제 적용될 대분류·소분류 수 (같은 대분류의 여러 행은 합쳐 센다) */
+export function summarizeCategories(categories: ValidatedCategory[]): CategoryImportSummary {
+  const types: CategoryType[] = ['income', 'expense', 'payment', 'asset']
+  let category1Count = 0
+  let category2Count = 0
+  for (const type of types) {
+    const map = convertToCategoryMap(categories, type)
+    for (const list of Object.values(map)) {
+      category1Count += 1
+      category2Count += list.length
+    }
+  }
+  return { category1Count, category2Count }
 }

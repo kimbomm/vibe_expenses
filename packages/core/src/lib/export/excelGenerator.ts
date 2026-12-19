@@ -1,17 +1,18 @@
 /**
  * Excel 파일 생성 유틸리티
+ *
+ * xlsx(SheetJS)는 정적으로 가져오지 않고, 파일을 만들 때 import()로 내려받는다
  */
-
-import * as XLSX from 'xlsx'
 
 /**
  * 데이터 배열을 Excel Blob으로 변환
  */
-export function generateExcel(
+export async function generateExcel(
   data: Record<string, unknown>[],
   headers: string[],
   sheetName: string
-): Blob {
+): Promise<Blob> {
+  const XLSX = await import('xlsx')
   // 헤더를 포함한 데이터 생성
   const worksheetData = data.map((row) => {
     const rowData: Record<string, unknown> = {}

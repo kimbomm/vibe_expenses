@@ -58,7 +58,7 @@ export function useExportTransaction({ ledgerId, onCancel }: UseExportTransactio
       const filename = generateExportFilename(filter)
       // xlsx는 내보내기를 누를 때만 내려받는다
       const { generateExcel, downloadExcel } = await import('../../../lib/export/excelGenerator')
-      const blob = generateExcel(formattedData, headers, '거래내역')
+      const blob = await generateExcel(formattedData, headers, '거래내역')
       downloadExcel(blob, filename)
 
       setTimeout(() => {

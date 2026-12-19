@@ -148,7 +148,8 @@ export async function getTransactionsByLedger(ledgerId: string): Promise<Transac
 }
 
 /**
- * 가계부의 모든 거래 월 목록 조회
+ * [이전 방식] 가계부의 모든 거래 월 목록 조회 (호출당 약 74회 읽기)
+ * 새 내보내기는 쓰지 않는다. 옛 DateFilterSelector 전용이며 PR-12에서 옛 화면과 함께 제거
  * ledgers/{ledgerId}/transactions 서브컬렉션의 문서 ID 목록 반환
  *
  * 주의: Firestore 서브컬렉션 구조에서 부모 문서가 없으면 조회되지 않을 수 있습니다.
