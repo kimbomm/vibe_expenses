@@ -1,4 +1,5 @@
 import type { NetWorthSummary } from '@vibe/core/features/home-summary/model/useNetWorthSummary'
+import { unreadableAmountNotice } from '@vibe/core/lib/utils'
 import { Button } from '@vibe/ui-desktop/button'
 import { formatWon } from '../../../../shared/formatWon'
 import { HomeCard, SkeletonBar } from './HomeSection'
@@ -13,6 +14,8 @@ const BODY = 'flex min-h-[96px] flex-col px-5 pb-5 lg:min-h-[148px]'
 
 export function NetWorthCard({ netWorth, canEdit, onOpenAssets }: NetWorthCardProps) {
   const empty = netWorth.count === 0
+  // 잔액을 읽을 수 없는 자산은 합계에서 빠진다. 합계가 불완전하다는 한 줄
+  const notice = unreadableAmountNotice(netWorth.unreadableCount)
   return (
     <HomeCard title="자산" action={{ label: '자산 보기', onClick: onOpenAssets }}>
       {!netWorth.loaded ? (
@@ -39,6 +42,9 @@ export function NetWorthCard({ netWorth, canEdit, onOpenAssets }: NetWorthCardPr
           <div className="mt-2 text-caption leading-5 text-muted-foreground">
             자산 {formatWon(netWorth.assets)} · 부채 {formatWon(netWorth.liabilities)}
           </div>
+          {notice ? (
+            <div className="text-caption leading-5 text-muted-foreground">{notice}</div>
+          ) : null}
         </div>
       )}
     </HomeCard>

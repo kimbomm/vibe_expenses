@@ -126,13 +126,13 @@ describe('encryption', () => {
       expect(await encryptNumber(0, key)).not.toBe('')
     })
 
-    it('빈 암호문은 0으로 복호화된다', async () => {
-      expect(await decryptNumber('', key)).toBe(0)
+    it('빈 암호문은 0이 아니라 NaN(읽을 수 없음)이다', async () => {
+      expect(await decryptNumber('', key)).toBeNaN()
     })
 
-    it('숫자가 아닌 평문은 0으로 처리한다', async () => {
+    it('숫자가 아닌 평문은 0이 아니라 NaN이다', async () => {
       const cipher = await encrypt('abc', key)
-      expect(await decryptNumber(cipher, key)).toBe(0)
+      expect(await decryptNumber(cipher, key)).toBeNaN()
     })
   })
 

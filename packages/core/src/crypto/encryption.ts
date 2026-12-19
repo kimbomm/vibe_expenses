@@ -101,12 +101,10 @@ export async function encrypt(plainText: string, keyBase64: string): Promise<str
 }
 
 /**
- * 암호문 복호화
- * @param cipherText Base64로 인코딩된 암호문 (IV 포함)
- * @param keyBase64 Base64로 인코딩된 암호화 키
- * @returns 복호화된 평문
+ * 암호문 복호화. 실패하면 null(다른 키로 암호화된 값, 손상된 값, 암호문이 아닌 값)
+ * 로그에는 오류 이름만 남긴다. 암호문·평문·키는 남기지 않는다
  */
-export async function decrypt(cipherText: string, keyBase64: string): Promise<string> {
+export async function tryDecrypt(cipherText: string, keyBase64: string): Promise<string | null> {
   if (!cipherText) return ''
 
   try {
@@ -129,26 +127,63 @@ export async function decrypt(cipherText: string, keyBase64: string): Promise<st
     const decoder = new TextDecoder()
     return decoder.decode(decrypted)
   } catch (error) {
-    console.error('복호화 실패:', error)
-    // 복호화 실패 시 원본 반환 (마이그레이션 중 암호화되지 않은 데이터 처리)
-    return cipherText
+    console.error('복호화 실패:', error instanceof Error ? error.name : 'UnknownError')
+    return null
   }
 }
 
 /**
- * 숫자 암호화 (금액 등)
+ * 암호문 복호화 (글자 필드용)
+ * @param cipherText Base64로 인코딩된 암호문 (IV 포함)
+ * @param keyBase64 Base64로 인코딩된 암호화 키
+ * @returns 복호화된 평문. 실패하면 원본을 그대로 돌려준다(마이그레이션 중 암호화되지 않은
+ *   데이터 호환). 화면에 낼 때는 entities/asset/lib/assetHistory.ts의 readableAssetText로 거른다.
+ *   금액은 decryptNumber를 쓴다(원본 문자열을 숫자로 바꾸면 실패를 구분할 수 없다)
+ */
+export async function decrypt(cipherText: string, keyBase64: string): Promise<string> {
+  const plain = await tryDecrypt(cipherText, keyBase64)
+  return plain ?? cipherText
+}
+
+/**
+ * 숫자 암호화 (금액 등). 유한한 숫자가 아니면(NaN 등 읽을 수 없는 금액) 저장하지 않도록 예외를 던진다
  */
 export async function encryptNumber(value: number, keyBase64: string): Promise<string> {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error('금액이 올바르지 않아 저장할 수 없습니다')
+  }
   return encrypt(String(value), keyBase64)
 }
 
 /**
- * 암호화된 숫자 복호화
+ * 암호화된 숫자 복호화.
+ * 복호화에 실패하거나(다른 키, 손상된 값) 결과가 숫자가 아니면 **NaN**을 돌려준다.
+ * 예전에는 0을 돌려줘 합계에 0으로 섞였다. 호출 쪽은 lib/utils/amount.ts의 isReadableAmount로
+ * 구분해 합계에서 빼고 "금액을 읽을 수 없어요"로 표시한다
  */
 export async function decryptNumber(cipherText: string, keyBase64: string): Promise<number> {
-  const decrypted = await decrypt(cipherText, keyBase64)
-  const num = Number(decrypted)
-  return isNaN(num) ? 0 : num
+  const plain = await tryDecrypt(cipherText, keyBase64)
+  return parseAmountText(plain)
+}
+
+/** 복호화한 금액 글자 → 숫자. 비었거나 숫자가 아니면 NaN */
+function parseAmountText(text: string | null): number {
+  if (text === null) return NaN
+  const trimmed = text.trim()
+  if (!trimmed) return NaN
+  const num = Number(trimmed)
+  return Number.isFinite(num) ? num : NaN
+}
+
+/**
+ * 저장된 금액 필드 값을 숫자로. 암호화되지 않은 옛 값(숫자, 숫자 글자)은 그대로 쓰고,
+ * 암호문이면 복호화한다. 키가 없거나 읽을 수 없으면 NaN
+ */
+export async function decryptAmountField(value: unknown, keyBase64?: string): Promise<number> {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : NaN
+  if (typeof value !== 'string') return NaN
+  if (isEncrypted(value)) return keyBase64 ? decryptNumber(value, keyBase64) : NaN
+  return parseAmountText(value)
 }
 
 /**

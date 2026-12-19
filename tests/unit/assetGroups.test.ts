@@ -40,6 +40,7 @@ describe('summarizeAssets', () => {
       liabilities: 300,
       net: 1_200,
       count: 3,
+      unreadableCount: 0,
     })
   })
 
@@ -53,6 +54,7 @@ describe('summarizeAssets', () => {
       liabilities: 0,
       net: 0,
       count: 0,
+      unreadableCount: 0,
     })
   })
 

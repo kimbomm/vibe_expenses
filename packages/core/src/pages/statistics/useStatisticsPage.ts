@@ -5,6 +5,7 @@ import { useTransactionStore } from '../../entities/transaction/model/store'
 import type { Transaction } from '../../types'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
+import { isReadableAmount } from '../../lib/utils/amount'
 
 export function useStatisticsPage() {
   const { ledgerId } = useParams<{ ledgerId: string }>()
@@ -17,6 +18,12 @@ export function useStatisticsPage() {
     if (!ledgerId) return EMPTY_ARRAY
     return state.transactions[ledgerId] || EMPTY_ARRAY
   })
+  // 금액을 읽을 수 없는(복호화 실패) 거래는 모든 통계에서 뺀다. 0으로 더하면 합계·순위가 조용히 틀린다.
+  // 몇 건을 뺐는지는 unreadableCount(선택한 달)로 알린다
+  const readableTransactions = useMemo(
+    () => transactions.filter((t) => isReadableAmount(t.amount)),
+    [transactions]
+  )
   const fetchTransactionsByMonth = useTransactionStore((state) => state.fetchTransactionsByMonth)
 
   // 현재 날짜를 기본값으로 설정
@@ -42,36 +49,48 @@ export function useStatisticsPage() {
   // 현재 월 거래 필터링
   const currentMonthTransactions = useMemo(() => {
     if (!ledgerId) return []
-    return transactions.filter(
+    return readableTransactions.filter(
       (t) =>
         t.ledgerId === ledgerId &&
         t.date.getFullYear() === selectedYear &&
         t.date.getMonth() === selectedMonthNum - 1
     )
+  }, [ledgerId, readableTransactions, selectedYear, selectedMonthNum])
+
+  // 선택한 달에서 금액을 읽을 수 없어 통계에서 뺀 거래 수
+  const unreadableCount = useMemo(() => {
+    if (!ledgerId) return 0
+    return transactions.filter(
+      (t) =>
+        t.ledgerId === ledgerId &&
+        t.date.getFullYear() === selectedYear &&
+        t.date.getMonth() === selectedMonthNum - 1 &&
+        !isReadableAmount(t.amount)
+    ).length
   }, [ledgerId, transactions, selectedYear, selectedMonthNum])
 
   // 전월 거래 필터링
   const prevMonthTransactions = useMemo(() => {
     if (!ledgerId) return []
     const prevDate = new Date(selectedYear, selectedMonthNum - 2, 1)
-    return transactions.filter(
+    return readableTransactions.filter(
       (t) =>
         t.ledgerId === ledgerId &&
         t.date.getFullYear() === prevDate.getFullYear() &&
         t.date.getMonth() === prevDate.getMonth()
     )
-  }, [ledgerId, transactions, selectedYear, selectedMonthNum])
+  }, [ledgerId, readableTransactions, selectedYear, selectedMonthNum])
 
   // 전년 동월 거래 필터링
   const prevYearMonthTransactions = useMemo(() => {
     if (!ledgerId) return []
-    return transactions.filter(
+    return readableTransactions.filter(
       (t) =>
         t.ledgerId === ledgerId &&
         t.date.getFullYear() === selectedYear - 1 &&
         t.date.getMonth() === selectedMonthNum - 1
     )
-  }, [ledgerId, transactions, selectedYear, selectedMonthNum])
+  }, [ledgerId, readableTransactions, selectedYear, selectedMonthNum])
 
   // 현재 월 요약
   const currentSummary = useMemo(() => {
@@ -130,7 +149,7 @@ export function useStatisticsPage() {
     const months: Array<{ month: string; income: number; expense: number; balance: number }> = []
     for (let i = 5; i >= 0; i--) {
       const date = new Date(selectedYear, selectedMonthNum - 1 - i, 1)
-      const monthTransactions = transactions.filter(
+      const monthTransactions = readableTransactions.filter(
         (t) =>
           t.ledgerId === ledgerId &&
           t.date.getFullYear() === date.getFullYear() &&
@@ -150,7 +169,7 @@ export function useStatisticsPage() {
       })
     }
     return months
-  }, [ledgerId, transactions, selectedYear, selectedMonthNum])
+  }, [ledgerId, readableTransactions, selectedYear, selectedMonthNum])
 
   // 결제수단 1단계별 분석
   const expenseByPaymentMethod1 = useMemo(() => {
@@ -314,6 +333,7 @@ export function useStatisticsPage() {
     setSelectedMonth,
     monthLabel,
     currentSummary,
+    unreadableCount,
     prevMonthSummary,
     prevYearSummary,
     getChangeRate,

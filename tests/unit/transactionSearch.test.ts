@@ -149,7 +149,12 @@ describe('filterTransactions', () => {
 
 describe('sumTransactions / splitByQuery', () => {
   it('건수와 수입·지출 합계', () => {
-    expect(sumTransactions(data)).toEqual({ count: 4, income: 3200000, expense: 61300 })
+    expect(sumTransactions(data)).toEqual({
+      count: 4,
+      income: 3200000,
+      expense: 61300,
+      unreadableCount: 0,
+    })
   })
 
   it('검색어와 맞는 부분을 나눈다', () => {
@@ -204,8 +209,18 @@ describe('검색 기간', () => {
 describe('날짜별 묶음', () => {
   it('달력 칸 합계와 날짜 거르기', () => {
     const map = summarizeByDay(data)
-    expect(map.get('2026-12-15')).toEqual({ income: 0, expense: 42800, count: 2 })
-    expect(map.get('2026-12-10')).toEqual({ income: 3200000, expense: 0, count: 1 })
+    expect(map.get('2026-12-15')).toEqual({
+      income: 0,
+      expense: 42800,
+      count: 2,
+      unreadableCount: 0,
+    })
+    expect(map.get('2026-12-10')).toEqual({
+      income: 3200000,
+      expense: 0,
+      count: 1,
+      unreadableCount: 0,
+    })
     expect(transactionsOnDay(data, new Date(2026, 11, 15))).toHaveLength(2)
     expect(dayKey(new Date(2026, 0, 5))).toBe('2026-01-05')
   })

@@ -12,7 +12,7 @@ import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
 import { useLedgerPermission } from '@vibe/core/hooks/useLedgerPermission'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
-import { formatWon } from '../../../../shared/formatWon'
+import { formatSignedWon } from '../../../../shared/formatWon'
 import { useTransactionSheet } from '../../../transaction-create/model/useTransactionSheet'
 import { useTransactionDetail } from '../../model/useTransactionDetail'
 
@@ -95,8 +95,7 @@ function DetailBody() {
                 : 'text-amount-xl font-bold tabular-nums'
             }
           >
-            {isIncome ? '+' : '−'}
-            {formatWon(tx.amount)}
+            {formatSignedWon(isIncome ? tx.amount : -tx.amount)}
           </p>
         </div>
         <dl className="divide-y text-body-m">
@@ -152,7 +151,7 @@ function DetailBody() {
         }}
         onConfirm={() => void confirmDelete()}
         title="이 거래를 삭제할까요?"
-        description={`${title} ${isIncome ? '+' : '−'}${formatWon(tx.amount)} · ${format(tx.date, 'M월 d일', { locale: ko })}. 삭제하면 되돌릴 수 없어요.`}
+        description={`${title} ${formatSignedWon(isIncome ? tx.amount : -tx.amount)} · ${format(tx.date, 'M월 d일', { locale: ko })}. 삭제하면 되돌릴 수 없어요.`}
         confirmLabel="삭제"
         destructive
         loading={deleting}

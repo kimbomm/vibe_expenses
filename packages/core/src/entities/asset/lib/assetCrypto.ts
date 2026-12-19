@@ -6,7 +6,7 @@ import {
   encrypt,
   decrypt,
   encryptNumber,
-  decryptNumber,
+  decryptAmountField,
   isEncrypted,
   preloadKey,
 } from '../../../crypto/encryption'
@@ -27,22 +27,20 @@ export async function encryptAsset(asset: NewAsset, encryptionKey: string): Prom
 }
 
 /**
- * 자산 데이터 복호화 (조회 후)
+ * 자산 데이터 복호화 (조회 후).
+ * 잔액을 읽을 수 없으면 balance는 NaN이다(0으로 바꾸지 않는다). 순자산 합계는 이 자산을 빼고
+ * unreadableCount로 알린다(lib/assetGroups.ts)
  */
 export async function decryptAsset(asset: Asset, encryptionKey: string): Promise<Asset> {
-  if (!encryptionKey) return asset
+  if (!encryptionKey) return { ...asset, balance: await decryptAmountField(asset.balance) }
 
   const nameIsEncrypted = isEncrypted(asset.name)
-  const balanceIsEncrypted =
-    typeof asset.balance === 'string' && isEncrypted(asset.balance as unknown as string)
   const memoIsEncrypted = asset.memo && isEncrypted(asset.memo)
 
   return {
     ...asset,
     name: nameIsEncrypted ? await decrypt(asset.name, encryptionKey) : asset.name,
-    balance: balanceIsEncrypted
-      ? await decryptNumber(asset.balance as unknown as string, encryptionKey)
-      : asset.balance,
+    balance: await decryptAmountField(asset.balance, encryptionKey),
     memo: memoIsEncrypted ? await decrypt(asset.memo!, encryptionKey) : asset.memo,
   }
 }
@@ -51,7 +49,8 @@ export async function decryptAsset(asset: Asset, encryptionKey: string): Promise
  * 자산 목록 복호화 (배치 최적화)
  */
 export async function decryptAssets(assets: Asset[], encryptionKey: string): Promise<Asset[]> {
-  if (!encryptionKey || assets.length === 0) return assets
+  if (assets.length === 0) return assets
+  if (!encryptionKey) return Promise.all(assets.map((a) => decryptAsset(a, '')))
 
   // 키를 미리 로드하여 캐싱
   await preloadKey(encryptionKey)
@@ -106,30 +105,28 @@ export async function encryptAssetLog(
   }
 }
 
+/** 이력의 이전·이후 잔액. 값이 없으면(null·undefined) 그대로 없음, 있는데 읽을 수 없으면 NaN */
+async function decryptLogBalance(
+  value: number | undefined,
+  encryptionKey: string
+): Promise<number | undefined> {
+  if (value === undefined || value === null) return value
+  return decryptAmountField(value, encryptionKey)
+}
+
 /**
- * 자산 로그 복호화 (조회 후)
+ * 자산 로그 복호화 (조회 후). 읽을 수 없는 잔액은 NaN이고, 이력 화면(lib/assetHistory.ts)이
+ * 잔액 변경 항목을 빼거나 금액 없이 보인다
  */
 export async function decryptAssetLog(log: AssetLog, encryptionKey: string): Promise<AssetLog> {
   if (!encryptionKey) return log
 
-  const prevBalanceIsEncrypted =
-    log.previousBalance !== undefined &&
-    typeof log.previousBalance === 'string' &&
-    isEncrypted(log.previousBalance as unknown as string)
-  const newBalanceIsEncrypted =
-    log.newBalance !== undefined &&
-    typeof log.newBalance === 'string' &&
-    isEncrypted(log.newBalance as unknown as string)
   const descriptionIsEncrypted = isEncrypted(log.description)
 
   return {
     ...log,
-    previousBalance: prevBalanceIsEncrypted
-      ? await decryptNumber(log.previousBalance as unknown as string, encryptionKey)
-      : log.previousBalance,
-    newBalance: newBalanceIsEncrypted
-      ? await decryptNumber(log.newBalance as unknown as string, encryptionKey)
-      : log.newBalance,
+    previousBalance: await decryptLogBalance(log.previousBalance, encryptionKey),
+    newBalance: await decryptLogBalance(log.newBalance, encryptionKey),
     description: await decryptLogDescription(
       log.description,
       descriptionIsEncrypted,
