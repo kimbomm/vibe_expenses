@@ -12,6 +12,8 @@ export const fakeDb = {
   commits: 0,
   /** 다음 batch.commit()을 이 오류로 실패시킨다 (아무 쓰기도 반영되지 않음) */
   failNextCommit: null as Error | null,
+  /** 다음 setDoc()을 이 오류로 실패시킨다 (아무 쓰기도 반영되지 않음) */
+  failNextSetDoc: null as Error | null,
   reset() {
     this.docs.clear()
     this.reads = 0
@@ -19,6 +21,7 @@ export const fakeDb = {
     this.nextId = 1
     this.commits = 0
     this.failNextCommit = null
+    this.failNextSetDoc = null
   },
   /** 테스트 데이터 직접 심기 */
   seed(path: string, data: Record<string, any>) {
@@ -127,11 +130,25 @@ export function deleteField() {
   return DELETE_FIELD
 }
 
-/** setDoc: merge면 최상위 필드만 합친다. deleteField()는 그 필드를 지운다 */
-export async function setDoc(ref: any, data: Record<string, any>, options?: { merge?: boolean }) {
+/**
+ * setDoc: merge면 최상위 필드만 합친다. deleteField()는 그 필드를 지운다.
+ * mergeFields면 지정한 최상위 필드만 값 전체를 교체한다(나머지 필드는 그대로)
+ */
+export async function setDoc(
+  ref: any,
+  data: Record<string, any>,
+  options?: { merge?: boolean; mergeFields?: string[] }
+) {
+  if (fakeDb.failNextSetDoc) {
+    const err = fakeDb.failNextSetDoc
+    fakeDb.failNextSetDoc = null
+    throw err
+  }
   fakeDb.writes++
-  const base = options?.merge ? { ...(fakeDb.docs.get(ref.path) ?? {}) } : {}
+  const partial = options?.merge || options?.mergeFields
+  const base = partial ? { ...(fakeDb.docs.get(ref.path) ?? {}) } : {}
   for (const [k, v] of Object.entries(resolveData(data))) {
+    if (options?.mergeFields && !options.mergeFields.includes(k)) continue
     if (v === DELETE_FIELD) delete base[k]
     else base[k] = v
   }

@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc, serverTimestamp, deleteField } from 'firebase/firestore'
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '../../../firebase/config'
 import {
   INCOME_CATEGORIES,
@@ -79,24 +79,21 @@ export async function ensureDefaultCategories(ledgerId: string) {
   }
 }
 
+/**
+ * 한 종류(income/expense/payment/asset)의 카테고리 맵을 통째로 바꾼다. 쓰기 1회.
+ *
+ * merge: true는 중첩 맵을 깊게 합쳐 지운 대분류 키가 남으므로 쓰지 않는다.
+ * mergeFields는 지정한 필드 경로의 값만 그대로 교체하고(하위 키 포함) 나머지 필드는 둔다.
+ * 문서가 없으면 만든다. 예전처럼 deleteField 쓰기와 새 값 쓰기를 나누면
+ * 두 번째 쓰기가 실패했을 때 그 종류의 맵이 통째로 사라진다
+ */
 export async function setCategoryGroup(ledgerId: string, type: CategoryType, data: CategoryMap) {
-  const ref = getCategoryDocRef(ledgerId)
-
-  // 기존 타입 전체를 제거하여 중첩 필드가 남지 않도록 처리
   await setDoc(
-    ref,
-    {
-      [type]: deleteField(),
-    },
-    { merge: true }
-  )
-
-  await setDoc(
-    ref,
+    getCategoryDocRef(ledgerId),
     {
       [type]: data,
       updatedAt: serverTimestamp(),
     },
-    { merge: true }
+    { mergeFields: [type, 'updatedAt'] }
   )
 }
