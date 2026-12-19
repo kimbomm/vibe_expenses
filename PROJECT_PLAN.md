@@ -2,7 +2,7 @@
 
 이 문서는 저장소의 현재 코드 기준으로 정리한 기획/아키텍처 문서입니다.
 
-기준: `develop` 브랜치, 커밋 `d75ea42` (2026-12-19). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있고, 모노레포 1·2단계와 3단계 재설계(PR-1~8)는 develop에만 있다. 현황 상세는 `DEVELOPMENT_STATUS.md`.
+기준: `develop` 브랜치, 커밋 `54fe2ca` (2026-12-19). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있고, 모노레포 1·2단계와 3단계 재설계(PR-1~11)는 develop에만 있다. 현황 상세는 `DEVELOPMENT_STATUS.md`.
 
 ## 1. 제품 개요
 
@@ -118,8 +118,8 @@ app -> pages -> widgets -> features -> entities -> shared
 10. 거래 월 이동은 `writeBatch` 한 번으로 처리한다(develop, C-2). 운영에는 아직 옛 방식(`addDoc` 후 `deleteDoc`)이 배포돼 있다
 11. 가계부 삭제는 가계부 문서만 지우고 하위 문서·카테고리는 남는다(D5). 멤버 본인 탈퇴 기능이 없다. 설정의 계정 삭제는 확인 입력까지만 있고 실제로 지우지 않는다
 12. 거래·카테고리 문서의 필드 검증이 규칙에 없다
-13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~9가 develop에 머지됐다(PR-9 가계부·멤버·초대, 2026-12-19). 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
-14. 가계부·멤버·초대·카테고리·데이터 관리 화면은 아직 옛 화면이고 `alert()`·`confirm()`을 쓴다. 모바일은 카테고리 가져오기 진입점이 없다(PR-11 전까지)
+13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~11이 develop에 머지됐다(PR-11 데이터 관리, 2026-12-19). 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
+14. 가계부·멤버·초대·카테고리·데이터 관리 화면은 PR-9~11에서 새 화면으로 바뀌었다. 모바일 데이터 관리는 설정의 시트 4종이다. 삭제 예정인 옛 import 훅에만 `alert()`가 남아 있다(PR-12 삭제)
 
 ## 8. 우선 개선 백로그
 
@@ -128,7 +128,7 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 완료
 
 - 운영 배포 완료 (2026-12-15, PR #3): 비멤버의 `members` 수정 차단, 10명 상한, ownerId·encryptionKey 변경 금지 등 보안 규칙, 초대 수락 batch, 인원 상한 10명 UI, 신규 자산 이력 메모 암호화, 민감 정보 로그 삭제
-- develop에만 있음 (운영 미배포): 모노레포 1·2단계(패키지 분리, 셸 분리), 3단계 재설계 3-0·C-1·C-2·PR-1~8(셸 골격, 로그인, 거래 입력, 홈, 내역·검색, 자산, 통계, 설정 허브), 기존 TS·lint 오류 정리, 디자인 시스템 문서. 단위 테스트 323건(`pnpm test`, 2026-12-19 실행). 규칙 테스트(`pnpm test:rules`)는 이번에 실행하지 않았다(이전 보고 75건, 파일상 `it(` 97개, 미확인)
+- develop에만 있음 (운영 미배포): 모노레포 1·2단계(패키지 분리, 셸 분리), 3단계 재설계 3-0·C-1·C-2·PR-1~11(셸 골격, 로그인, 거래 입력, 홈, 내역·검색, 자산, 통계, 설정 허브, 가계부·멤버·초대, 카테고리, 데이터 관리), 기존 TS·lint 오류 정리, 디자인 시스템 문서. 단위 테스트 385건, 규칙 테스트 102건(2026-12-19 qa 실행)
 
 ### 0. 배포 후속 (최우선, 순서대로)
 
@@ -154,7 +154,7 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 2. 사용자 체감 + 읽기 비용
 
-- C1 `getTransactionMonthKeys`가 36개월을 개별 쿼리해 호출당 읽기 약 74회(`MonthPicker`·`DateFilterSelector`와 거래 내보내기가 아직 사용, 월 키만 `console.log`로 남음). 인프라 비용(Spark 일 5만 읽기)에 직결되므로 방식 변경 필요 (월 문서 목록 조회 등, firebase-security 검토)
+- C1 `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회)는 PR-11에서 거래 내보내기가 쓰지 않게 됐다(선택 기간의 월만 조회). 옛 `DateFilterSelector`(`console.log` 있음)와 함께 PR-12에서 삭제한다. 실제 읽기 수는 실측하지 않았다
 - C2 거래 쓰기 한 번에 검색 기간 전체를 다시 읽는 비용이 남아 있다. PR-12에서 월 단위로 줄이는 것을 검토
 - E1 자산 내보내기 로그 시트 출력 또는 옵션/파일명 정리
 - E2 import 검증 모드 분리 (운영: 카테고리·결제수단 엄격 검증 / 마이그레이션: 선택적 완화)
@@ -162,7 +162,7 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 3. 구조·품질
 
-- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~10 완료, 남은 것 PR-11 데이터 관리, PR-12 정리)
+- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~11 완료, 남은 것 PR-12 정리)
 - e2e 테스트, 핵심 사용자 플로우, UI 컴포넌트 테스트
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
@@ -170,8 +170,8 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 4. UX 리뉴얼
 
 - 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템: `docs/design/design-system.*`. 구현은 `docs/specs/stage3-redesign.md` PR 순서대로 진행 중
-- 3단계에서 남은 화면: PR-11 데이터 관리(모바일 카테고리 가져오기 진입점 포함), PR-12 정리(옛 화면, `ui-desktop` 임시 공유 제거)
-- 새 셸 안에 옛 화면(데이터 관리)이 섞여 있고 `alert()`가 7건(2개 파일, import 훅) 남아 있다. PR-11에서 교체
+- 3단계에서 남은 것: PR-12 정리(옛 훅 4종·`importTransactions`·`getAssetsForExport`·`getTransactionMonthKeys`·`DateFilterSelector` 삭제, `ui-desktop` 임시 공유 제거, 옛 데이터 관리 경로 4개 처리 결정)
+- 삭제 예정인 옛 import 훅에 `alert()` 7건(2개 파일), 옛 export 훅·`DateFilterSelector`에 `console.error`·`console.log`가 남아 있다. PR-12에서 삭제
 - 3단계 완료 후 운영 배포 전: qa 점검(실화면 390px·1280px 라이트·다크, 권한별), 읽기 수 비교
 - 알림(예산·멤버 활동)은 설정에서 "준비 중" 상태. 분석·광고는 수집하지 않음(광고 네트워크 선택 후 재검토)
 

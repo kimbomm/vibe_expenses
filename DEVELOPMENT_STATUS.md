@@ -1,6 +1,6 @@
 # 개발 현황 (코드 기준)
 
-기준: `develop` 브랜치, 커밋 `d75ea42` (2026-12-19). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있다. 그 뒤 모노레포 1·2단계, 3단계 재설계(PR-1~8)는 develop에만 있다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1).
+기준: `develop` 브랜치, 커밋 `54fe2ca` (2026-12-19). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있다. 그 뒤 모노레포 1·2단계, 3단계 재설계(PR-1~11)는 develop에만 있다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1).
 
 표기: [x] 코드로 확인함, [ ] 없음·미완. "미확인"은 코드만으로 알 수 없는 것이다. PR-9는 2026-12-19 develop에 머지됐다(`c761560`).
 
@@ -93,7 +93,7 @@
 - [x] 모바일·PC 재설계(PR-10): 종류 세그먼트 지출·수입·결제수단·자산, 모바일 펼침 목록·이름 시트, PC 2열·소분류 그 자리 수정. 공통 로직은 core `useCategoryManage`(빈 이름·중복 이름 차단, 부채 대분류 이름 변경·삭제 잠금, viewer 쓰기 거부). `alert`·`confirm` 없음
 - [x] 카테고리 저장을 쓰기 1회(`setDoc` + `mergeFields`)로 원자화. 실패해도 이전 값 유지(`fix/category-atomic-write`, 2026-12-19)
 - [ ] 두 멤버가 10분 캐시 안에 같은 종류를 고치면 먼저 저장한 변경이 덮어써질 수 있다. 드물고 금액 손실이 없어 유지(CEO 결정)
-- [ ] 모바일은 카테고리 가져오기 진입점이 없다(PR-8에서 버튼 제거, PR-11 전까지). 라우트와 `ImportCategoryPage.mobile`은 남아 있다
+- [x] 카테고리 가져오기 진입점은 PR-11의 데이터 관리(모바일 시트·PC 모달)다. 같은 대분류가 여러 행에 나뉜 파일은 합친다(이전엔 마지막 행이 덮어씀)
 
 ## 7. 초대/권한
 
@@ -115,11 +115,17 @@
 ## 8. import/export
 
 - [x] 거래 엑셀 가져오기·내보내기, 자산 엑셀 내보내기. xlsx는 동작할 때만 동적 import
-- [x] PC: 설정 > 데이터 관리 카드가 기존 모달 4종(거래 가져오기·내보내기, 자산 내보내기, 카테고리 가져오기)을 연다. 가계부가 없으면 비활성, viewer는 가져오기 숨김
-- [ ] 모바일: 거래·자산 가져오기/내보내기는 옛 화면(`ImportTransactionPage.mobile` 등)이 라우트로 남아 있다. 화면은 PR-11에서 재설계. 모바일 설정의 데이터 관리 진입 방식은 코드로 확인하지 못했다(미확인). 카테고리 가져오기 진입점 없음
+- [x] PR-11(2026-12-19): core 공용 훅 4개(`useTransactionImport`, `useCategoryImport`, `useTransactionExport`, `useAssetExport`)를 모바일 시트와 PC 모달이 공유. 파일을 고르면 자동 파싱·검증, 거래 추가 실패 시 실패한 행부터 이어서 추가(중복 없음), 닫으면 중단하고 추가된 건은 남음. 카테고리 덮어쓰기는 확인 후 종류별 `setDoc`+`mergeFields` 1회
+- [x] 모바일: 설정 > "데이터 관리" 행 → 목록 시트 → 시트 4종(별도 화면 아님, 새 경로 키 없음). 옛 경로 4개는 `/settings`로 replace 후 해당 시트를 열고 새로고침 시 다시 열지 않는다. viewer는 가져오기 행 숨김 + 안내 한 줄
+- [x] PC: 모달 4종(lazy)을 설정 카드와 거래·자산·카테고리 툴바가 공유. 옛 경로 4개는 모달을 연 채 렌더, 닫으면 목록으로. `ProgressBar`·`FileDropzone`은 ui-desktop
+- [x] 권한: 가져오기는 editor 이상(훅에서도 쓰기 차단, 라우트 가드), 내보내기는 viewer 가능
+- [x] 읽기: 내보내기의 "데이터 범위" 사전 조회(호출당 약 74회) 제거. 선택 기간의 월만 월 단위로 조회, 미래 월은 읽지 않음, 실패한 월부터 재시도. 가져오기는 끝에 추가된 달만 1회 읽음(118건 한 달: 118회 → 1회), 훅 진입 시 카테고리 조회 없음. 실측은 하지 않았다(구조로 확인)
+- [x] 내보내기 "전체" 기간은 min(가계부 생성 월, 캐시에 읽어 둔 가장 이른 거래 월)부터 이번 달까지(추가 읽기 없음). 그 이전 거래는 빠질 수 있어 안내 한 줄이 있다(CEO 결정, designer 사후 확인 필요). 직접 선택에서 시작월이 이번 달보다 늦으면 막는다
+- [x] xlsx는 동적 import로 데이터 관리 청크에만. 초기 JS(check-shells 합계) 모바일 677.0 → 676.1 kB, PC 변화 없음. `transactionExporter`·`transactionValidator`의 `console.log` 제거
 - [ ] 거래 CSV 내보내기 UI
-- [ ] 자산 로그 포함 내보내기: 옵션을 켜도 자산 시트만 만들고 파일명에만 `_로그포함`이 붙는다 (`features/asset-export/model/useExportAsset.ts`)
-- [ ] 거래 import는 검증 완화 모드(`skipCategoryValidation`) 사용 (`useImportTransaction.ts`, `transactionValidator.ts`)
+- [ ] 자산 내보내기에 옵션이 없고 로그 시트는 만들지 않는다(`useExportAsset.ts`의 `includeLogs: false` 고정). 옛 훅·`assetExporter`의 `includeLogs` 분기는 PR-12 정리 대상
+- [ ] 거래 import는 검증 완화 모드(`skipCategoryValidation: true`) 사용 (`useTransactionImport.ts`, `transactionValidator.ts`)
+- [ ] 옛 훅 `useImportTransaction`·`useImportCategory`·`useExportTransaction`·`useExportAsset`, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`가 아직 남아 있다(PR-12 삭제). 옛 훅에 `alert`·`console.error`, `DateFilterSelector`에 `console.log`가 있다
 
 ## 9. 보안
 
@@ -142,7 +148,7 @@
 
 - [x] 단위 테스트 `pnpm test` (`tests/unit/`, develop 33개 파일, `vitest.config.ts`): 암호화, 거래·자산 API, 스토어, 권한 가드, 라우트 경로, 금액 입력·거래 초안, 검색, 홈 요약, 통계, 복호화 실패 금액, 설치·화면 모드·authDomain 등
 - [x] 규칙 테스트 `pnpm test:rules` (`tests/rules/firestore.rules.test.ts`, Firestore 에뮬레이터 `demo-vibe`, Java 필요, `vitest.rules.config.ts`)
-- 건수: develop `c761560`에서 `pnpm test` 단위 35파일 343건 통과(2026-12-19). 규칙 테스트 `pnpm test:rules` 97건 통과(PR-9 qa, 에뮬레이터)
+- 건수: PR-11 머지 후 develop에서 `pnpm test` 단위 385건, `pnpm test:rules` 규칙 102건 통과(2026-12-19, 에뮬레이터). 규칙 테스트에 가져온 거래의 저장값이 암호문인지 확인하는 1건 포함
 - [x] 기존에 `it.fails`로 고정했던 결함(월 이동 새 ID 미반환)은 해결돼 `it.fails`가 없다
 - [ ] e2e, UI 컴포넌트 테스트 없음
 - 미확인: 390px·1280px 라이트·다크 실화면, 권한별 화면(로그인이 필요해 코드로만 확인)
@@ -172,14 +178,16 @@
 - [x] PR-8 설정 허브(모바일·PC): 프로필, 받은 초대 진입, 화면 모드(시스템·라이트·다크, `apps/web/index.html` 인라인 스크립트가 셸 로드 전에 적용, 키 `hanjigap-theme-mode`), 앱 설치, 로그아웃, 데이터 관리 진입
   - 알림 토글(예산·멤버 활동)은 꺼짐·비활성 "준비 중". 개인정보·쿠키는 필수 켜짐 비활성, 분석·광고는 꺼짐 비활성(수집하지 않음)
   - 계정 삭제는 "삭제" 입력 확인까지만이고 실제로는 아무것도 지우지 않는다(D5 대기)
-  - 모바일 "가계부 관리" 행은 owner에게만 보인다. PC 데이터 관리 카드는 PR-11 전까지 기존 모달 4종을 연다. 모바일은 카테고리 가져오기 진입점이 없다(PR-11까지)
+  - 모바일 "가계부 관리" 행은 owner에게만 보인다(PR-9 후속에서 모두에게로 바뀜). 데이터 관리는 PR-11에서 재설계됐다
   - PC 설정·권한 없음·404는 `useViewedLedger`로 가계부를 재조회하지 않는다. Firestore 읽기 변화 0, 초기 JS +148 B gzip
   - 미확인: 390px·1280px 라이트·다크 실화면, 권한별 화면(로그인 필요, 코드로만 확인)
 - [x] PR-9 가계부·멤버·초대(모바일·PC): 2026-12-19. 초대는 owner만, 이름 50자·설명 200자, 설정 "가계부 관리" 행 모두에게, 대기 초대 캐시 10분. 가계부 삭제 UI는 D5까지 없음
   - 미확인: 10명 가득 참 실화면, 다크 세부, qa 후속 수정분 실화면
 - [x] PR-10 카테고리(모바일·PC): 2026-12-19. 종류 지출·수입·결제수단·자산, 부채는 자산 안 잠금 대분류(소분류는 편집 가능), 같은 이름 차단, 소분류 이동 없음. 읽기 변화 0
   - 미확인: 390px·1280px 라이트·다크 실화면, 권한별 화면(코드로만 확인)
-- [ ] PR-11(데이터 관리), PR-12(정리: 옛 화면·미사용 코드·`ui-desktop` 임시 공유 제거, 링크 없는 경로 키 삭제)
+- [x] PR-11 데이터 관리(모바일·PC): 2026-12-19. 위 8절 참고. 머지: core `3f2ae8b`, 모바일 `b6ce0d5`, PC `ec8eb8c`. 단위 385건, 규칙 102건
+  - 미확인(배포 전 CEO 미리보기 채널 확인): 390px·1280px 실화면, 실제 xlsx 읽기·저장, 끌어다 놓기, iOS Safari month 입력과 시트 위 확인 시트의 포커스·뒤로가기, viewer 실화면, 읽기 수 실측
+- [ ] PR-12(정리: 옛 훅·화면·미사용 코드·`ui-desktop` 임시 공유 제거, 옛 데이터 관리 경로 4개 처리 결정, 링크 없는 경로 키 삭제)
 
 ## 12. 알려진 갭
 
@@ -198,12 +206,12 @@
 3. **계정 삭제 미실행**: 설정에서 확인 입력까지만 있고 아무것도 지우지 않는다. D5와 함께 결정
 4. **링크 초대 준비 중**, 멤버 본인 탈퇴 없음
 5. 자산 생성 이력 `description`에 암호화된 이름이 평문 문구 안에 섞여 저장된다 (`assetApi.ts` `createAsset`의 `자산 '${asset.name}' 추가`, 스토어는 암호화된 자산을 넘김). 화면에서 암호문을 거르는 처리가 있는지는 코드로 전부 확인하지 못했다(미확인)
-6. `getTransactionMonthKeys`가 36개월을 개별 쿼리(호출당 읽기 약 74회). `MonthPicker`·`DateFilterSelector`(ui-desktop `shared-ui`)와 거래 내보내기가 아직 쓴다. 호출 중 `console.log`도 남아 있다(월 키만 출력)
+6. `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회)는 PR-11에서 내보내기 사용처가 없어졌다. 옛 `DateFilterSelector`(ui-desktop, `console.log` 있음)와 함께 PR-12에서 삭제한다. `MonthPicker`는 확인한 뒤 판단
 7. 가계부 삭제 시 잔존 외에 거래·카테고리 필드 검증 없음 (`FIRESTORE_SECURITY_RULES.md` 6.4 h, i, j)
 8. 거래 import는 검증 완화 모드(`skipCategoryValidation`) 사용
-9. 자산 export의 "로그 포함"은 파일명에만 반영 (`useExportAsset.ts`)
-10. `alert()` 7건(2개 파일: 거래·카테고리 import 훅). 가계부·멤버·초대(PR-9), 카테고리 관리(PR-10) 분은 없어졌다. PR-11에서 교체 예정
-11. 옛 화면이 새 셸 안에 섞여 있다(가계부·멤버·초대·카테고리·데이터 관리). 3단계 완료 전까지 develop에만 있다
+9. (해결) 자산 export "로그 포함" 불일치: 새 `useAssetExport`는 옵션이 없다. 옛 훅은 PR-12 삭제 대상
+10. `alert()`는 새 훅에는 없고 삭제 예정인 옛 import 훅 2개 파일(7건)에만 남아 있다. PR-12에서 삭제
+11. 옛 화면 정리 대기: 데이터 관리까지 새 화면으로 바뀌었고, 남은 것은 옛 훅·컴포넌트 삭제와 옛 데이터 관리 경로 4개 처리(PR-12). 모바일 옛 URL의 ledgerId가 현재 가계부와 다르면 현재 가계부의 시트가 열린다(낮음, 보안 영향 없음). 3단계 완료 전까지 develop에만 있다
 12. 거래 월 이동으로 합계가 갈리는 문제는 해결됐지만, 쓰기 한 번에 검색 기간 전체를 다시 읽는 비용은 남아 PR-12에서 월 단위로 줄이는 것을 검토한다
 13. `scripts/migragtion/` 폴더명 오타, 해당 스크립트 lint 오류(이전 기준 약 25건, 이번에 재확인하지 않음). lint 대상에서 제외돼 있다
 14. `@tanstack/react-query`는 루트 `package.json`에만 남아 있고 `apps`·`packages` 소스에서 쓰는 곳이 없다(미사용 의존성)
@@ -213,8 +221,8 @@
 
 자세한 내용은 `PROJECT_PLAN.md` 8절, 3단계 계획은 `docs/specs/stage3-redesign.md`.
 
-1. PR-11 데이터 관리(가져오기·내보내기, 거래·카테고리 가져오기 모바일 진입점, 자산 로그 포함 내보내기), PR-12 정리(옛 화면·`ui-desktop` 임시 공유 제거)
+1. PR-12 정리(옛 훅 4종·`importTransactions`·`getAssetsForExport`·`getTransactionMonthKeys`·`DateFilterSelector` 삭제, `ui-desktop` 임시 공유 제거, 옛 데이터 관리 경로 4개 처리 결정)
 2. D5 삭제 정책 결정(CEO): 가계부·계정 삭제 방식. 결정되면 PR-8·9에 연결
 3. 3단계 완료 후 운영 배포 전: qa 점검(실화면 390px·1280px 라이트·다크, 권한별), 읽기 수 비교
-4. 데이터: `getTransactionMonthKeys` 읽기 절감, 자산 생성 이력 설명 암호문 정리, import 검증 정책 분리
+4. 데이터: 자산 생성 이력 설명 암호문 정리, import 검증 정책 분리
 5. ADR 0003 결정, 링크 초대·멤버 탈퇴 여부 결정
