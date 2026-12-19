@@ -636,6 +636,58 @@ describe('하위 컬렉션·카테고리·사용자 문서', () => {
   it('C-5 editor deletes categories', async () => {
     await assertFails(deleteDoc(doc(ctx('editor'), 'categories/L1')))
   })
+  it('C-6 editor replaces a category type in one write (mergeFields)', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'categories/L1'), {
+        income: { 급여: ['월급'] },
+        expense: { 식비: ['점심', '저녁'], 교통: ['버스'] },
+        payment: {},
+        asset: {},
+      })
+    })
+    // 대분류 '교통' 삭제 + '식비' -> '외식' 이름 변경 (setCategoryGroup과 같은 쓰기)
+    await assertSucceeds(
+      setDoc(
+        doc(ctx('editor'), 'categories/L1'),
+        { expense: { 외식: ['점심', '저녁'] }, updatedAt: serverTimestamp() },
+        { mergeFields: ['expense', 'updatedAt'] }
+      )
+    )
+    const snap = await getDoc(doc(ctx('viewer'), 'categories/L1'))
+    expect(snap.data()?.expense).toEqual({ 외식: ['점심', '저녁'] })
+    expect(snap.data()?.income).toEqual({ 급여: ['월급'] })
+  })
+  it('C-7 merge: true keeps deleted nested keys (why mergeFields is used)', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'categories/L1'), { expense: { 식비: [], 교통: [] } })
+    })
+    await setDoc(doc(ctx('editor'), 'categories/L1'), { expense: { 식비: [] } }, { merge: true })
+    const snap = await getDoc(doc(ctx('viewer'), 'categories/L1'))
+    expect(Object.keys(snap.data()?.expense ?? {}).sort()).toEqual(['교통', '식비'].sort())
+  })
+  it('C-8 editor creates missing categories doc with mergeFields', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await deleteDoc(doc(c.firestore(), 'categories/L1'))
+    })
+    await assertSucceeds(
+      setDoc(
+        doc(ctx('editor'), 'categories/L1'),
+        { income: { 급여: [] }, updatedAt: serverTimestamp() },
+        { mergeFields: ['income', 'updatedAt'] }
+      )
+    )
+  })
+  it('C-9 viewer and stranger cannot replace a category type', async () => {
+    for (const who of ['viewer', 'stranger', null] as const) {
+      await assertFails(
+        setDoc(
+          doc(ctx(who), 'categories/L1'),
+          { expense: {}, updatedAt: serverTimestamp() },
+          { mergeFields: ['expense', 'updatedAt'] }
+        )
+      )
+    }
+  })
   it('U-1 user reads own', async () => {
     await assertSucceeds(getDoc(doc(ctx('viewer'), 'users/viewer')))
   })
