@@ -27,9 +27,11 @@ export interface ShellHandle {
 
 /** 모든 RouteKey를 처리하도록 Record로 강제한다(키가 늘면 컴파일 오류) */
 export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>> = {
-  ledgers: { kind: 'root', title: '가계부' },
-  ledgerNew: { kind: 'stack', title: '새 가계부' },
-  ledgerEdit: { kind: 'stack', title: '가계부 수정', require: 'manage' },
+  // 가계부 관리 목록은 쌓이는 화면(설정에서 들어온다). 탭 바가 없어 하단 고정 [가계부 만들기]와 겹치지 않는다.
+  // new·edit 주소는 같은 목록에서 해당 시트를 연다
+  ledgers: { kind: 'stack', title: '가계부 관리' },
+  ledgerNew: { kind: 'stack', title: '가계부 관리' },
+  ledgerEdit: { kind: 'stack', title: '가계부 관리', require: 'manage' },
   dashboard: { kind: 'tab', title: '홈', tab: 'home', require: 'view' },
   transactions: { kind: 'tab', title: '내역', tab: 'history', require: 'view' },
   transactionNew: { kind: 'stack', title: '거래 추가', require: 'edit' },
@@ -52,7 +54,8 @@ export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>
   settings: { kind: 'stack', title: '설정' },
   categories: { kind: 'stack', title: '카테고리', require: 'view' },
   categoryImport: { kind: 'stack', title: '카테고리 가져오기', require: 'edit' },
-  members: { kind: 'stack', title: '멤버', require: 'view' },
+  // 앱 바 오른쪽 + (멤버 초대)가 있어 화면이 자기 앱 바를 그린다
+  members: { kind: 'stack', title: '멤버', require: 'view', customBar: true },
   invitations: { kind: 'stack', title: '받은 초대' },
   search: { kind: 'stack', title: '거래 검색', customBar: true },
 }
