@@ -28,7 +28,11 @@ interface TransactionState {
 
   // Actions
   fetchTransactions: (ledgerId: string) => Promise<void>
-  fetchTransactionsByMonth: (ledgerId: string, year: number, month: number) => Promise<void>
+  /**
+   * 한 달 조회. 성공하면 true, 실패하면 false(공유 error 값과 별개로 이 호출의 결과).
+   * 같은 달 조회가 진행 중이면 그 조회의 결과를 함께 기다린다
+   */
+  fetchTransactionsByMonth: (ledgerId: string, year: number, month: number) => Promise<boolean>
   fetchTransactionsByMonths: (ledgerId: string, monthKeys: string[]) => Promise<void>
   addTransaction: (
     transaction: Omit<Transaction, 'id' | 'createdAt' | 'createdBy' | 'updatedBy'>,
@@ -74,6 +78,9 @@ function getEncryptionKey(ledgerId: string): string | undefined {
   const ledger = ledgers.find((l) => l.id === ledgerId)
   return ledger?.encryptionKey
 }
+
+/** 진행 중인 월 조회(키: loadingKey). 같은 달을 동시에 부른 쪽이 같은 결과를 받게 한다 */
+const monthInflight = new Map<string, Promise<boolean>>()
 
 export const useTransactionStore = create<TransactionState>((set, get) => ({
   transactions: {},
@@ -121,49 +128,58 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
 
   // 특정 월의 거래내역 조회
   fetchTransactionsByMonth: async (ledgerId: string, year: number, month: number) => {
-    if (!ledgerId) return
+    if (!ledgerId) return false
 
     const loadingKey = `${ledgerId}_${year}-${month}`
-    const { loading } = get()
-    if (loading[loadingKey]) return
-
-    set((state) => ({
-      loading: { ...state.loading, [loadingKey]: true },
-      error: null,
-    }))
-
-    try {
-      let monthTransactions = await getTransactionsByLedgerAndMonth(ledgerId, year, month)
-
-      // 복호화
-      const encryptionKey = getEncryptionKey(ledgerId)
-      if (encryptionKey) {
-        monthTransactions = await decryptTransactions(monthTransactions, encryptionKey)
-      }
-
-      // 기존 거래내역과 병합 (같은 월의 거래는 교체)
-      set((state) => {
-        const existing = state.transactions[ledgerId] || []
-        const otherMonths = existing.filter(
-          (t) => t.date.getFullYear() !== year || t.date.getMonth() !== month - 1
-        )
-        const merged = [...otherMonths, ...monthTransactions].sort(
-          (a, b) => b.date.getTime() - a.date.getTime()
-        )
-
-        return {
-          transactions: { ...state.transactions, [ledgerId]: merged },
-          loading: { ...state.loading, [loadingKey]: false },
-          lastFetched: { ...state.lastFetched, [ledgerId]: Date.now() },
-          error: null,
-        }
-      })
-    } catch (error) {
-      console.error('거래내역 조회 실패:', error)
+    const inflight = monthInflight.get(loadingKey)
+    if (inflight) return inflight
+    const request = (async (): Promise<boolean> => {
       set((state) => ({
-        loading: { ...state.loading, [loadingKey]: false },
-        error: error instanceof Error ? error.message : '거래내역 조회 실패',
+        loading: { ...state.loading, [loadingKey]: true },
+        error: null,
       }))
+
+      try {
+        let monthTransactions = await getTransactionsByLedgerAndMonth(ledgerId, year, month)
+
+        // 복호화
+        const encryptionKey = getEncryptionKey(ledgerId)
+        if (encryptionKey) {
+          monthTransactions = await decryptTransactions(monthTransactions, encryptionKey)
+        }
+
+        // 기존 거래내역과 병합 (같은 월의 거래는 교체)
+        set((state) => {
+          const existing = state.transactions[ledgerId] || []
+          const otherMonths = existing.filter(
+            (t) => t.date.getFullYear() !== year || t.date.getMonth() !== month - 1
+          )
+          const merged = [...otherMonths, ...monthTransactions].sort(
+            (a, b) => b.date.getTime() - a.date.getTime()
+          )
+
+          return {
+            transactions: { ...state.transactions, [ledgerId]: merged },
+            loading: { ...state.loading, [loadingKey]: false },
+            lastFetched: { ...state.lastFetched, [ledgerId]: Date.now() },
+            error: null,
+          }
+        })
+        return true
+      } catch (error) {
+        console.error('거래내역 조회 실패:', error)
+        set((state) => ({
+          loading: { ...state.loading, [loadingKey]: false },
+          error: error instanceof Error ? error.message : '거래내역 조회 실패',
+        }))
+        return false
+      }
+    })()
+    monthInflight.set(loadingKey, request)
+    try {
+      return await request
+    } finally {
+      monthInflight.delete(loadingKey)
     }
   },
 

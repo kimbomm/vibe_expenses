@@ -51,6 +51,35 @@ export function isMonthCached(
   )
 }
 
+/**
+ * 한 달을 캐시를 거쳐 조회한다(훅 밖에서 여러 달을 미리 읽을 때). 5분 안에 이미 조회한 달은 읽지 않는다.
+ * `useMonthTransactions`와 같은 캐시를 쓰므로 홈·내역에서 읽은 달은 다시 읽지 않는다. 실패하면 true.
+ * month는 'YYYY-MM'. 읽기: 캐시에 없을 때만 거래 월 1개
+ */
+export async function loadMonthCached(ledgerId: string, month: string): Promise<boolean> {
+  const [year, monthNum] = month.split('-').map(Number)
+  const requestKey = `${ledgerId}_${month}`
+  const storeNow = useTransactionStore.getState()
+  const cached = isMonthCached(fetchedMonths.get(requestKey), {
+    now: Date.now(),
+    storeStamp: storeNow.lastFetched[ledgerId],
+    ledgerTransactions: storeNow.transactions[ledgerId] ?? EMPTY,
+    year,
+    month: monthNum,
+  })
+  if (cached) return false
+  // 성공 여부는 이 조회의 반환값으로 판단한다. 스토어의 공유 error는 다른 달 조회가 지워 실패를 놓칠 수 있다
+  const ok = (await storeNow.fetchTransactionsByMonth(ledgerId, year, monthNum)) === true
+  if (!ok) return true
+  const state = useTransactionStore.getState()
+  fetchedMonths.set(requestKey, {
+    at: Date.now(),
+    storeStamp: state.lastFetched[ledgerId],
+    hadData: hasMonthData(state.transactions[ledgerId] ?? EMPTY, year, monthNum),
+  })
+  return false
+}
+
 export interface MonthTransactions {
   status: MonthStatus
   /** 스토어에 있는 이 가계부의 거래 전체(다른 달이 섞일 수 있다). 달로 거르는 것은 호출하는 쪽 몫 */
