@@ -93,6 +93,7 @@ const CategoriesPageMobile = lazy(() =>
     default: m.CategoriesPageMobile,
   }))
 )
+// 진입점 없음(PR-8에서 카테고리 화면 버튼 제거). PR-11 데이터 관리에서 대체한다. 옛 주소는 유지
 const ImportCategoryPageMobile = lazy(() =>
   import('./pages/settings/ImportCategoryPage.mobile').then((m) => ({
     default: m.ImportCategoryPageMobile,

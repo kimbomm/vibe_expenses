@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@vibe/core/lib/utils'
 import { Toggle } from './Toggle'
@@ -28,6 +28,7 @@ type SettingsRowProps = SettingsRowBase &
 
 /** 설정 행 4종(토글, 값 + 화살표, 화살표만, 위험). 행 높이 56px 이상, 행 전체가 눌린다 */
 export function SettingsRow(props: SettingsRowProps) {
+  const statusId = useId()
   const content = (
     <>
       {props.icon ? <span className="flex-none text-muted-foreground">{props.icon}</span> : null}
@@ -50,9 +51,16 @@ export function SettingsRow(props: SettingsRowProps) {
   // 준비 중인 링크 행: 눌리지 않고 상태만 읽힌다
   if (props.kind === 'link' && props.comingSoon) {
     return (
-      <div className="flex min-h-14 w-full items-center gap-3 px-4" aria-disabled="true">
+      <div
+        role="group"
+        aria-disabled="true"
+        aria-label={`${props.label}, 준비 중`}
+        className="flex min-h-14 w-full items-center gap-3 px-4"
+      >
         {content}
-        <span className="flex-none text-body-d text-muted-foreground">준비 중</span>
+        <span aria-hidden="true" className="flex-none text-body-d text-muted-foreground">
+          준비 중
+        </span>
       </div>
     )
   }
@@ -65,13 +73,16 @@ export function SettingsRow(props: SettingsRowProps) {
       <div className={cn(rowClass, 'pr-1')}>
         {content}
         {props.comingSoon ? (
-          <span className="flex-none text-body-d text-muted-foreground">준비 중</span>
+          <span id={statusId} className="flex-none text-body-d text-muted-foreground">
+            준비 중
+          </span>
         ) : null}
         <Toggle
           checked={props.checked}
           onChange={props.onChange}
           label={props.label}
           disabled={props.disabled || props.comingSoon}
+          describedBy={props.comingSoon ? statusId : undefined}
         />
       </div>
     )
