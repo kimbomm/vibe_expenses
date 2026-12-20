@@ -118,7 +118,7 @@ app -> pages -> widgets -> features -> entities -> shared
 10. 거래 월 이동은 `writeBatch` 한 번으로 처리한다(develop, C-2). 운영에는 아직 옛 방식(`addDoc` 후 `deleteDoc`)이 배포돼 있다
 11. 가계부 삭제는 가계부 문서만 지우고 하위 문서·카테고리는 남는다(D5). 멤버 본인 탈퇴 기능이 없다. 설정의 계정 삭제는 확인 입력까지만 있고 실제로 지우지 않는다
 12. 거래·카테고리 문서의 필드 검증이 규칙에 없다
-13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~11이 develop에 머지됐다(PR-11 데이터 관리, 2026-12-19). PR-12 정리와 C2(검색 캐시 월 단위 무효화)는 2026-12-20 develop에 머지됐다(`1b03cf4`). 운영 배포 전에 검색 결과 거래 수정·삭제 실패(기존 결함) 수정이 남았다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
+13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~11이 develop에 머지됐다(PR-11 데이터 관리, 2026-12-19). PR-12 정리와 C2(검색 캐시 월 단위 무효화)는 2026-12-20 develop에 머지됐다(`1b03cf4`). 검색 결과 거래 수정·삭제 실패(기존 결함)도 같은 날 고쳤다(`c61029b`). 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
 14. 가계부·멤버·초대·카테고리·데이터 관리 화면은 PR-9~11에서 새 화면으로 바뀌었다. 모바일 데이터 관리는 설정의 시트 4종이다(별도 화면으로 바꾸지 않기로 했다). PR-12에서 옛 import 훅을 삭제해 코드에 `alert()`가 없다
 
 ## 8. 우선 개선 백로그
@@ -155,14 +155,14 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 2. 사용자 체감 + 읽기 비용
 
 - C1 `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회)는 PR-11에서 거래 내보내기가 쓰지 않게 됐고, PR-12에서 옛 `DateFilterSelector`와 함께 코드가 삭제됐다. 실제 읽기 수는 실측하지 않았다
-- C2 거래 쓰기 후 검색 캐시를 쓰기가 있었던 월만 다시 읽도록 바꿨다(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 들어간 월 수. 이전은 기간 전체 3~24개월). PR-12와 분리한 별도 PR(`perf/search-cache-month-invalidation`), 2026-12-20 develop 머지. 읽기 수는 구조로 추정한 값이고 실측하지 않았다. 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(5분 정책 유지). 기존 결함: 검색 결과에서 연 거래의 수정·삭제가 실패한다(qa 재현, 운영 배포 전 별도 PR로 수정)
+- C2 거래 쓰기 후 검색 캐시를 쓰기가 있었던 월만 다시 읽도록 바꿨다(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 들어간 월 수. 이전은 기간 전체 3~24개월). PR-12와 분리한 별도 PR(`perf/search-cache-month-invalidation`), 2026-12-20 develop 머지. 읽기 수는 구조로 추정한 값이고 실측하지 않았다. 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(5분 정책 유지). 검색 결과에서 연 거래의 수정·삭제가 실패하던 기존 결함은 `c61029b`에서 고쳤다
 - E1 자산 내보내기 로그 시트 출력 또는 옵션/파일명 정리
 - E2 import 검증 모드 분리 (운영: 카테고리·결제수단 엄격 검증 / 마이그레이션: 선택적 완화)
 - E3 export CSV 옵션 추가
 
 ### 3. 구조·품질
 
-- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~11 develop 머지, PR-12 정리 develop 머지, 배포 전 검색 거래 수정·삭제 결함 수정 남음)
+- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~11 develop 머지, PR-12 정리 develop 머지, 검색 거래 수정·삭제 결함 수정. 남은 것은 운영 배포 전 미리보기 확인)
 - e2e 테스트, 핵심 사용자 플로우, UI 컴포넌트 테스트
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
