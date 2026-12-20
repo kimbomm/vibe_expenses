@@ -1,6 +1,6 @@
 # 개발 현황 (코드 기준)
 
-기준: `develop` 브랜치, 커밋 `54fe2ca` (2026-12-19). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있다. 그 뒤 모노레포 1·2단계, 3단계 재설계(PR-1~11)는 develop에만 있다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1).
+기준: `develop` 브랜치, 커밋 `54fe2ca` (2026-12-19). 여기에 PR-12 정리(`chore/stage3-pr12-cleanup`)와 C2 검색 캐시 월 단위 무효화(`perf/search-cache-month-invalidation`)가 구현 완료 상태로 qa 리뷰 중이다(2026-12-20, 둘 다 커밋·develop 머지 전이라 아래 서술은 해당 작업 트리의 코드 기준). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있다. 그 뒤 모노레포 1·2단계, 3단계 재설계(PR-1~11)는 develop에만 있다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1).
 
 표기: [x] 코드로 확인함, [ ] 없음·미완. "미확인"은 코드만으로 알 수 없는 것이다. PR-9는 2026-12-19 develop에 머지됐다(`c761560`).
 
@@ -12,7 +12,7 @@
 - [x] 모노레포: pnpm workspace + Turborepo. `apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}` (11절)
 - [x] PC/모바일 셸 분리: 접속 시 768px 기준으로 한 번 판별해 셸 하나만 `import()` (`apps/web/src/shell.ts`). 창 크기·회전으로 바꾸지 않는다
 - [x] 셸 안 화면 `React.lazy` 분리 (xlsx·차트는 해당 화면·동작 때만 내려받음)
-- [x] 두 셸이 `ROUTE_PATHS`(`packages/core/src/config/routePaths.ts`)를 공유하고 키 누락은 타입 오류. 경로 키 21개 + 공개 문서 2개(`terms`, `privacy`)
+- [x] 두 셸이 `ROUTE_PATHS`(`packages/core/src/config/routePaths.ts`)를 공유하고 키 누락은 타입 오류. `ROUTE_PATHS`에는 실제 화면 경로 12개 + 공개 문서 2개(`terms`, `privacy`)만 있다. 옛 북마크용 경로 9개는 core `LEGACY_ROUTE_PATHS`(`LegacyRouteKey`)로 분리했고, 두 셸 router가 `Record<LegacyRouteKey, ...>`로 모두 리다이렉트한다(PR-12, 다음 정리 때 표째 삭제 가능)
 - [x] PWA: `manifest.webmanifest`, 서비스 워커 `sw.js`(빌드별 캐시 이름, 옛 캐시 삭제, 배포 후 옛 청크 오류 복구 `a108329`)
 - [x] 서비스 이름 한지갑: title·manifest·로그인·아이콘(W2)·파비콘 (2026-12-17)
 - [x] 메인 색 코발트 블루, PWA `theme_color`·아이콘 반영
@@ -123,9 +123,9 @@
 - [x] 내보내기 "전체" 기간은 min(가계부 생성 월, 캐시에 읽어 둔 가장 이른 거래 월)부터 이번 달까지(추가 읽기 없음). 그 이전 거래는 빠질 수 있어 안내 한 줄이 있다(CEO 결정, designer 사후 확인 필요). 직접 선택에서 시작월이 이번 달보다 늦으면 막는다
 - [x] xlsx는 동적 import로 데이터 관리 청크에만. 초기 JS(check-shells 합계) 모바일 677.0 → 676.1 kB, PC 변화 없음. `transactionExporter`·`transactionValidator`의 `console.log` 제거
 - [ ] 거래 CSV 내보내기 UI
-- [ ] 자산 내보내기에 옵션이 없고 로그 시트는 만들지 않는다(`useExportAsset.ts`의 `includeLogs: false` 고정). 옛 훅·`assetExporter`의 `includeLogs` 분기는 PR-12 정리 대상
+- [ ] 자산 내보내기에 옵션이 없고 로그 시트는 만들지 않는다(옛 훅과 `includeLogs` 분기는 PR-12에서 삭제돼 코드에 `includeLogs`가 없다)
 - [ ] 거래 import는 검증 완화 모드(`skipCategoryValidation: true`) 사용 (`useTransactionImport.ts`, `transactionValidator.ts`)
-- [ ] 옛 훅 `useImportTransaction`·`useImportCategory`·`useExportTransaction`·`useExportAsset`, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`가 아직 남아 있다(PR-12 삭제). 옛 훅에 `alert`·`console.error`, `DateFilterSelector`에 `console.log`가 있다
+- [x] PR-12(구현 완료, qa 리뷰 중): 옛 훅 4종, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`·`MonthPicker`·`InviteMemberModal`·`SidebarNav`, core `useTransactionForm`·`csvGenerator`, ui-mobile `MobileFullscreen`을 삭제했다. 코드에 `alert`가 없고 운영 `console.log`도 없다(개발 서버 전용 Firebase 설정 출력 1곳만 남음)
 
 ## 9. 보안
 
@@ -157,7 +157,7 @@
 
 - [x] 1단계 패키지 분리: `apps/web`, `packages/core`, `desktop`, `mobile`, `ui-desktop`, `ui-mobile`, `tokens`, `config`. `@/` 별칭 제거, ESLint로 패키지 경계 강제(desktop↔mobile, ui-desktop↔ui-mobile, apps/web의 셸 정적 import 금지). Turborepo(`pnpm build`), 산출물 `apps/web/dist`
 - [x] 2단계 셸 분리: 셸별 `router.tsx`, 화면은 `XxxPage.desktop.tsx`·`XxxPage.mobile.tsx`, `scripts/dev/check-shells.mjs`가 셸별 청크 분리를 검사, `check-bundle.mjs`가 배포 전 번들 검사
-- [x] `packages/ui-mobile`은 `ui-desktop`을 가져오지 않는다 (PR-1). 재설계 전 모바일 화면이 쓰는 옛 컴포넌트는 `ui-desktop`(`shared-ui`)에 임시로 남아 있다(PR-12에서 제거)
+- [x] `packages/ui-mobile`은 `ui-desktop`을 가져오지 않는다 (PR-1). `packages/mobile`도 `ui-desktop`을 가져오지 않으며 ESLint(`no-restricted-imports`)로 금지한다(PR-12, 구현 완료·qa 리뷰 중). 임시 공유(`shared-ui`)는 없어졌다
 - [x] 3단계 디자인 토큰(색·타이포·크기·라운드·그림자·모션·레이어)과 hero 안 색 토큰 (`packages/tokens`)
 - [x] 계획서 `docs/specs/monorepo-migration.md`, ADR 0001(셸 분리) 승인, ADR 0002(PWA 우선) 승인
 - 디자인 문서: `docs/design/design-system.md`, `page-inventory.md`, `pages/`
@@ -187,7 +187,15 @@
   - 미확인: 390px·1280px 라이트·다크 실화면, 권한별 화면(코드로만 확인)
 - [x] PR-11 데이터 관리(모바일·PC): 2026-12-19. 위 8절 참고. 머지: core `3f2ae8b`, 모바일 `b6ce0d5`, PC `ec8eb8c`. 단위 385건, 규칙 102건
   - 미확인(배포 전 CEO 미리보기 채널 확인): 390px·1280px 실화면, 실제 xlsx 읽기·저장, 끌어다 놓기, iOS Safari month 입력과 시트 위 확인 시트의 포커스·뒤로가기, viewer 실화면, 읽기 수 실측
-- [ ] PR-12(정리: 옛 훅·화면·미사용 코드·`ui-desktop` 임시 공유 제거, 옛 데이터 관리 경로 4개 처리 결정, 링크 없는 경로 키 삭제)
+- [x] PR-12 정리(모바일·PC, `chore/stage3-pr12-cleanup`): 2026-12-20 구현 완료, **qa 리뷰 중**(develop 머지 전, 머지 커밋 없음)
+  - 옛 훅·컴포넌트 삭제(위 8절), 옛 경로 키 9개를 `LEGACY_ROUTE_PATHS`로 분리(결정 1), `ledgerNew`는 실제 진입점이라 `ROUTE_PATHS`에 유지(결정 4), 모바일 데이터 관리는 시트 유지(결정 2)
+  - mobile → ui-desktop 의존 제거와 ESLint 금지. 모바일 옛 데이터 관리 URL의 ledgerId가 현재 가계부와 다를 때 시트가 엉뚱한 가계부로 열리던 문제 수정(`lastLedgerId`를 먼저 저장)
+  - 수치: CSS 53.94 → 53.41 kB raw(gzip 10.31 → 10.22 kB), 초기 JS(check-shells 합계) 모바일 676.2 → 676.1 kB, PC 686.7 → 686.5 kB, 단위 384건
+  - 보류(결정 5·6): 셸별 CSS 분리는 하지 않고 4단계 재검토(거친 추정 PC 전용 CSS 약 14.6 kB raw·gzip 2.5~3 kB, 모바일 전용 약 7.0 kB raw·gzip 1.3 kB, 정확한 값은 분리 빌드해야 앎). 미사용 작은 export 12개는 4단계 정리로 미룸
+  - 미확인: 390px·1280px 실화면, 옛 URL ledgerId 수정 실화면, qa 리뷰 결과
+- [x] C2 검색 캐시 월 단위 무효화(`perf/search-cache-month-invalidation`, PR-12와 분리한 별도 PR): 2026-12-20 구현 완료, **qa 리뷰 중**(머지 전, 머지 커밋 없음). 거래를 쓰면 검색 캐시에서 쓰기가 있었던 월만 다시 읽는다(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 거래가 들어간 월 수). 이전은 기간 전체 3~24개월. 규칙 변경 없음, 단위 397건(C2 브랜치 기준)
+  - 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(5분 정책 유지, 8절 PR-12 결정 7)
+  - 미확인: 읽기 수 실측(구조로 추정), 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심(qa 확인 중)
 
 ## 12. 알려진 갭
 
@@ -206,13 +214,14 @@
 3. **계정 삭제 미실행**: 설정에서 확인 입력까지만 있고 아무것도 지우지 않는다. D5와 함께 결정
 4. **링크 초대 준비 중**, 멤버 본인 탈퇴 없음
 5. 자산 생성 이력 `description`에 암호화된 이름이 평문 문구 안에 섞여 저장된다 (`assetApi.ts` `createAsset`의 `자산 '${asset.name}' 추가`, 스토어는 암호화된 자산을 넘김). 화면에서 암호문을 거르는 처리가 있는지는 코드로 전부 확인하지 못했다(미확인)
-6. `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회)는 PR-11에서 내보내기 사용처가 없어졌다. 옛 `DateFilterSelector`(ui-desktop, `console.log` 있음)와 함께 PR-12에서 삭제한다. `MonthPicker`는 확인한 뒤 판단
+6. (해결, qa 리뷰 중) `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회, C1)는 PR-12에서 옛 `DateFilterSelector`·`MonthPicker`와 함께 삭제됐다. develop 머지 전
 7. 가계부 삭제 시 잔존 외에 거래·카테고리 필드 검증 없음 (`FIRESTORE_SECURITY_RULES.md` 6.4 h, i, j)
 8. 거래 import는 검증 완화 모드(`skipCategoryValidation`) 사용
-9. (해결) 자산 export "로그 포함" 불일치: 새 `useAssetExport`는 옵션이 없다. 옛 훅은 PR-12 삭제 대상
-10. `alert()`는 새 훅에는 없고 삭제 예정인 옛 import 훅 2개 파일(7건)에만 남아 있다. PR-12에서 삭제
-11. 옛 화면 정리 대기: 데이터 관리까지 새 화면으로 바뀌었고, 남은 것은 옛 훅·컴포넌트 삭제와 옛 데이터 관리 경로 4개 처리(PR-12). 모바일 옛 URL의 ledgerId가 현재 가계부와 다르면 현재 가계부의 시트가 열린다(낮음, 보안 영향 없음). 3단계 완료 전까지 develop에만 있다
-12. 거래 월 이동으로 합계가 갈리는 문제는 해결됐지만, 쓰기 한 번에 검색 기간 전체를 다시 읽는 비용은 남아 PR-12에서 월 단위로 줄이는 것을 검토한다
+9. (해결) 자산 export "로그 포함" 불일치: 새 `useAssetExport`는 옵션이 없고 옛 훅은 PR-12에서 삭제됐다
+10. (해결, qa 리뷰 중) `alert()`는 코드에 없다(PR-12에서 옛 import 훅 삭제). 운영 `console.log`도 없다
+11. (해결, qa 리뷰 중) 옛 화면 정리와 모바일 옛 URL ledgerId 문제는 PR-12에서 처리했다. 실화면 확인은 안 했다(미확인). 옛 경로 9개는 `LEGACY_ROUTE_PATHS`에 남아 다음 정리 때 표째 삭제할 수 있다
+12. (구현 완료, qa 리뷰 중) 쓰기 한 번에 검색 기간 전체를 다시 읽던 비용(C2)은 별도 PR에서 쓰기가 있었던 월만 다시 읽게 바꿨다. 읽기 수는 실측하지 않았다. 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심은 qa가 확인 중이다(미확인)
+12-1. 4단계로 미룬 것: 셸별 CSS 분리 재검토, 미사용 작은 export 12개 정리(`DEFAULT_CURRENCY`, `getCurrencySymbol`, `encryptAssetLog`, `getLedgerById`, `HOME_MONTH_CACHE_TTL_MS`, `findLiabilityCategoryKey`, `formatRelativeTime`, `formatPercent`, `generateMonthKeys`, `DESKTOP_MEDIA_QUERY`, `MemberTableSkeleton`, `invalidateSearchMonthCache`)
 13. `scripts/migragtion/` 폴더명 오타, 해당 스크립트 lint 오류(이전 기준 약 25건, 이번에 재확인하지 않음). lint 대상에서 제외돼 있다
 14. `@tanstack/react-query`는 루트 `package.json`에만 남아 있고 `apps`·`packages` 소스에서 쓰는 곳이 없다(미사용 의존성)
 15. ADR 0003(암호화 키 분리·회전) 제안 상태
@@ -221,7 +230,7 @@
 
 자세한 내용은 `PROJECT_PLAN.md` 8절, 3단계 계획은 `docs/specs/stage3-redesign.md`.
 
-1. PR-12 정리(옛 훅 4종·`importTransactions`·`getAssetsForExport`·`getTransactionMonthKeys`·`DateFilterSelector` 삭제, `ui-desktop` 임시 공유 제거, 옛 데이터 관리 경로 4개 처리 결정)
+1. PR-12 정리와 C2의 qa 리뷰 결과 반영 후 커밋·develop 머지(CEO 요청 시). 머지 뒤 이 문서와 `stage3-redesign.md` 9절에 머지 커밋을 기록
 2. D5 삭제 정책 결정(CEO): 가계부·계정 삭제 방식. 결정되면 PR-8·9에 연결
 3. 3단계 완료 후 운영 배포 전: qa 점검(실화면 390px·1280px 라이트·다크, 권한별), 읽기 수 비교
 4. 데이터: 자산 생성 이력 설명 암호문 정리, import 검증 정책 분리

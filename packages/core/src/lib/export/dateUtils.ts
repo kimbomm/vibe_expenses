@@ -46,18 +46,3 @@ export function generateMonthKeys(
 
   return monthKeys
 }
-
-/**
- * Transaction 배열에서 날짜 범위 추출
- */
-export function getDateRangeFromTransactions(
-  transactions: Array<{ date: Date }>
-): { start: Date; end: Date } | null {
-  if (transactions.length === 0) return null
-
-  const dates = transactions.map((t) => t.date)
-  return {
-    start: new Date(Math.min(...dates.map((d) => d.getTime()))),
-    end: new Date(Math.max(...dates.map((d) => d.getTime()))),
-  }
-}

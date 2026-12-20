@@ -59,7 +59,7 @@ export default defineConfig([
     '@vibe/ui-mobile',
   ]),
   boundary('packages/desktop/**', ['@vibe/mobile', '@vibe/ui-mobile']),
-  boundary('packages/mobile/**', ['@vibe/desktop']),
+  boundary('packages/mobile/**', ['@vibe/desktop', '@vibe/ui-desktop']),
   boundary('packages/ui-desktop/**', ['@vibe/mobile', '@vibe/desktop', '@vibe/ui-mobile']),
   boundary('packages/ui-mobile/**', ['@vibe/mobile', '@vibe/desktop', '@vibe/ui-desktop']),
   {

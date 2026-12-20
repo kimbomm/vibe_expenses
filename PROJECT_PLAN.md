@@ -118,8 +118,8 @@ app -> pages -> widgets -> features -> entities -> shared
 10. 거래 월 이동은 `writeBatch` 한 번으로 처리한다(develop, C-2). 운영에는 아직 옛 방식(`addDoc` 후 `deleteDoc`)이 배포돼 있다
 11. 가계부 삭제는 가계부 문서만 지우고 하위 문서·카테고리는 남는다(D5). 멤버 본인 탈퇴 기능이 없다. 설정의 계정 삭제는 확인 입력까지만 있고 실제로 지우지 않는다
 12. 거래·카테고리 문서의 필드 검증이 규칙에 없다
-13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~11이 develop에 머지됐다(PR-11 데이터 관리, 2026-12-19). 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
-14. 가계부·멤버·초대·카테고리·데이터 관리 화면은 PR-9~11에서 새 화면으로 바뀌었다. 모바일 데이터 관리는 설정의 시트 4종이다. 삭제 예정인 옛 import 훅에만 `alert()`가 남아 있다(PR-12 삭제)
+13. 모노레포 1·2단계는 완료됐다(`apps/web`, `packages/{core,desktop,mobile,ui-desktop,ui-mobile,tokens,config}`, 셸별 router). 3단계 재설계는 3-0·C-1·C-2·PR-1~11이 develop에 머지됐다(PR-11 데이터 관리, 2026-12-19). PR-12 정리와 C2(검색 캐시 월 단위 무효화)는 2026-12-20 구현 완료, qa 리뷰 중이다(develop 머지 전). 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1). 계획: `docs/specs/monorepo-migration.md`
+14. 가계부·멤버·초대·카테고리·데이터 관리 화면은 PR-9~11에서 새 화면으로 바뀌었다. 모바일 데이터 관리는 설정의 시트 4종이다(별도 화면으로 바꾸지 않기로 했다). PR-12에서 옛 import 훅을 삭제해 코드에 `alert()`가 없다(qa 리뷰 중)
 
 ## 8. 우선 개선 백로그
 
@@ -154,15 +154,15 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 2. 사용자 체감 + 읽기 비용
 
-- C1 `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회)는 PR-11에서 거래 내보내기가 쓰지 않게 됐다(선택 기간의 월만 조회). 옛 `DateFilterSelector`(`console.log` 있음)와 함께 PR-12에서 삭제한다. 실제 읽기 수는 실측하지 않았다
-- C2 거래 쓰기 한 번에 검색 기간 전체를 다시 읽는 비용이 남아 있다. PR-12에서 월 단위로 줄이는 것을 검토
+- C1 `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회)는 PR-11에서 거래 내보내기가 쓰지 않게 됐고, PR-12에서 옛 `DateFilterSelector`와 함께 코드가 삭제됐다(구현 완료, qa 리뷰 중). 실제 읽기 수는 실측하지 않았다
+- C2 거래 쓰기 후 검색 캐시를 쓰기가 있었던 월만 다시 읽도록 바꿨다(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 들어간 월 수. 이전은 기간 전체 3~24개월). PR-12와 분리한 별도 PR(`perf/search-cache-month-invalidation`), 구현 완료, qa 리뷰 중. 읽기 수는 구조로 추정한 값이고 실측하지 않았다. 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(5분 정책 유지). 확인 필요: 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심(qa 확인 중)
 - E1 자산 내보내기 로그 시트 출력 또는 옵션/파일명 정리
 - E2 import 검증 모드 분리 (운영: 카테고리·결제수단 엄격 검증 / 마이그레이션: 선택적 완화)
 - E3 export CSV 옵션 추가
 
 ### 3. 구조·품질
 
-- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~11 완료, 남은 것 PR-12 정리)
+- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~11 develop 머지, PR-12 정리는 구현 완료·qa 리뷰 중)
 - e2e 테스트, 핵심 사용자 플로우, UI 컴포넌트 테스트
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
@@ -170,8 +170,9 @@ app -> pages -> widgets -> features -> entities -> shared
 ### 4. UX 리뉴얼
 
 - 모바일 우선, 앱 같은 모바일 UX로 PC/모바일 화면 명확 분리. 디자인 시스템: `docs/design/design-system.*`. 구현은 `docs/specs/stage3-redesign.md` PR 순서대로 진행 중
-- 3단계에서 남은 것: PR-12 정리(옛 훅 4종·`importTransactions`·`getAssetsForExport`·`getTransactionMonthKeys`·`DateFilterSelector` 삭제, `ui-desktop` 임시 공유 제거, 옛 데이터 관리 경로 4개 처리 결정)
-- 삭제 예정인 옛 import 훅에 `alert()` 7건(2개 파일), 옛 export 훅·`DateFilterSelector`에 `console.error`·`console.log`가 남아 있다. PR-12에서 삭제
+- 3단계에서 남은 것: PR-12 정리와 C2의 qa 리뷰 결과 반영, 커밋·develop 머지(CEO 요청 시). PR-12는 옛 훅·컴포넌트 삭제, 옛 경로 9개를 core `LEGACY_ROUTE_PATHS`로 분리(`ROUTE_PATHS`에는 실제 화면만), mobile → ui-desktop 의존 제거를 구현했다
+- 4단계로 미룬 것(CEO 결정 2026-12-20): 셸별 CSS 분리 재검토(거친 추정 PC 전용 약 14.6 kB raw·gzip 2.5~3 kB, 모바일 전용 약 7.0 kB raw·gzip 1.3 kB, gzip 3 kB 경계라 보류), 미사용 작은 export 12개 정리, 옛 주소 표(`LEGACY_ROUTE_PATHS`) 삭제
+- 확인 필요: 390px·1280px 실화면, 모바일 옛 URL ledgerId 수정 실화면, C2 읽기 수 실측
 - 3단계 완료 후 운영 배포 전: qa 점검(실화면 390px·1280px 라이트·다크, 권한별), 읽기 수 비교
 - 알림(예산·멤버 활동)은 설정에서 "준비 중" 상태. 분석·광고는 수집하지 않음(광고 네트워크 선택 후 재검토)
 

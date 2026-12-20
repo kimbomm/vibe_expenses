@@ -76,15 +76,15 @@ packages/
 ├── core/           # 도메인 모델 · API · 스토어(entities), 암호화, Firebase, 권한 훅, import/export
 ├── desktop/        # PC 셸: 자체 router, 화면, 기능 UI
 ├── mobile/         # 모바일 셸: 자체 router, 화면, 기능 UI
-├── ui-desktop/     # PC 컴포넌트(사이드바, 상단 바, 모달 등). 재설계 전 모바일 화면도 임시 사용
+├── ui-desktop/     # PC 컴포넌트(사이드바, 상단 바, 모달 등). 모바일은 가져다 쓰지 않음
 ├── ui-mobile/      # 모바일 전용 컴포넌트(앱 바, 탭 바, 바텀시트 등)
 ├── tokens/         # 색 · 폰트 · radius 등 디자인 토큰 (Tailwind v4용 CSS)
 └── config/         # tsconfig · ESLint 공유 설정
 ```
 
-pnpm workspace + Turborepo 모노레포입니다. 레이어 규칙은 FSD(`app → pages → widgets → features → entities → shared`)를 따릅니다. 패키지 경계(desktop ↔ mobile, ui-desktop ↔ ui-mobile 상호 참조 금지)는 ESLint로 강제합니다. Tailwind v4는 설정 파일 없이 CSS로 설정합니다. 전환 계획은 [monorepo-migration](docs/specs/monorepo-migration.md), 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md)입니다.
+pnpm workspace + Turborepo 모노레포입니다. 레이어 규칙은 FSD(`app → pages → widgets → features → entities → shared`)를 따릅니다. 패키지 경계(desktop ↔ mobile, ui-desktop ↔ ui-mobile, mobile → ui-desktop 상호 참조 금지)는 ESLint로 강제합니다. Tailwind v4는 설정 파일 없이 CSS로 설정합니다. 전환 계획은 [monorepo-migration](docs/specs/monorepo-migration.md), 근거는 [ADR 0001](docs/decisions/0001-monorepo-shell-split.md)입니다.
 
-**PC / 모바일 분리 규칙**: `apps/web`이 처음 접속할 때 768px 기준으로 기기를 한 번 판별해 `packages/mobile` 또는 `packages/desktop` 셸 하나만 `import()`로 불러옵니다(창 크기를 바꿔도 셸은 바뀌지 않고, 새로고침하면 다시 판별). 각 셸은 자체 router, 화면(`*.mobile.tsx` · `*.desktop.tsx`), 기능 UI를 갖고, 두 셸이 공유하는 URL 규칙(`ROUTE_PATHS`)은 `packages/core/src/config/routePaths.ts`에 있습니다.
+**PC / 모바일 분리 규칙**: `apps/web`이 처음 접속할 때 768px 기준으로 기기를 한 번 판별해 `packages/mobile` 또는 `packages/desktop` 셸 하나만 `import()`로 불러옵니다(창 크기를 바꿔도 셸은 바뀌지 않고, 새로고침하면 다시 판별). 각 셸은 자체 router, 화면(`*.mobile.tsx` · `*.desktop.tsx`), 기능 UI를 갖고, 두 셸이 공유하는 URL 규칙은 `packages/core/src/config/routePaths.ts`에 있습니다. `ROUTE_PATHS`는 실제 화면 경로만 담고, 옛 북마크용 주소 9개는 `LEGACY_ROUTE_PATHS`에 따로 두어 두 셸이 모두 리다이렉트합니다.
 
 **Firestore 데이터 모델**
 

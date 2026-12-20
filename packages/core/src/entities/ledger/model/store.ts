@@ -59,9 +59,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => {
     // 가계부 추가
     addLedger: async (ledger, ownerId, ownerEmail, ownerName) => {
       try {
-        console.log('가계부 생성 시작:', { ledger, ownerId })
         const ledgerId = await createLedger(ledger, ownerId, ownerEmail, ownerName)
-        console.log('가계부 생성 완료:', ledgerId)
         // 생성 후 가계부 목록 다시 조회
         await get().fetchLedgers(ownerId)
         return ledgerId

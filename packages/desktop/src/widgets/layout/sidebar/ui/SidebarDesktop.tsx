@@ -11,7 +11,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { ROUTES } from '@vibe/core/config/routes'
-import { ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
+import { LEGACY_ROUTE_PATHS, ROUTE_PATHS, type RouteKey } from '@vibe/core/config/routePaths'
 import { Sidebar, type SidebarItem } from '@vibe/ui-desktop/sidebar'
 import { LedgerSwitcher } from '@vibe/ui-desktop/ledger-switcher'
 import type { Ledger } from '@vibe/core/types'
@@ -31,7 +31,7 @@ function isActive(key: RouteKey, pathname: string, ledgerId?: string) {
     return (
       pathname === '/ledgers' ||
       pathname === '/ledgers/new' ||
-      !!matchPath(`/${ROUTE_PATHS.ledgerEdit}`, pathname)
+      !!matchPath(`/${LEGACY_ROUTE_PATHS.ledgerEdit}`, pathname)
     )
   }
   const match = matchPath({ path: `/${ROUTE_PATHS[key]}`, end: key === 'settings' }, pathname)

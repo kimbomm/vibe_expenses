@@ -4,12 +4,14 @@ import {
   HOME_REDIRECT,
   LOGIN_PATH,
   PUBLIC_ROUTE_KEYS,
+  LEGACY_ROUTE_PATHS,
   ROUTE_PATHS,
+  type LegacyRouteKey,
   type ProtectedRouteKey,
 } from '@vibe/core/config/routePaths'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { RouteGuard } from './auth/RouteGuard'
-import { NOT_FOUND_META, ROUTE_META } from './config/routeMeta'
+import { LEGACY_ROUTE_META, NOT_FOUND_META, ROUTE_META } from './config/routeMeta'
 import { LayoutMobile } from './widgets/layout/main-layout/ui/LayoutMobile'
 import { RouteError } from './shared/RouteError'
 import { ScreenLoading } from './shared/ScreenLoading'
@@ -75,7 +77,7 @@ const CategoriesPageMobile = lazy(() =>
     default: m.CategoriesPageMobile,
   }))
 )
-// 옛 가져오기·내보내기 주소는 설정 > 데이터 관리 시트로 대체됐다(주소는 PR-12까지 유지)
+// 옛 가져오기·내보내기 주소는 설정 > 데이터 관리 시트로 대체됐다(주소는 옛 북마크용 LEGACY_ROUTE_PATHS로 유지)
 const DataManageEntryRedirectMobile = lazy(() =>
   import('./pages/settings/DataManageEntryRedirect.mobile').then((m) => ({
     default: m.DataManageEntryRedirectMobile,
@@ -102,15 +104,10 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
       <LedgersPageMobile />
     </Suspense>
   ),
-  // 옛 입력 화면 주소: 가계부 목록을 보이면서 만들기·수정 시트를 연다
+  // 가계부 목록을 보이면서 만들기 시트를 연다
   ledgerNew: (
     <Suspense fallback={<ScreenLoading />}>
       <LedgersPageMobile mode="new" />
-    </Suspense>
-  ),
-  ledgerEdit: (
-    <Suspense fallback={<ScreenLoading />}>
-      <LedgersPageMobile mode="edit" />
     </Suspense>
   ),
   dashboard: (
@@ -121,6 +118,56 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   transactions: (
     <Suspense fallback={<ScreenLoading />}>
       <TransactionsPageMobile />
+    </Suspense>
+  ),
+  assets: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetsPageMobile />
+    </Suspense>
+  ),
+  assetDetail: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetDetailPageMobile />
+    </Suspense>
+  ),
+  statistics: (
+    <Suspense fallback={<ScreenLoading />}>
+      <StatisticsPageMobile />
+    </Suspense>
+  ),
+  settings: (
+    <Suspense fallback={<ScreenLoading />}>
+      <SettingsPageMobile />
+    </Suspense>
+  ),
+  categories: (
+    <Suspense fallback={<ScreenLoading />}>
+      <CategoriesPageMobile />
+    </Suspense>
+  ),
+  members: (
+    <Suspense fallback={<ScreenLoading />}>
+      <MembersPageMobile />
+    </Suspense>
+  ),
+  invitations: (
+    <Suspense fallback={<ScreenLoading />}>
+      <InvitationsPageMobile />
+    </Suspense>
+  ),
+  search: (
+    <Suspense fallback={<ScreenLoading />}>
+      <TransactionSearchPageMobile />
+    </Suspense>
+  ),
+}
+
+// 옛 주소 표(LEGACY_ROUTE_PATHS)의 모든 키를 의미 있는 화면으로 연결한다(404 방지). 키가 빠지면 컴파일 오류.
+// 운영 사용자의 옛 북마크용이며 표와 함께 다음 정리에서 삭제할 수 있다
+const legacyScreens: Record<LegacyRouteKey, React.ReactElement> = {
+  ledgerEdit: (
+    <Suspense fallback={<ScreenLoading />}>
+      <LedgersPageMobile mode="edit" />
     </Suspense>
   ),
   transactionNew: (
@@ -143,11 +190,6 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
       <DataManageEntryRedirectMobile sheet="transactionExport" />
     </Suspense>
   ),
-  assets: (
-    <Suspense fallback={<ScreenLoading />}>
-      <AssetsPageMobile />
-    </Suspense>
-  ),
   assetNew: (
     <Suspense fallback={<ScreenLoading />}>
       <AssetEntryRedirectMobile mode="new" />
@@ -158,49 +200,14 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
       <AssetEntryRedirectMobile mode="edit" />
     </Suspense>
   ),
-  assetDetail: (
-    <Suspense fallback={<ScreenLoading />}>
-      <AssetDetailPageMobile />
-    </Suspense>
-  ),
   assetExport: (
     <Suspense fallback={<ScreenLoading />}>
       <DataManageEntryRedirectMobile sheet="assetExport" />
     </Suspense>
   ),
-  statistics: (
-    <Suspense fallback={<ScreenLoading />}>
-      <StatisticsPageMobile />
-    </Suspense>
-  ),
-  settings: (
-    <Suspense fallback={<ScreenLoading />}>
-      <SettingsPageMobile />
-    </Suspense>
-  ),
-  categories: (
-    <Suspense fallback={<ScreenLoading />}>
-      <CategoriesPageMobile />
-    </Suspense>
-  ),
   categoryImport: (
     <Suspense fallback={<ScreenLoading />}>
       <DataManageEntryRedirectMobile sheet="categoryImport" />
-    </Suspense>
-  ),
-  members: (
-    <Suspense fallback={<ScreenLoading />}>
-      <MembersPageMobile />
-    </Suspense>
-  ),
-  invitations: (
-    <Suspense fallback={<ScreenLoading />}>
-      <InvitationsPageMobile />
-    </Suspense>
-  ),
-  search: (
-    <Suspense fallback={<ScreenLoading />}>
-      <TransactionSearchPageMobile />
     </Suspense>
   ),
 }
@@ -239,6 +246,13 @@ export const router = createBrowserRouter([
         path: ROUTE_PATHS[key],
         handle: { routeKey: key, ...ROUTE_META[key] },
         element: <RouteGuard require={ROUTE_META[key].require}>{screens[key]}</RouteGuard>,
+      })),
+      ...(Object.keys(legacyScreens) as LegacyRouteKey[]).map((key) => ({
+        path: LEGACY_ROUTE_PATHS[key],
+        handle: { routeKey: key, ...LEGACY_ROUTE_META[key] },
+        element: (
+          <RouteGuard require={LEGACY_ROUTE_META[key].require}>{legacyScreens[key]}</RouteGuard>
+        ),
       })),
       // 없는 주소는 404. 앱 바(뒤로)만 있고 탭 바는 없다
       {

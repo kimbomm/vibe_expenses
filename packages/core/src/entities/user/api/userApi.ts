@@ -21,14 +21,12 @@ export async function saveUserToFirestore(user: User): Promise<void> {
 
     if (!userSnap.exists()) {
       // 새 사용자 - 회원가입 처리
-      console.log('새 사용자 회원가입:', user.uid)
       await setDoc(userRef, {
         ...userData,
         createdAt: new Date(),
       })
     } else {
       // 기존 사용자 - 정보 업데이트
-      console.log('기존 사용자 정보 업데이트:', user.uid)
       await setDoc(userRef, userData, { merge: true })
     }
   } catch (error) {
