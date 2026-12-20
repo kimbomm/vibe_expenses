@@ -260,11 +260,15 @@ describe('isMonthCached: 월 조회 캐시', () => {
 })
 
 describe('isSearchMonthFresh: 검색 월 캐시', () => {
-  it('TTL 안이고 읽은 뒤 거래 쓰기가 없으면 재사용', () => {
+  it('TTL 안이고 읽은 뒤 그 달에 거래 쓰기가 없으면 재사용', () => {
     expect(isSearchMonthFresh({ at: 0, rev: 3 }, 3, 1000)).toBe(true)
   })
-  it('읽은 뒤 거래를 추가·수정·삭제했으면(revision 변경) 다시 읽는다', () => {
+  it('읽기 시작 뒤 그 달에 거래를 추가·수정·삭제했으면 다시 읽는다', () => {
     expect(isSearchMonthFresh({ at: 0, rev: 3 }, 4, 1000)).toBe(false)
+  })
+  it('그 달의 마지막 쓰기가 읽기 전이면(다른 달만 바뀜) 재사용', () => {
+    expect(isSearchMonthFresh({ at: 0, rev: 5 }, 2, 1000)).toBe(true)
+    expect(isSearchMonthFresh({ at: 0, rev: 5 }, 0, 1000)).toBe(true)
   })
   it('TTL이 지나거나 기록이 없으면 다시 읽는다', () => {
     expect(isSearchMonthFresh({ at: 0, rev: 3 }, 3, SEARCH_MONTH_CACHE_TTL_MS + 1)).toBe(false)

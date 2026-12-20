@@ -12,6 +12,7 @@ import {
   encryptTransactionUpdate,
   decryptTransactions,
 } from '../lib/transactionCrypto'
+import { monthKeyFromTransactionId, monthWriteKey, transactionMonthKey } from '../lib/monthKey'
 import { useLedgerStore } from '../../ledger/model/store'
 import type { Transaction } from './types'
 
@@ -21,10 +22,16 @@ interface TransactionState {
   error: string | null
   lastFetched: Record<string, number> // ledgerId -> timestamp
   /**
-   * 거래 쓰기(추가·수정·삭제·일괄 가져오기 포함)가 성공할 때마다 1씩 늘어난다.
-   * 스토어 밖에 따로 캐시를 둔 곳(검색)이 이 값으로 오래된 캐시를 알아본다
+   * 거래 쓰기(추가·수정·삭제·일괄 가져오기 포함)를 서버에 보낼 때마다 1씩 늘어난다.
+   * 스토어 밖에 따로 캐시를 둔 곳(검색)이 이 값이 바뀌면 monthWriteRevision으로 바뀐 달을 확인한다
    */
   writeRevision: number
+  /**
+   * 달별 마지막 쓰기의 writeRevision(키: `${ledgerId}_${YYYY-MM}`).
+   * 검색 캐시는 읽기 시작 때의 writeRevision보다 이 값이 크면 그 달만 다시 읽는다.
+   * 월 이동 수정은 옛 달과 새 달 둘 다 기록한다
+   */
+  monthWriteRevision: Record<string, number>
 
   // Actions
   fetchTransactions: (ledgerId: string) => Promise<void>
@@ -81,6 +88,26 @@ function getEncryptionKey(ledgerId: string): string | undefined {
   return ledger?.encryptionKey
 }
 
+/**
+ * 쓰기로 영향받은 달을 표시한다. 서버 쓰기 요청이 끝난 뒤(성공·실패 모두) 부른다:
+ * 실패해도 서버에 반영됐을 수 있으므로 그 달을 다시 읽게 하는 편이 안전하다(추가 읽기는 그 달뿐).
+ * 쓰기 전에 표시하면 그 사이 시작한 검색 읽기가 쓰기 전 데이터를 최신으로 캐시할 수 있어 끝난 뒤에 표시한다
+ */
+function markMonthsWritten(
+  set: (fn: (state: TransactionState) => Partial<TransactionState>) => void,
+  ledgerId: string,
+  monthKeys: (string | null | undefined)[]
+) {
+  set((state) => {
+    const rev = state.writeRevision + 1
+    const monthWriteRevision = { ...state.monthWriteRevision }
+    for (const monthKey of monthKeys) {
+      if (monthKey) monthWriteRevision[monthWriteKey(ledgerId, monthKey)] = rev
+    }
+    return { writeRevision: rev, monthWriteRevision }
+  })
+}
+
 /** 진행 중인 월 조회(키: loadingKey). 같은 달을 동시에 부른 쪽이 같은 결과를 받게 한다 */
 const monthInflight = new Map<string, Promise<boolean>>()
 
@@ -90,6 +117,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   error: null,
   lastFetched: {},
   writeRevision: 0,
+  monthWriteRevision: {},
 
   // 거래내역 조회 (최근 12개월)
   fetchTransactions: async (ledgerId: string) => {
@@ -231,9 +259,14 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         ? await encryptTransaction(transaction, encryptionKey)
         : transaction
 
-      const transactionId = await createTransaction(dataToSave, userId)
+      const monthKey = transactionMonthKey(transaction.date)
+      let transactionId: string
+      try {
+        transactionId = await createTransaction(dataToSave, userId)
+      } finally {
+        markMonthsWritten(set, transaction.ledgerId, [monthKey])
+      }
       console.log('거래내역 생성 완료:', transactionId)
-      set((state) => ({ writeRevision: state.writeRevision + 1 }))
 
       // 생성 후 해당 월의 거래내역 다시 조회
       if (options?.refetch !== false) {
@@ -272,8 +305,15 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         ? await encryptTransactionUpdate(updates, encryptionKey)
         : updates
 
-      const newId = await updateTransactionById(ledgerId, id, dataToSave, userId)
-      set((state) => ({ writeRevision: state.writeRevision + 1 }))
+      // 월 이동이면 옛 달(ID의 달)과 새 달(바뀐 날짜의 달) 모두 바뀐다
+      const fromMonth = monthKeyFromTransactionId(id)
+      const toMonth = updates.date ? transactionMonthKey(updates.date) : null
+      let newId: string
+      try {
+        newId = await updateTransactionById(ledgerId, id, dataToSave, userId)
+      } finally {
+        markMonthsWritten(set, ledgerId, [fromMonth, toMonth])
+      }
 
       // 캐시 갱신: 저장한 값(평문)으로 해당 거래를 바꾼다. 달이 바뀌면 옛 달에서 빠지고
       // 새 ID로 새 달에 들어간다. 다시 조회하지 않으므로 추가 읽기가 없다
@@ -315,8 +355,12 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         ? `${transaction.date.getFullYear()}-${String(transaction.date.getMonth() + 1).padStart(2, '0')}`
         : null
 
-      await deleteTransactionById(ledgerId, id)
-      set((state) => ({ writeRevision: state.writeRevision + 1 }))
+      try {
+        await deleteTransactionById(ledgerId, id)
+      } finally {
+        // 문서 경로의 달은 ID가 정한다(캐시의 날짜보다 정확)
+        markMonthsWritten(set, ledgerId, [monthKeyFromTransactionId(id) ?? monthKey])
+      }
 
       // 삭제 후 해당 월의 거래내역 다시 조회
       if (monthKey) {
