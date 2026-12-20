@@ -69,7 +69,7 @@ function DetailBody() {
   const confirmDelete = async () => {
     setDeleting(true)
     try {
-      await deleteTransaction(tx.id)
+      await deleteTransaction(ledgerId, tx.id)
       showToast('삭제했어요')
       request.onDeleted?.()
       setConfirming(false)

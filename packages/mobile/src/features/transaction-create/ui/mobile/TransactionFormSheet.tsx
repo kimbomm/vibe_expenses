@@ -187,7 +187,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
     try {
       const input = draftToTransactionInput(ledgerId, current)
       if (mode === 'edit' && editingId) {
-        const newId = await updateTransaction(editingId, input, user.uid)
+        const newId = await updateTransaction(ledgerId, editingId, input, user.uid)
         setEditingId(newId)
       } else {
         await addTransaction(input, user.uid)

@@ -12,6 +12,8 @@ import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useTransactionStore } from '@vibe/core/entities/transaction/model/store'
 import { getTransactionsByLedgerAndMonth } from '@vibe/core/entities/transaction/api/transactionApi'
 import { decryptTransactions } from '@vibe/core/entities/transaction/lib/transactionCrypto'
+import { fetchedMonths } from '@vibe/core/entities/transaction/model/fetchedMonths'
+import { loadMonthCached } from '@vibe/core/entities/transaction/model/useMonthTransactions'
 import {
   invalidateSearchMonthCache,
   loadSearchMonths,
@@ -55,6 +57,7 @@ const total = (items: { amount: number }[]) => items.reduce((sum, t) => sum + t.
 beforeEach(async () => {
   fakeDb.reset()
   invalidateSearchMonthCache()
+  fetchedMonths.clear()
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
   key = await generateEncryptionKey()
@@ -105,7 +108,7 @@ describe('검색 캐시: 쓰기 뒤 바뀐 달만 다시 읽기', () => {
     const dec = items.find((t) => t.date.getMonth() === 11)!
     useTransactionStore.setState({ transactions: { [L]: items } })
     fetched = []
-    await useTransactionStore.getState().updateTransaction(dec.id, { amount: 9000 }, 'u1')
+    await useTransactionStore.getState().updateTransaction(L, dec.id, { amount: 9000 }, 'u1')
     const r = await search()
     expect(fetched).toEqual(['2026-12'])
     expect(total(r.items)).toBe(1000 + 2000 + 9000)
@@ -118,7 +121,7 @@ describe('검색 캐시: 쓰기 뒤 바뀐 달만 다시 읽기', () => {
     fetched = []
     const newId = await useTransactionStore
       .getState()
-      .updateTransaction(oct.id, { date: at('2026-12', 25) }, 'u1')
+      .updateTransaction(L, oct.id, { date: at('2026-12', 25) }, 'u1')
     expect(newId).toMatch(/^2026-12_/)
     const r = await search()
     expect(fetched.sort()).toEqual(['2026-10', '2026-12'])
@@ -132,7 +135,7 @@ describe('검색 캐시: 쓰기 뒤 바뀐 달만 다시 읽기', () => {
     const nov = items.find((t) => t.date.getMonth() === 10)!
     useTransactionStore.setState({ transactions: { [L]: items } })
     fetched = []
-    await useTransactionStore.getState().deleteTransaction(nov.id)
+    await useTransactionStore.getState().deleteTransaction(L, nov.id)
     const r = await search()
     expect(fetched).toEqual(['2026-11'])
     expect(total(r.items)).toBe(4000)
@@ -178,7 +181,7 @@ describe('검색 캐시: 쓰기 뒤 바뀐 달만 다시 읽기', () => {
     fetched = []
     fakeDb.failNextCommit = new Error('network')
     await expect(
-      useTransactionStore.getState().updateTransaction(oct.id, { date: at('2026-11') }, 'u1')
+      useTransactionStore.getState().updateTransaction(L, oct.id, { date: at('2026-11') }, 'u1')
     ).rejects.toThrow()
     const r = await search()
     expect(fetched.sort()).toEqual(['2026-10', '2026-11'])
@@ -235,5 +238,124 @@ describe('검색 캐시: 쓰기 뒤 바뀐 달만 다시 읽기', () => {
     const r = await search()
     expect(fetched).toEqual(['2026-12'])
     expect(total(r.items)).toBe(6007)
+  })
+})
+
+/** 서버에 저장된 한 달 거래(복호화) */
+async function serverMonth(monthKey: string) {
+  const [y, m] = monthKey.split('-').map(Number)
+  return decryptTransactions(await getTransactionsByLedgerAndMonth(L, y, m), key)
+}
+
+describe('검색 결과에서 연 거래: 스토어 캐시에 없어도 수정·삭제된다', () => {
+  /** 새로고침 뒤 /search로 바로 들어온 상태: 스토어에 거래가 하나도 없다 */
+  const emptyStore = () =>
+    useTransactionStore.setState({ transactions: {}, lastFetched: {}, error: null })
+
+  it('스토어가 비어 있어도 같은 달 수정이 서버에 반영되고 검색은 그 달만 다시 읽는다', async () => {
+    emptyStore()
+    const { items } = await search()
+    const dec = items.find((t) => t.date.getMonth() === 11)!
+    fetched = []
+    const result = await useTransactionStore
+      .getState()
+      .updateTransaction(L, dec.id, { amount: 9000, memo: '바꾼 메모' }, 'u2')
+    expect(result).toBe(dec.id)
+    const saved = (await serverMonth('2026-12')).find((t) => t.id === dec.id)!
+    expect(saved.amount).toBe(9000)
+    expect(saved.memo).toBe('바꾼 메모')
+    expect(saved.updatedBy).toBe('u2')
+    // 스토어에 없던 달을 새로 채우지 않는다
+    expect(useTransactionStore.getState().transactions[L]).toBeUndefined()
+    const r = await search()
+    expect(fetched).toEqual(['2026-12'])
+    expect(total(r.items)).toBe(1000 + 2000 + 9000)
+  })
+
+  it('스토어에 다른 달만 있어도 수정된다(다른 달 캐시는 그대로)', async () => {
+    const { items } = await search()
+    const oct = items.filter((t) => t.date.getMonth() === 9)
+    const dec = items.find((t) => t.date.getMonth() === 11)!
+    useTransactionStore.setState({ transactions: { [L]: oct } })
+    await useTransactionStore.getState().updateTransaction(L, dec.id, { amount: 5 }, 'u1')
+    expect((await serverMonth('2026-12')).find((t) => t.id === dec.id)!.amount).toBe(5)
+    expect(useTransactionStore.getState().transactions[L]).toEqual(oct)
+  })
+
+  it('스토어가 비어 있어도 월 이동 수정이 된다(옛 문서는 지워지고 두 달 모두 다시 읽는다)', async () => {
+    emptyStore()
+    const { items } = await search()
+    const oct = items.find((t) => t.date.getMonth() === 9)!
+    fetched = []
+    const newId = await useTransactionStore
+      .getState()
+      .updateTransaction(L, oct.id, { date: at('2026-12', 25) }, 'u1')
+    expect(newId).toMatch(/^2026-12_/)
+    expect(await serverMonth('2026-10')).toEqual([])
+    expect((await serverMonth('2026-12')).find((t) => t.id === newId)!.amount).toBe(1000)
+    const r = await search()
+    expect(fetched.sort()).toEqual(['2026-10', '2026-12'])
+    expect(total(r.items)).toBe(6000)
+  })
+
+  it('스토어가 비어 있어도 삭제가 서버에 반영되고 검색 합계에서 빠진다', async () => {
+    emptyStore()
+    const { items } = await search()
+    const nov = items.find((t) => t.date.getMonth() === 10)!
+    fetched = []
+    await useTransactionStore.getState().deleteTransaction(L, nov.id)
+    expect(await serverMonth('2026-11')).toEqual([])
+    const r = await search()
+    expect(fetched).toEqual(['2026-11'])
+    expect(total(r.items)).toBe(4000)
+  })
+
+  it('스토어에 있는 거래 삭제는 캐시에서 빼기만 하고 다시 읽지 않는다', async () => {
+    await loadMonthCached(L, '2026-11')
+    const nov = useTransactionStore.getState().transactions[L].find((t) => t.amount === 2000)!
+    fakeDb.reads = 0
+    await useTransactionStore.getState().deleteTransaction(L, nov.id)
+    expect(fakeDb.reads).toBe(0)
+    expect(useTransactionStore.getState().transactions[L]).toEqual([])
+    // 홈·통계가 그 달을 다시 열어도 읽지 않는다(빈 달로 캐시 유지)
+    expect(await loadMonthCached(L, '2026-11')).toBe(false)
+    expect(fakeDb.reads).toBe(0)
+  })
+
+  it('홈이 연 달로 옮긴 검색 결과 거래는 그 달 목록에 들어가 홈 합계가 맞다', async () => {
+    // 홈이 12월을 열어 둔 상태(스토어에는 12월만 있다), 10월 거래는 검색으로만 읽었다
+    emptyStore()
+    expect(await loadMonthCached(L, '2026-12')).toBe(false)
+    const { items } = await search()
+    const oct = items.find((t) => t.date.getMonth() === 9)!
+    const newId = await useTransactionStore
+      .getState()
+      .updateTransaction(L, oct.id, { date: at('2026-12', 25) }, 'u1')
+    const decInStore = useTransactionStore
+      .getState()
+      .transactions[L].filter((t) => t.date.getMonth() === 11)
+    expect(decInStore.map((t) => t.id)).toContain(newId)
+    expect(total(decInStore)).toBe(3000 + 1000)
+    // 홈으로 돌아가도 12월을 다시 읽지 않는다(방금 갱신한 목록이 캐시)
+    fakeDb.reads = 0
+    expect(await loadMonthCached(L, '2026-12')).toBe(false)
+    expect(fakeDb.reads).toBe(0)
+    // 화면이 연 적 없는 10월은 스토어에 새로 넣지 않는다
+    expect(
+      useTransactionStore.getState().transactions[L].some((t) => t.date.getMonth() === 9)
+    ).toBe(false)
+  })
+
+  it('가계부 정보(암호화 키)가 없으면 쓰지 않고 실패한다', async () => {
+    emptyStore()
+    const { items } = await search()
+    const dec = items.find((t) => t.date.getMonth() === 11)!
+    useLedgerStore.setState({ ledgers: [] })
+    const revision = useTransactionStore.getState().writeRevision
+    await expect(
+      useTransactionStore.getState().updateTransaction(L, dec.id, { amount: 1 }, 'u1')
+    ).rejects.toThrow()
+    expect((await serverMonth('2026-12')).find((t) => t.id === dec.id)!.amount).toBe(3000)
+    expect(useTransactionStore.getState().writeRevision).toBe(revision)
   })
 })

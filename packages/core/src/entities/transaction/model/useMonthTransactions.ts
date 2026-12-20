@@ -2,30 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLedgerStore } from '../../ledger/model/store'
 import { useTransactionStore } from './store'
 import type { Transaction } from './types'
+import { fetchedMonths, hasMonthData, MONTH_CACHE_TTL_MS, type FetchedMonth } from './fetchedMonths'
 
 export type MonthStatus = 'loading' | 'ready' | 'error'
 
 const EMPTY: Transaction[] = []
 
-/** 이미 조회한 달을 다시 읽지 않는 시간. 내 저장·수정·삭제는 스토어 캐시에 바로 반영되므로 다른 기기 변경만 이 시간만큼 늦게 보인다 */
-export const MONTH_CACHE_TTL_MS = 5 * 60 * 1000
-
-export interface FetchedMonth {
-  at: number
-  /** 조회 직후 스토어의 lastFetched */
-  storeStamp: number | undefined
-  /** 조회 결과에 거래가 있었는지. 빈 달은 다른 조회가 캐시를 바꿔도 잃을 것이 없다 */
-  hadData: boolean
-}
-
-/** 조회 시각과 그때의 스토어 상태. 다른 달·여러 달 조회가 캐시를 바꿨다면 그 달 거래가 남아 있는지 다시 확인한다 */
-const fetchedMonths = new Map<string, FetchedMonth>()
-
-function hasMonthData(ledgerTransactions: readonly Transaction[], year: number, month: number) {
-  return ledgerTransactions.some(
-    (t) => t.date.getFullYear() === year && t.date.getMonth() === month - 1
-  )
-}
+export { MONTH_CACHE_TTL_MS }
+export type { FetchedMonth }
 
 /**
  * 이 달을 다시 읽지 않아도 되는지. TTL 안이고, 조회한 뒤 다른 조회가 스토어를 바꿨다면

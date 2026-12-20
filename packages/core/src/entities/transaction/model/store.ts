@@ -14,6 +14,7 @@ import {
 } from '../lib/transactionCrypto'
 import { monthKeyFromTransactionId, monthWriteKey, transactionMonthKey } from '../lib/monthKey'
 import { useLedgerStore } from '../../ledger/model/store'
+import { fetchedMonths, hasMonthData, MONTH_CACHE_TTL_MS } from './fetchedMonths'
 import type { Transaction } from './types'
 
 interface TransactionState {
@@ -47,13 +48,18 @@ interface TransactionState {
     /** refetch: false이면 저장 후 그 달을 다시 읽지 않는다(일괄 가져오기가 끝에 한 번만 읽는다) */
     options?: { refetch?: boolean }
   ) => Promise<string>
-  /** 수정 후 transactionId를 돌려준다. 날짜가 다른 달로 바뀌면 새 ID */
+  /**
+   * 수정 후 transactionId를 돌려준다. 날짜가 다른 달로 바뀌면 새 ID.
+   * ledgerId는 호출하는 쪽이 넘긴다(스토어 캐시에 없는 거래, 예: 검색 결과도 수정할 수 있다)
+   */
   updateTransaction: (
+    ledgerId: string,
     id: string,
     transaction: Partial<Transaction>,
     userId: string
   ) => Promise<string>
-  deleteTransaction: (id: string) => Promise<void>
+  /** ledgerId는 호출하는 쪽이 넘긴다(스토어 캐시에 없는 거래도 삭제할 수 있다) */
+  deleteTransaction: (ledgerId: string, id: string) => Promise<void>
 }
 
 /**
@@ -106,6 +112,41 @@ function markMonthsWritten(
     }
     return { writeRevision: rev, monthWriteRevision }
   })
+}
+
+/**
+ * 화면이 이미 조회한 달(fetchedMonths 기록이 TTL 안에 있는 달)만 다시 읽는다.
+ * 캐시에 없던 거래를 수정해 그 달 목록을 로컬로 고칠 수 없을 때 쓴다(월 이동으로 새 달에 들어간 거래 등).
+ * 기록이 없거나 TTL이 지난 달은 화면이 열릴 때 어차피 다시 읽으므로 기록만 지운다.
+ * 읽기: 해당하는 달마다 거래 월 1개(최대 2개). 다시 읽기에 실패해도 쓰기는 끝났으므로 던지지 않고 기록을 지운다
+ */
+async function refreshFetchedMonths(
+  get: () => TransactionState,
+  ledgerId: string,
+  monthKeys: (string | null | undefined)[]
+) {
+  const unique = Array.from(new Set(monthKeys.filter((m): m is string => !!m)))
+  for (const monthKey of unique) {
+    const key = monthWriteKey(ledgerId, monthKey)
+    const entry = fetchedMonths.get(key)
+    if (!entry) continue
+    if (Date.now() - entry.at >= MONTH_CACHE_TTL_MS) {
+      fetchedMonths.delete(key)
+      continue
+    }
+    const [year, month] = monthKey.split('-').map(Number)
+    const ok = await get().fetchTransactionsByMonth(ledgerId, year, month)
+    if (!ok) {
+      fetchedMonths.delete(key)
+      continue
+    }
+    const state = get()
+    fetchedMonths.set(key, {
+      at: Date.now(),
+      storeStamp: state.lastFetched[ledgerId],
+      hadData: hasMonthData(state.transactions[ledgerId] ?? [], year, month),
+    })
+  }
 }
 
 /** 진행 중인 월 조회(키: loadingKey). 같은 달을 동시에 부른 쪽이 같은 결과를 받게 한다 */
@@ -286,26 +327,25 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   },
 
   // 거래내역 수정
-  updateTransaction: async (id, updates, userId) => {
+  updateTransaction: async (ledgerId, id, updates, userId) => {
     try {
-      // ledgerId 찾기
-      const { transactions } = get()
-      const ledgerId = Object.keys(transactions).find((lid) =>
-        transactions[lid]?.some((t) => t.id === id)
-      )
-
-      if (!ledgerId) {
-        throw new Error('Ledger ID not found for transaction update')
+      const fromMonth = monthKeyFromTransactionId(id)
+      if (!ledgerId || !fromMonth) {
+        throw new Error('Invalid ledgerId or transactionId for transaction update')
+      }
+      // 가계부를 모르면 암호화 키 유무도 알 수 없다. 평문 저장을 막으려고 쓰기 전에 멈춘다
+      const ledger = useLedgerStore.getState().ledgers.find((l) => l.id === ledgerId)
+      if (!ledger) {
+        throw new Error('Ledger not loaded for transaction update')
       }
 
       // 암호화
-      const encryptionKey = getEncryptionKey(ledgerId)
+      const encryptionKey = ledger.encryptionKey
       const dataToSave = encryptionKey
         ? await encryptTransactionUpdate(updates, encryptionKey)
         : updates
 
       // 월 이동이면 옛 달(ID의 달)과 새 달(바뀐 날짜의 달) 모두 바뀐다
-      const fromMonth = monthKeyFromTransactionId(id)
       const toMonth = updates.date ? transactionMonthKey(updates.date) : null
       let newId: string
       try {
@@ -316,16 +356,22 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
 
       // 캐시 갱신: 저장한 값(평문)으로 해당 거래를 바꾼다. 달이 바뀌면 옛 달에서 빠지고
       // 새 ID로 새 달에 들어간다. 다시 조회하지 않으므로 추가 읽기가 없다
-      set((state) => {
-        const list = state.transactions[ledgerId] || []
-        const current = list.find((t) => t.id === id)
-        if (!current) return state
-        const next = applyTransactionUpdate(current, updates, newId, userId)
-        const merged = [...list.filter((t) => t.id !== id), next].sort(
-          (a, b) => b.date.getTime() - a.date.getTime()
-        )
-        return { transactions: { ...state.transactions, [ledgerId]: merged } }
-      })
+      const cached = get().transactions[ledgerId]?.some((t) => t.id === id)
+      if (cached) {
+        set((state) => {
+          const list = state.transactions[ledgerId] || []
+          const current = list.find((t) => t.id === id)
+          if (!current) return state
+          const next = applyTransactionUpdate(current, updates, newId, userId)
+          const merged = [...list.filter((t) => t.id !== id), next].sort(
+            (a, b) => b.date.getTime() - a.date.getTime()
+          )
+          return { transactions: { ...state.transactions, [ledgerId]: merged } }
+        })
+      } else {
+        // 캐시에 없던 거래(검색 결과 등)는 로컬로 고칠 원본이 없다. 화면이 이미 조회한 달만 다시 읽는다
+        await refreshFetchedMonths(get, ledgerId, [fromMonth, toMonth])
+      }
 
       return newId
     } catch (error) {
@@ -337,37 +383,28 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   },
 
   // 거래내역 삭제
-  deleteTransaction: async (id) => {
+  deleteTransaction: async (ledgerId, id) => {
     try {
-      // 삭제 전에 ledgerId와 날짜 찾기
-      const { transactions } = get()
-      const ledgerId = Object.keys(transactions).find((lid) =>
-        transactions[lid]?.some((t) => t.id === id)
-      )
-
-      if (!ledgerId) {
-        throw new Error('Ledger ID not found for transaction deletion')
+      // 문서 경로의 달은 ID가 정한다
+      const monthKey = monthKeyFromTransactionId(id)
+      if (!ledgerId || !monthKey) {
+        throw new Error('Invalid ledgerId or transactionId for transaction deletion')
       }
-
-      const transaction = transactions[ledgerId]?.find((t) => t.id === id)
-      const monthKey = transaction
-        ? `${transaction.date.getFullYear()}-${String(transaction.date.getMonth() + 1).padStart(2, '0')}`
-        : null
 
       try {
         await deleteTransactionById(ledgerId, id)
       } finally {
-        // 문서 경로의 달은 ID가 정한다(캐시의 날짜보다 정확)
-        markMonthsWritten(set, ledgerId, [monthKeyFromTransactionId(id) ?? monthKey])
+        markMonthsWritten(set, ledgerId, [monthKey])
       }
 
-      // 삭제 후 해당 월의 거래내역 다시 조회
-      if (monthKey) {
-        const [year, month] = monthKey.split('-').map(Number)
-        await get().fetchTransactionsByMonth(ledgerId, year, month)
-      } else {
-        await get().fetchTransactions(ledgerId)
-      }
+      // 캐시에서 빼기만 한다(다시 조회하지 않음). 캐시에 없던 거래면 바뀌는 것이 없다
+      set((state) => {
+        const list = state.transactions[ledgerId]
+        if (!list?.some((t) => t.id === id)) return state
+        return {
+          transactions: { ...state.transactions, [ledgerId]: list.filter((t) => t.id !== id) },
+        }
+      })
     } catch (error) {
       console.error('거래내역 삭제 실패:', error)
       const errorMessage = error instanceof Error ? error.message : '거래내역 삭제 실패'

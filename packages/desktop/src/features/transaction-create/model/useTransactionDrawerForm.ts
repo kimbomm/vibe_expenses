@@ -177,7 +177,7 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
       const payload = buildSavePayload(current, ledgerId, original)
       if (original) {
         // 새 ID(다른 달로 옮긴 경우)는 쓰지 않는다. 드로어는 열 때의 거래 값으로 그려져 제목이 바뀌지 않는다
-        await updateTransaction(original.id, payload, uid)
+        await updateTransaction(ledgerId, original.id, payload, uid)
       } else {
         await addTransaction(payload, uid)
       }
@@ -210,7 +210,7 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
     if (!original || deleting) return
     setDeleting(true)
     try {
-      await deleteTransaction(original.id)
+      await deleteTransaction(ledgerId, original.id)
       request.onDeleted?.()
       onFinish()
     } catch {
