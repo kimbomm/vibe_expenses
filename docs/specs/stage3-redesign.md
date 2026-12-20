@@ -42,9 +42,9 @@
 | **PR-9** M / D | B등급 1: 가계부 목록·만들기·수정(시트·드로어), 멤버·권한·초대(이메일), 받은 초대 | 셸 + ui-* | PR-8 |
 | **PR-10** M / D | B등급 2: 카테고리 2단계 관리(`alert`/`confirm` 제거) | 셸 | PR-1 |
 | **PR-11** M / D | C등급: 데이터 관리(거래·카테고리 가져오기, 거래·자산 내보내기). M 설정 > 데이터 관리 시트, D 툴바 모달 + 설정. xlsx `lazy` | 셸 | PR-8, PR-5·6·10 |
-| **PR-12** M / D + C | 정리: 옛 화면·미사용 코드·`ui-desktop` 임시 공유(`shared-ui`) 제거, 링크 없는 경로 키 삭제(두 셸 동시), 셸별 CSS 분리 여부 판단, 문서 갱신 | 전체 | PR-4~11 |
+| **PR-12** M / D + C | 정리: 옛 화면·미사용 코드·`ui-desktop` 임시 공유(`shared-ui`) 제거, 링크 없는 경로 키는 옛 주소 표(`LEGACY_ROUTE_PATHS`)로 분리(두 셸 동시), 셸별 CSS 분리 여부 판단, 문서 갱신. 검색 캐시 월 단위 무효화(C2)는 별도 PR | 전체 | PR-4~11 |
 
-상태(2026-12-19): **3-0·C-1·C-2·PR-1~11 완료**, develop 머지. 다음은 PR-12(정리). 머지 기록은 9절.
+상태(2026-12-20): **3-0·C-1·C-2·PR-1~11 완료**, develop 머지. PR-12(정리)는 **구현 완료, qa 리뷰 중**(`chore/stage3-pr12-cleanup`, 커밋·머지 전). 검색 캐시 월 단위 무효화(C2)는 PR-12와 분리한 별도 PR로 **구현 완료, qa 리뷰 중**(`perf/search-cache-month-invalidation`, 커밋·머지 전). 진행 기록은 9절.
 
 ### 2.1 병행 묶음 (두 에이전트가 M·D로 나눠 진행 가능한 구간)
 
@@ -273,14 +273,27 @@ PC(D)
 
 ### PR-12 정리
 
-- [ ] (PR-11 후속) 옛 훅 `useImportTransaction`·`useImportCategory`·`useExportTransaction`·`useExportAsset`, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`를 삭제한다. 옛 훅에 `console.error`·`alert`, `DateFilterSelector`에 `console.log`가 남아 있어 반드시 삭제한다
-- [ ] (PR-11 후속) 옛 데이터 관리 경로 4개(모바일은 `/settings`로 replace 후 시트 열기, PC는 모달을 연 채 렌더)를 지금 방식으로 유지할지 키를 제거할지 결정하고 두 셸 router를 함께 고친다. 모바일 "데이터 관리"를 시트 대신 별도 화면으로 할지 검토한다
-- [ ] (PR-11 후속, 낮음) 모바일 옛 URL의 ledgerId가 현재 가계부와 다르면 현재 가계부의 시트가 열린다. 보안 영향은 없다
-- [ ] 사용하지 않는 옛 화면·훅·`ui-desktop/shared-ui` 임시 공유가 삭제됐고, `ui-mobile`이 `ui-desktop`을 import하지 않는다
-- [ ] `ROUTE_PATHS`에서 링크 없는 경로 키(inventory 7개: 6, 4, 11, 7, 8, 12, 16번 페이지)를 두 셸에서 동시에 정리하거나, 남기는 키는 리다이렉트로 처리했음을 확인
-- [ ] 옛 URL(북마크한 `…/transactions/new` 등)이 404가 아니라 의미 있는 화면으로 간다
-- [ ] 셸별 CSS 분리 여부를 현재 빌드 CSS 크기(1단계 후 39.5 kB, gzip 7.7 kB)와 비교한 수치로 판단해 기록한다(7절 위험, 8절 결정 4)
-- [ ] `PROJECT_PLAN.md`, `DEVELOPMENT_STATUS.md`, `README.md`, CLAUDE.md의 구조 설명이 코드 기준으로 갱신된다(PM)
+상태: 구현 완료, qa 리뷰 중(2026-12-20). 체크 표시는 코드로 확인한 것이고, 실화면·실측이 필요한 항목은 미체크로 둔다.
+
+- [x] (PR-11 후속) 옛 훅 `useImportTransaction`·`useImportCategory`·`useExportTransaction`·`useExportAsset`, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`를 삭제했다. 함께 ui-desktop `MonthPicker`·`InviteMemberModal`·`SidebarNav`, core `useTransactionForm`·`csvGenerator`, ui-mobile `MobileFullscreen`과 옛 export 여러 개도 삭제했다. 코드에 `alert`가 없고 운영 `console.log`도 없다(가계부 생성 시 ledger 객체 전체를 찍던 로그 포함). 개발 서버 전용 Firebase 설정 출력 1곳만 남았다
+- [x] (PR-11 후속) 옛 데이터 관리 경로 4개를 지금 방식(모바일은 `/settings`로 replace 후 시트 열기, PC는 모달을 연 채 렌더)으로 유지한다. 모바일 데이터 관리는 시트를 유지한다(8절 PR-12 결정 2)
+- [x] (PR-11 후속, 낮음) 모바일 옛 데이터 관리 URL의 ledgerId가 현재 가계부와 다르면 현재 가계부의 시트가 열리던 문제를 고쳤다(`lastLedgerId`를 먼저 저장). 실화면 확인은 안 했다
+- [x] `packages/mobile`이 `@vibe/ui-desktop`을 import하지 않는다. ESLint(`boundary('packages/mobile/**', ['@vibe/desktop', '@vibe/ui-desktop'])`)로 금지했다. `ui-desktop` 임시 공유 문구는 CLAUDE.md·README에서 고쳤다
+- [x] 옛 경로 키 9개(`ledgerEdit`·`transactionNew`·`transactionEdit`·`transactionImport`·`transactionExport`·`assetNew`·`assetEdit`·`assetExport`·`categoryImport`)를 `ROUTE_PATHS`에서 core `LEGACY_ROUTE_PATHS`(`LegacyRouteKey`)로 옮겼다. `ROUTE_PATHS`에는 실제 화면 경로 12개와 공개 문서 2개만 남는다. 두 셸 router는 `Record<LegacyRouteKey, ...>`로 모든 옛 경로의 리다이렉트를 타입으로 강제하고 권한 가드는 그대로다
+- [x] 옛 URL(북마크한 `…/transactions/new` 등)이 404가 아니라 의미 있는 화면으로 가도록 두 셸 router가 연결한다
+- [x] 셸별 CSS 분리 여부를 수치로 판단했다: **하지 않는다**(4단계에서 재검토, 8절 PR-12 결정 5). 현재 CSS 53.41 kB raw, 10.22 kB gzip
+- [x] `PROJECT_PLAN.md`, `DEVELOPMENT_STATUS.md`, `README.md`, CLAUDE.md의 구조 설명을 코드 기준으로 갱신했다(PM)
+- [ ] 확인 필요: 390px·1280px 실화면, 모바일 옛 URL ledgerId 수정 실화면, qa 리뷰 결과
+- 수치: CSS 53.94 → 53.41 kB raw, 10.31 → 10.22 kB gzip. 초기 JS(check-shells 합계) 모바일 676.2 → 676.1 kB, PC 686.7 → 686.5 kB. 단위 테스트 384건
+
+### C2 검색 캐시 월 단위 무효화 (PR-12와 분리한 별도 PR)
+
+상태: 구현 완료, qa 리뷰 중(2026-12-20, `perf/search-cache-month-invalidation`).
+
+- [x] 거래를 쓰면 검색 캐시에서 쓰기가 있었던 월만 다시 읽는다. 추가·삭제·같은 월 수정은 1개월, 월 이동은 2개월, 가져오기는 거래가 들어간 월 수만큼이다. 이전에는 기간 전체(3~24개월)를 다시 읽었다
+- [x] 규칙 변경 없음. 단위 테스트 397건(C2 브랜치 기준)
+- [ ] 확인 필요: 읽기 수 실측(구조로 추정한 값이다), 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심(qa 확인 중)
+- 동작 변화: 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(8절 PR-12 결정 7)
 
 ### 4.5 권한별 동작 요약표 (화면 PR에서 확인)
 
@@ -366,7 +379,7 @@ PROJECT_PLAN 8절 백로그에 아직 올라와 있지 않은 항목이 있어, 
 | 모바일 키패드 접근성(시스템 키보드 미사용) | 스크린 리더 사용자 | 각 키 레이블, 값은 `aria-live`로 읽힘. 접근성 점검을 PR-3 qa 항목에 |
 | `core` 훅이 새 UI에 맞지 않아 core 변경이 필요 | 병행 깨짐 | 화면 PR 안에서 core를 고치지 않고 **core PR을 따로** 먼저 낸다(원안 위험 항목). 이 문서 C-n 번호를 이어 붙인다 |
 | Tailwind `@source`에 새 경로 누락 | 스타일 사라짐 | 새 폴더를 만들 때 `apps/web/src/index.css` 확인. 빌드 CSS 크기를 PR마다 기록 |
-| CSS 한 파일에 두 셸 클래스 | 모바일 로드 증가 | 크기가 작아(약 7.9 kB gzip) 우선 분리하지 않는다. PR-12에서 수치로 재판단 |
+| CSS 한 파일에 두 셸 클래스 | 모바일 로드 증가 | 크기가 작아(약 7.9 kB gzip) 우선 분리하지 않는다. PR-12에서 재판단했고 분리하지 않기로 했다(8절 PR-12 결정 5) |
 | 모바일에서 `dvh`·safe-area 지원(Safari 16.4 하한) | 시트·탭 바 어긋남 | 하한 브라우저(iOS 16.4)에서 PR-1 실기기 확인 |
 | 서비스 워커가 옛 셸 청크를 캐시해 새 화면이 안 보임 | 배포 후 혼선 | 배포 전 SW 갱신 동작(다음 방문 시 새 버전) 확인, 배포 안내에 "새로고침 두 번" 가능성을 적는다 |
 | 기능 플래그 없이 revert만 | 복구 | 화면 단위 PR이라 revert가 가능하다. 플래그로 구 모바일 셸을 남기는 것은 코드 이중화라 권장하지 않는다(8절 결정 5) |
@@ -464,6 +477,15 @@ PROJECT_PLAN 8절 백로그에 아직 올라와 있지 않은 항목이 있어, 
 >   - xlsx는 동적 import라 데이터 관리 청크에만 있다. 초기 JS(check-shells 합계) 모바일 677.0 → 676.1 kB, PC 변화 없음. `transactionExporter`·`transactionValidator`의 `console.log`를 제거했다. 옛 모바일·PC import/export UI와 옛 모바일 페이지 4개를 삭제했다
 >   - 검증: `pnpm build:check`·`pnpm lint` 통과, 단위 385건, 규칙 102건(qa가 가져온 거래의 저장값이 암호문임을 확인하는 에뮬레이터 테스트 추가)
 >   - 확인 못 한 것(배포 전 CEO 미리보기 채널 확인): 390px·1280px 실화면, 실제 xlsx 읽기·저장, 끌어다 놓기, iOS Safari month 입력과 시트 위 확인 시트의 포커스·뒤로가기, viewer 실화면, 읽기 수 실측
+> - (PR-12, 2026-12-20, `chore/stage3-pr12-cleanup`, C2는 `perf/search-cache-month-invalidation`)
+>   - 결정 1: 옛 경로 키 9개는 **옛 주소 표로 분리**한다. `ROUTE_PATHS`에는 실제 화면만 남기고, 옛 키는 core `LEGACY_ROUTE_PATHS`(`LegacyRouteKey`)에 둔다. 운영 사용자의 옛 북마크용이며 다음 정리 때 표째 삭제할 수 있다
+>   - 결정 2: 모바일 데이터 관리는 **시트를 유지**한다(별도 화면 안 함)
+>   - 결정 3: C2(검색 캐시 월 단위 무효화)는 PR-12와 **분리한 별도 PR**로 한다
+>   - 결정 4: `ledgerNew`는 실제 진입점(모바일 가계부 전환기, PC 사이드바의 [가계부 만들기])이라 `ROUTE_PATHS`에 남긴다
+>   - 결정 5: 셸별 CSS 분리는 **하지 않고 4단계에서 재검토**한다. 거친 추정: 모바일이 받지 않아도 되는 PC 전용 CSS 약 14.6 kB raw·gzip 약 2.5~3 kB, PC가 받지 않아도 되는 모바일 전용 CSS 약 7.0 kB raw·gzip 약 1.3 kB. gzip 기준 3 kB 경계에 걸려 보류한다. 정확한 값은 실제로 분리해 빌드해야 알 수 있다
+>   - 결정 6: 미사용 작은 export 12개는 **4단계 정리로 미룬다**: `DEFAULT_CURRENCY`, `getCurrencySymbol`, `encryptAssetLog`, `getLedgerById`, `HOME_MONTH_CACHE_TTL_MS`, `findLiabilityCategoryKey`, `formatRelativeTime`, `formatPercent`, `generateMonthKeys`, `DESKTOP_MEDIA_QUERY`, `MemberTableSkeleton`, `invalidateSearchMonthCache`
+>   - 결정 7: C2 이후 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다. 이 **5분 정책을 유지**한다
+>   - 확인 못 한 것(배포 전 CEO 확인): 390px·1280px 실화면, 모바일 옛 URL ledgerId 수정 실화면, C2 읽기 수 실측(구조로 추정), 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심(qa 확인 중)
 
 1. **운영 배포 시점.** 화면 PR은 develop에 계속 머지하고, 운영 배포(CEO가 `firebase deploy`)를 언제 할지.
    - 선택지 A: 전부 끝난 뒤 한 번 배포. 장점: 혼합 UI가 사용자에게 안 나간다. 단점: 8~12주 동안 운영에 개선이 없고 한 번에 큰 변경이라 문제가 생기면 되돌리기 어렵다.
@@ -475,7 +497,7 @@ PROJECT_PLAN 8절 백로그에 아직 올라와 있지 않은 항목이 있어, 
 3. **광고 슬롯을 3단계에서 어디까지 구현할지.** 광고 네트워크·서비스 지역(한국만/EU 포함)이 PROJECT_PLAN "CEO 결정 대기"에 남아 있다.
    - 선택지 A(**권장**): 3단계에서는 광고를 렌더하지 않고 **자리 위치만 문서화**(레이아웃은 광고 없이도 완성). 광고 연동은 growth가 3단계 이후 별도로 한다. 이유: 네트워크·동의 방식이 미정이라 먼저 구현하면 다시 해야 한다. 광고 자리를 비워 두면 빈 공간이 생기므로 자리를 확보하지 않는다.
    - 선택지 B: 슬롯 컴포넌트(고정 크기·`contain: layout`)까지 넣고 비어 있으면 숨김. 장점: 광고 연동 때 레이아웃 변경이 없다. 단점: 위치를 확정하는 데 growth와 추가 조율이 필요하고 3단계가 1~2일 늘어난다.
-4. **셸별 CSS 분리**(7.2절에서 "3단계에서 검토 가능"). 권장: **하지 않는다**(4단계 정리에서 재검토). 이유: 현재 CSS가 gzip 약 7.9 kB로 작아 이득이 작고, 분리하면 `@source` 관리가 복잡해진다. PR-12에서 실측해 3 kB 이상 줄어드는 경우에만 다시 올린다.
+4. **셸별 CSS 분리**(7.2절에서 "3단계에서 검토 가능"). 권장: **하지 않는다**(4단계 정리에서 재검토). 이유: 현재 CSS가 gzip 약 7.9 kB로 작아 이득이 작고, 분리하면 `@source` 관리가 복잡해진다. PR-12에서 실측해 3 kB 이상 줄어드는 경우에만 다시 올린다. (결과: 8절 PR-12 결정 5, 하지 않고 4단계에서 재검토)
 5. **구 화면으로 돌아가는 기능 플래그**(원안 3단계 "필요하면"). 권장: **두지 않는다**. 이유: 화면 단위 PR을 revert하면 되고, 플래그는 두 벌의 화면을 유지하게 한다. 1차 배포 후 심각한 문제는 호스팅 이전 배포 기록으로 되돌린다.
 6. **PC 셸 재설계 우선순위 조정.** 사용자 대부분이 모바일(가계부 입력)이면 모바일을 먼저 끝내고 PC를 뒤따르게 할 수 있다. 권장: **그대로 동시 진행**(결정 완료, 2026-12-16). 다만 에이전트가 하나뿐이어서 병행이 안 되면 모바일을 먼저(PR-1~8) 하고 PC를 같은 순서로 따르는 안으로 바꾼다. 이 경우 직렬 12~19주.
 7. **계정 삭제·가계부 삭제의 실제 동작(D5)**. 3단계에서는 화면과 확인 시트만 만든다(결정 13, 24). D5(삭제 방식: 클라이언트 batch 또는 Functions `recursiveDelete`는 Blaze 필요)는 별도 결정 대기 중이다. 3단계 중에 결정이 나면 PR-8·9에 연결하고, 아니면 그대로 둔다.
@@ -503,5 +525,7 @@ PROJECT_PLAN 8절 백로그에 아직 올라와 있지 않은 항목이 있어, 
 | PR-9 가계부·멤버·초대 | 2026-12-19 develop 머지(core `4431c8a`, 모바일 `34ba5f3`, PC `fb5d53c`, qa 후속 `c761560`). 읽기: 가계부 목록은 캐시가 없을 때만, 대기 초대는 owner가 가계부당 처음 또는 10분 경과 후 진입 시 1회(이전은 화면 진입마다), 받은 초대 진입 1회(같음). 초기 JS check-shells 합계 모바일 +0.2 kB, PC +0.3 kB. 단위 343건, 규칙 97건(qa 실행) |
 | PR-10 카테고리 | 2026-12-19 develop 머지(core `5741c27`, 모바일 `ac38fb1`, PC `db4482e`). Firestore 읽기 변화 0(카테고리 캐시 10분 그대로, 저장 뒤 재조회 없음). 카테고리 화면은 lazy 청크라 초기 JS 영향 없음(변경 전후 실측 비교는 안 함). 단위 354건, 규칙 97건 |
 | PR-11 데이터 관리 | 2026-12-19 develop 머지(core `3f2ae8b`, 모바일 `b6ce0d5`, PC `ec8eb8c`, qa 암호화 테스트 `149f204`·`78416e3`, 안내 문구 `54fe2ca`). 읽기: 내보내기 사전 조회(호출당 약 74회) 제거, 선택 기간 월만 조회, 가져오기는 추가된 달만 끝에 1회(118건 한 달 기준 118회 → 1회). 실측은 안 함. 초기 JS check-shells 합계 모바일 677.0 → 676.1 kB, PC 변화 없음. 단위 385건, 규칙 102건 |
+| PR-12 정리 | 2026-12-20 구현 완료, qa 리뷰 중(`chore/stage3-pr12-cleanup`). 머지 커밋: (비움). 옛 훅·컴포넌트 삭제, 옛 경로 키 9개를 `LEGACY_ROUTE_PATHS`로 분리, mobile → ui-desktop 의존 제거. CSS 53.94 → 53.41 kB raw(gzip 10.31 → 10.22 kB), 초기 JS check-shells 합계 모바일 676.2 → 676.1 kB, PC 686.7 → 686.5 kB. 읽기 변화: `getTransactionMonthKeys` 코드 삭제(PR-11부터 호출 없음). 단위 384건 |
+| C2 검색 캐시 월 무효화 | 2026-12-20 구현 완료, qa 리뷰 중(`perf/search-cache-month-invalidation`). 머지 커밋: (비움). 쓰기가 있었던 월만 다시 읽음(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 거래가 들어간 월 수). 이전은 기간 전체 3~24개월. 구조로 추정한 값이고 실측 안 함. 규칙 변경 없음. 단위 397건(C2 브랜치 기준) |
 
 `DEVELOPMENT_STATUS.md`에는 PR이 머지될 때마다 이 표와 2절 목록의 상태(완료·진행·대기)를 코드 기준으로 반영한다.
