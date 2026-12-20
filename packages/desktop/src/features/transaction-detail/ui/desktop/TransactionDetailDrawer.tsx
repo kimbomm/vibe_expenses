@@ -61,7 +61,7 @@ export default function TransactionDetailDrawer({
   const remove = async () => {
     setDeleting(true)
     try {
-      await deleteTransaction(tx.id)
+      await deleteTransaction(ledgerId, tx.id)
       onClose()
       request.onDeleted?.()
       showToast('삭제했어요')

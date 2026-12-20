@@ -187,7 +187,7 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
     if (!deleteTarget) return
     setDeleting(true)
     try {
-      await deleteTransaction(deleteTarget.id)
+      await deleteTransaction(ledgerId, deleteTarget.id)
       setDeleteTarget(null)
       showToast('삭제했어요')
     } catch {

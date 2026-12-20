@@ -52,7 +52,7 @@ describe('updateTransaction: 월 이동과 캐시', () => {
     fakeDb.reads = 0
     const newId = await useTransactionStore
       .getState()
-      .updateTransaction(id, { ...input, date: new Date(2026, 1, 1, 9) }, 'u2')
+      .updateTransaction(L, id, { ...input, date: new Date(2026, 1, 1, 9) }, 'u2')
 
     expect(newId).toMatch(/^2026-02_/)
     const cached = useTransactionStore.getState().transactions[L]
@@ -78,7 +78,7 @@ describe('updateTransaction: 월 이동과 캐시', () => {
 
     const result = await useTransactionStore
       .getState()
-      .updateTransaction(jan, { ...input, amount: 5000 }, 'u1')
+      .updateTransaction(L, jan, { ...input, amount: 5000 }, 'u1')
     expect(result).toBe(jan)
     const cached = useTransactionStore.getState().transactions[L]
     expect(cached.map((t) => t.id).sort()).toEqual([jan, mar].sort())
@@ -117,15 +117,15 @@ describe('writeRevision: 검색 캐시 무효화 신호', () => {
     const start = useTransactionStore.getState().writeRevision
     const id = await store.addTransaction(input, 'u1')
     expect(useTransactionStore.getState().writeRevision).toBe(start + 1)
-    const newId = await store.updateTransaction(id, { amount: 1 }, 'u1')
+    const newId = await store.updateTransaction(L, id, { amount: 1 }, 'u1')
     expect(useTransactionStore.getState().writeRevision).toBe(start + 2)
-    await store.deleteTransaction(newId)
+    await store.deleteTransaction(L, newId)
     expect(useTransactionStore.getState().writeRevision).toBe(start + 3)
   })
 
   it('쓰기가 실패하면 늘어나지 않는다', async () => {
     const start = useTransactionStore.getState().writeRevision
-    await expect(useTransactionStore.getState().deleteTransaction('없는-id')).rejects.toThrow()
+    await expect(useTransactionStore.getState().deleteTransaction(L, '없는-id')).rejects.toThrow()
     expect(useTransactionStore.getState().writeRevision).toBe(start)
   })
 })
