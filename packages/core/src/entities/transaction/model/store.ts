@@ -232,7 +232,6 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         : transaction
 
       const transactionId = await createTransaction(dataToSave, userId)
-      console.log('거래내역 생성 완료:', transactionId)
       set((state) => ({ writeRevision: state.writeRevision + 1 }))
 
       // 생성 후 해당 월의 거래내역 다시 조회

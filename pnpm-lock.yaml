@@ -182,9 +182,6 @@ importers:
       '@vibe/core':
         specifier: workspace:*
         version: link:../core
-      '@vibe/ui-desktop':
-        specifier: workspace:*
-        version: link:../ui-desktop
       '@vibe/ui-mobile':
         specifier: workspace:*
         version: link:../ui-mobile

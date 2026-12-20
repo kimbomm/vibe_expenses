@@ -1,4 +1,4 @@
-import type { ProtectedRouteKey, RouteKey } from '@vibe/core/config/routePaths'
+import type { LegacyRouteKey, ProtectedRouteKey, RouteKey } from '@vibe/core/config/routePaths'
 import type { RequiredPermission } from '@vibe/core/hooks/permissionGuard'
 
 export type TabKey = 'home' | 'history' | 'statistics' | 'assets'
@@ -10,7 +10,7 @@ export type TabKey = 'home' | 'history' | 'statistics' | 'assets'
  * - stack: 쌓이는 화면. 앱 바에 뒤로 화살표, 탭 바 없음
  */
 export interface ShellHandle {
-  routeKey: RouteKey | 'notFound'
+  routeKey: RouteKey | LegacyRouteKey | 'notFound'
   kind: 'tab' | 'root' | 'stack'
   title: string
   tab?: TabKey
@@ -28,19 +28,12 @@ export interface ShellHandle {
 /** 모든 RouteKey를 처리하도록 Record로 강제한다(키가 늘면 컴파일 오류) */
 export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>> = {
   // 가계부 관리 목록은 쌓이는 화면(설정에서 들어온다). 탭 바가 없어 하단 고정 [가계부 만들기]와 겹치지 않는다.
-  // new·edit 주소는 같은 목록에서 해당 시트를 연다
+  // 가계부 만들기 주소(ledgerNew)는 같은 목록에서 만들기 시트를 연다
   ledgers: { kind: 'stack', title: '가계부 관리' },
   ledgerNew: { kind: 'stack', title: '가계부 관리' },
-  ledgerEdit: { kind: 'stack', title: '가계부 관리', require: 'manage' },
   dashboard: { kind: 'tab', title: '홈', tab: 'home', require: 'view' },
   transactions: { kind: 'tab', title: '내역', tab: 'history', require: 'view' },
-  transactionNew: { kind: 'stack', title: '거래 추가', require: 'edit' },
-  transactionEdit: { kind: 'stack', title: '거래 수정', require: 'edit' },
-  transactionImport: { kind: 'stack', title: '거래 가져오기', require: 'edit' },
-  transactionExport: { kind: 'stack', title: '거래 내보내기', require: 'view' },
   assets: { kind: 'tab', title: '자산', tab: 'assets', require: 'view' },
-  assetNew: { kind: 'stack', title: '자산 추가', require: 'edit' },
-  assetEdit: { kind: 'stack', title: '자산 수정', require: 'edit' },
   assetDetail: {
     kind: 'stack',
     title: '자산',
@@ -49,15 +42,26 @@ export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>
     customBar: true,
     keepTabBar: true,
   },
-  assetExport: { kind: 'stack', title: '자산 내보내기', require: 'view' },
   statistics: { kind: 'tab', title: '통계', tab: 'statistics', require: 'view' },
   settings: { kind: 'stack', title: '설정' },
   categories: { kind: 'stack', title: '카테고리', require: 'view' },
-  categoryImport: { kind: 'stack', title: '카테고리 가져오기', require: 'edit' },
   // 앱 바 오른쪽 + (멤버 초대)가 있어 화면이 자기 앱 바를 그린다
   members: { kind: 'stack', title: '멤버', require: 'view', customBar: true },
   invitations: { kind: 'stack', title: '받은 초대' },
   search: { kind: 'stack', title: '거래 검색', customBar: true },
+}
+
+/** 옛 주소 표(LEGACY_ROUTE_PATHS)의 메타. 운영 사용자의 옛 북마크용이며 표와 함께 삭제할 수 있다. 권한 가드는 그대로 건다 */
+export const LEGACY_ROUTE_META: Record<LegacyRouteKey, Omit<ShellHandle, 'routeKey'>> = {
+  ledgerEdit: { kind: 'stack', title: '가계부 관리', require: 'manage' },
+  transactionNew: { kind: 'stack', title: '거래 추가', require: 'edit' },
+  transactionEdit: { kind: 'stack', title: '거래 수정', require: 'edit' },
+  transactionImport: { kind: 'stack', title: '거래 가져오기', require: 'edit' },
+  transactionExport: { kind: 'stack', title: '거래 내보내기', require: 'view' },
+  assetNew: { kind: 'stack', title: '자산 추가', require: 'edit' },
+  assetEdit: { kind: 'stack', title: '자산 수정', require: 'edit' },
+  assetExport: { kind: 'stack', title: '자산 내보내기', require: 'view' },
+  categoryImport: { kind: 'stack', title: '카테고리 가져오기', require: 'edit' },
 }
 
 export const NOT_FOUND_META: ShellHandle = {

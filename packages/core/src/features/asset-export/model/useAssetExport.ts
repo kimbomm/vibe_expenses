@@ -81,7 +81,7 @@ export function useAssetExport(ledgerId: string): UseAssetExport {
         const { generateExcel } = await import('../../../lib/export/excelGenerator')
         const blob = await generateExcel(rows, getAssetExportHeaders(), '자산현황')
         if (runId !== runIdRef.current) return
-        const filename = generateAssetExportFilename(false)
+        const filename = generateAssetExportFilename()
         downloadExcel(blob, filename)
         dispatch({ type: 'saved', filename })
       } catch {

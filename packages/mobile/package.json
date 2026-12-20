@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@vibe/core": "workspace:*",
-    "@vibe/ui-desktop": "workspace:*",
     "@vibe/ui-mobile": "workspace:*"
   }
 }

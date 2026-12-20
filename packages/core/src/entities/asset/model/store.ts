@@ -142,7 +142,6 @@ export const useAssetStore = create<AssetState>((set, get) => ({
       const dataToSave = encryptionKey ? await encryptAsset(asset, encryptionKey) : asset
 
       const assetId = await createAsset(dataToSave, userId)
-      console.log('자산 생성 완료:', assetId)
 
       // 생성 후 자산을 다시 조회한다. 로그는 이미 받아 둔 경우에만 갱신한다(상세를 열 때 받는다)
       await get().fetchAssets(asset.ledgerId)

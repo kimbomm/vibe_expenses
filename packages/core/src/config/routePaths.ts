@@ -8,23 +8,15 @@ export const LOGIN_PATH = '/login'
 
 export const ROUTE_PATHS = {
   ledgers: 'ledgers',
+  // 가계부 만들기 화면(가계부 전환기·사이드바의 [가계부 만들기]가 쓴다). 옛 주소가 아니다
   ledgerNew: 'ledgers/new',
-  ledgerEdit: 'ledgers/:ledgerId/edit',
   dashboard: 'ledgers/:ledgerId/dashboard',
   transactions: 'ledgers/:ledgerId/transactions',
-  transactionNew: 'ledgers/:ledgerId/transactions/new',
-  transactionEdit: 'ledgers/:ledgerId/transactions/:transactionId/edit',
-  transactionImport: 'ledgers/:ledgerId/transactions/import',
-  transactionExport: 'ledgers/:ledgerId/transactions/export',
   assets: 'ledgers/:ledgerId/assets',
-  assetNew: 'ledgers/:ledgerId/assets/new',
-  assetEdit: 'ledgers/:ledgerId/assets/:assetId/edit',
   assetDetail: 'ledgers/:ledgerId/assets/:assetId',
-  assetExport: 'ledgers/:ledgerId/assets/export',
   statistics: 'ledgers/:ledgerId/statistics',
   settings: 'settings',
   categories: 'ledgers/:ledgerId/settings/categories',
-  categoryImport: 'ledgers/:ledgerId/settings/categories/import',
   members: 'ledgers/:ledgerId/members',
   invitations: 'invitations',
   search: 'search',
@@ -34,6 +26,26 @@ export const ROUTE_PATHS = {
 } as const
 
 export type RouteKey = keyof typeof ROUTE_PATHS
+
+/**
+ * 옛 주소 표: 운영 사용자의 옛 북마크용, 다음 정리에서 표째 삭제 가능.
+ * 앱 안에서는 링크로 쓰지 않는다(ROUTES·buildPath 대상 아님). 각 셸 router가 모든 키를
+ * `Record<LegacyRouteKey, ...>`로 의미 있는 화면(목록으로 보내며 시트 열기, 설정의 데이터 관리 등)에 연결해
+ * 404가 되지 않게 한다. 값 형식은 ROUTE_PATHS와 같다.
+ */
+export const LEGACY_ROUTE_PATHS = {
+  ledgerEdit: 'ledgers/:ledgerId/edit',
+  transactionNew: 'ledgers/:ledgerId/transactions/new',
+  transactionEdit: 'ledgers/:ledgerId/transactions/:transactionId/edit',
+  transactionImport: 'ledgers/:ledgerId/transactions/import',
+  transactionExport: 'ledgers/:ledgerId/transactions/export',
+  assetNew: 'ledgers/:ledgerId/assets/new',
+  assetEdit: 'ledgers/:ledgerId/assets/:assetId/edit',
+  assetExport: 'ledgers/:ledgerId/assets/export',
+  categoryImport: 'ledgers/:ledgerId/settings/categories/import',
+} as const
+
+export type LegacyRouteKey = keyof typeof LEGACY_ROUTE_PATHS
 
 /** 로그인 없이 열려야 하는 경로 키. 두 셸 모두 보호 라우트 밖에서 처리한다 */
 export const PUBLIC_ROUTE_KEYS = ['terms', 'privacy'] as const

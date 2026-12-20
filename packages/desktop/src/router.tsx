@@ -4,7 +4,9 @@ import {
   HOME_REDIRECT,
   LOGIN_PATH,
   PUBLIC_ROUTE_KEYS,
+  LEGACY_ROUTE_PATHS,
   ROUTE_PATHS,
+  type LegacyRouteKey,
   type ProtectedRouteKey,
 } from '@vibe/core/config/routePaths'
 import type { RequiredPermission } from '@vibe/core/hooks/permissionGuard'
@@ -123,11 +125,6 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
       <LedgerFormPageDesktop />
     </Suspense>
   ),
-  ledgerEdit: (
-    <Suspense fallback={<ScreenLoading />}>
-      <LedgerFormPageDesktop />
-    </Suspense>
-  ),
   dashboard: (
     <Suspense fallback={<ScreenLoading />}>
       <DashboardPageDesktop />
@@ -136,6 +133,56 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
   transactions: (
     <Suspense fallback={<ScreenLoading />}>
       <TransactionsPageDesktop />
+    </Suspense>
+  ),
+  assets: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetsPageDesktop />
+    </Suspense>
+  ),
+  assetDetail: (
+    <Suspense fallback={<ScreenLoading />}>
+      <AssetDetailPageDesktop />
+    </Suspense>
+  ),
+  statistics: (
+    <Suspense fallback={<ScreenLoading />}>
+      <StatisticsPageDesktop />
+    </Suspense>
+  ),
+  settings: (
+    <Suspense fallback={<ScreenLoading />}>
+      <SettingsPageDesktop />
+    </Suspense>
+  ),
+  categories: (
+    <Suspense fallback={<ScreenLoading />}>
+      <CategoriesPageDesktop />
+    </Suspense>
+  ),
+  members: (
+    <Suspense fallback={<ScreenLoading />}>
+      <MembersPageDesktop />
+    </Suspense>
+  ),
+  invitations: (
+    <Suspense fallback={<ScreenLoading />}>
+      <InvitationsPageDesktop />
+    </Suspense>
+  ),
+  search: (
+    <Suspense fallback={<ScreenLoading />}>
+      <TransactionSearchPageDesktop />
+    </Suspense>
+  ),
+}
+
+// 옛 주소 표(LEGACY_ROUTE_PATHS)의 모든 키를 의미 있는 화면(모달·드로어를 연 채)으로 연결한다(404 방지).
+// 운영 사용자의 옛 북마크용이며 표와 함께 다음 정리에서 삭제할 수 있다
+const legacyScreens: Record<LegacyRouteKey, React.ReactElement> = {
+  ledgerEdit: (
+    <Suspense fallback={<ScreenLoading />}>
+      <LedgerFormPageDesktop />
     </Suspense>
   ),
   transactionNew: (
@@ -158,11 +205,6 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
       <ExportTransactionPageDesktop />
     </Suspense>
   ),
-  assets: (
-    <Suspense fallback={<ScreenLoading />}>
-      <AssetsPageDesktop />
-    </Suspense>
-  ),
   assetNew: (
     <Suspense fallback={<ScreenLoading />}>
       <AssetFormPageDesktop />
@@ -173,49 +215,14 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
       <AssetFormPageDesktop />
     </Suspense>
   ),
-  assetDetail: (
-    <Suspense fallback={<ScreenLoading />}>
-      <AssetDetailPageDesktop />
-    </Suspense>
-  ),
   assetExport: (
     <Suspense fallback={<ScreenLoading />}>
       <ExportAssetPageDesktop />
     </Suspense>
   ),
-  statistics: (
-    <Suspense fallback={<ScreenLoading />}>
-      <StatisticsPageDesktop />
-    </Suspense>
-  ),
-  settings: (
-    <Suspense fallback={<ScreenLoading />}>
-      <SettingsPageDesktop />
-    </Suspense>
-  ),
-  categories: (
-    <Suspense fallback={<ScreenLoading />}>
-      <CategoriesPageDesktop />
-    </Suspense>
-  ),
   categoryImport: (
     <Suspense fallback={<ScreenLoading />}>
       <ImportCategoryPageDesktop />
-    </Suspense>
-  ),
-  members: (
-    <Suspense fallback={<ScreenLoading />}>
-      <MembersPageDesktop />
-    </Suspense>
-  ),
-  invitations: (
-    <Suspense fallback={<ScreenLoading />}>
-      <InvitationsPageDesktop />
-    </Suspense>
-  ),
-  search: (
-    <Suspense fallback={<ScreenLoading />}>
-      <TransactionSearchPageDesktop />
     </Suspense>
   ),
 }
@@ -225,34 +232,32 @@ const screens: Record<ProtectedRouteKey, React.ReactElement> = {
 const requiredPermission: Record<ProtectedRouteKey, RequiredPermission | null> = {
   ledgers: null,
   ledgerNew: null,
-  ledgerEdit: 'manage',
   dashboard: 'view',
   transactions: 'view',
-  transactionNew: 'edit',
-  transactionEdit: 'edit',
-  transactionImport: 'edit',
-  transactionExport: 'view',
   assets: 'view',
-  assetNew: 'edit',
-  assetEdit: 'edit',
   assetDetail: 'view',
-  assetExport: 'view',
   statistics: 'view',
   settings: null,
   categories: 'view',
-  categoryImport: 'edit',
   members: 'view',
   invitations: null,
   search: null,
 }
 
-function guarded(key: ProtectedRouteKey) {
-  const required = requiredPermission[key]
-  return required ? (
-    <LedgerRouteGuard require={required}>{screens[key]}</LedgerRouteGuard>
-  ) : (
-    screens[key]
-  )
+const legacyRequiredPermission: Record<LegacyRouteKey, RequiredPermission | null> = {
+  ledgerEdit: 'manage',
+  transactionNew: 'edit',
+  transactionEdit: 'edit',
+  transactionImport: 'edit',
+  transactionExport: 'view',
+  assetNew: 'edit',
+  assetEdit: 'edit',
+  assetExport: 'view',
+  categoryImport: 'edit',
+}
+
+function guard(required: RequiredPermission | null, screen: React.ReactElement) {
+  return required ? <LedgerRouteGuard require={required}>{screen}</LedgerRouteGuard> : screen
 }
 
 export const router = createBrowserRouter([
@@ -286,7 +291,11 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to={HOME_REDIRECT} replace /> },
       ...(Object.keys(screens) as ProtectedRouteKey[]).map((key) => ({
         path: ROUTE_PATHS[key],
-        element: guarded(key),
+        element: guard(requiredPermission[key], screens[key]),
+      })),
+      ...(Object.keys(legacyScreens) as LegacyRouteKey[]).map((key) => ({
+        path: LEGACY_ROUTE_PATHS[key],
+        element: guard(legacyRequiredPermission[key], legacyScreens[key]),
       })),
       // 정의되지 않은 주소는 404 (권한 없음과 다른 화면)
       {

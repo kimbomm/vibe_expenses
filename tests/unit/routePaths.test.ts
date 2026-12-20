@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { matchPath } from 'react-router-dom'
 import {
   HOME_REDIRECT,
+  LEGACY_ROUTE_PATHS,
   PUBLIC_ROUTE_KEYS,
   ROUTE_PATHS,
   type RouteKey,
@@ -20,7 +21,6 @@ describe('공유 경로 표', () => {
       ROUTES.assets({ ledgerId: 'l1' }),
       ROUTES.assetDetail({ ledgerId: 'l1', assetId: 'a1' }),
       ROUTES.transactions({ ledgerId: 'l1' }),
-      ROUTES.transactionNew({ ledgerId: 'l1' }),
       ROUTES.statistics({ ledgerId: 'l1' }),
       ROUTES.settings(),
       ROUTES.ledgers(),
@@ -64,9 +64,21 @@ describe('공유 경로 표', () => {
   })
 
   it('딥링크 주소가 기대한 라우트에 매칭된다', () => {
-    expect(
-      matchPath(`/${ROUTE_PATHS.transactionEdit}`, '/ledgers/l1/transactions/t1/edit')
-    ).toBeTruthy()
     expect(HOME_REDIRECT).toBe(ROUTES.ledgers())
+  })
+
+  it('옛 주소 표: 실제 경로와 겹치지 않고, 옛 북마크 주소가 매칭된다', () => {
+    const legacy = Object.values(LEGACY_ROUTE_PATHS)
+    expect(new Set(legacy).size).toBe(legacy.length)
+    for (const p of legacy) expect(Object.values(ROUTE_PATHS)).not.toContain(p)
+    // 옛 키는 앱 안 링크용 ROUTES에 없다
+    for (const key of Object.keys(LEGACY_ROUTE_PATHS))
+      expect(Object.keys(ROUTES)).not.toContain(key)
+    expect(
+      matchPath(`/${LEGACY_ROUTE_PATHS.transactionEdit}`, '/ledgers/l1/transactions/t1/edit')
+    ).toBeTruthy()
+    expect(
+      matchPath(`/${LEGACY_ROUTE_PATHS.transactionImport}`, '/ledgers/l1/transactions/import')
+    ).toBeTruthy()
   })
 })

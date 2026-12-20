@@ -3,29 +3,13 @@
  */
 
 import type { Transaction } from '../../types'
-import { generateMonthKeys, formatDateToYYYYMMDD } from './dateUtils'
-import { listMonthKeys, monthKeyOf, resolveAllStartKey } from './exportPeriod'
+import { formatDateToYYYYMMDD } from './dateUtils'
+import { resolveAllStartKey } from './exportPeriod'
 import { getTransactionsByLedgerAndMonth } from '../../entities/transaction/api/transactionApi'
 import { decryptTransactions } from '../../entities/transaction/lib/transactionCrypto'
 import { useTransactionStore } from '../../entities/transaction/model/store'
 import { useLedgerStore } from '../../entities/ledger/model/store'
 import { formatNumber } from '../utils/format'
-
-export type DateFilterType = 'all' | 'month' | 'year' | 'custom'
-
-export interface DateFilterState {
-  type: DateFilterType
-  // 1달 단위
-  selectedYear?: number
-  selectedMonth?: number
-  // 1년 단위
-  selectedYearOnly?: number
-  // 커스텀
-  startYear?: number
-  startMonth?: number
-  endYear?: number
-  endMonth?: number
-}
 
 /** 한 달 거래를 월 문서 경로로 읽고 복호화한다(읽기 1회 = 그 달의 문서 수) */
 export async function fetchMonthForExport(
@@ -52,69 +36,6 @@ export function getAllStartKey(ledgerId: string, now: Date = new Date()): string
     if (!earliest || t.date < earliest) earliest = t.date
   }
   return resolveAllStartKey(ledger?.createdAt, earliest, now)
-}
-
-/**
- * [이전 방식] 필터에 따른 거래내역 조회. 선택한 기간의 월만 월 단위로 읽는다(사전 월 목록 조회 없음).
- * 새 내보내기 훅(useTransactionExport)은 월 단위 진행률과 이어받기를 위해 fetchMonthForExport를 직접 쓴다.
- * PR-12에서 옛 훅과 함께 제거
- */
-export async function getTransactionsForExport(
-  ledgerId: string,
-  filter: DateFilterState,
-  onProgress?: (current: number, total: number) => void
-): Promise<Transaction[]> {
-  let monthKeys: string[] = []
-  const now = new Date()
-
-  switch (filter.type) {
-    case 'all':
-      monthKeys = listMonthKeys(getAllStartKey(ledgerId, now), monthKeyOf(now))
-      break
-
-    case 'month': {
-      if (!filter.selectedYear || !filter.selectedMonth) {
-        throw new Error('년도와 월을 선택해주세요.')
-      }
-      monthKeys = [`${filter.selectedYear}-${String(filter.selectedMonth).padStart(2, '0')}`]
-      break
-    }
-
-    case 'year': {
-      if (!filter.selectedYearOnly) {
-        throw new Error('년도를 선택해주세요.')
-      }
-      monthKeys = generateMonthKeys(filter.selectedYearOnly, 1, filter.selectedYearOnly, 12)
-      break
-    }
-
-    case 'custom': {
-      if (!filter.startYear || !filter.startMonth || !filter.endYear || !filter.endMonth) {
-        throw new Error('시작일과 종료일을 선택해주세요.')
-      }
-      const startDate = new Date(filter.startYear, filter.startMonth - 1, 1)
-      const endDate = new Date(filter.endYear, filter.endMonth - 1, 1)
-      if (startDate > endDate) {
-        throw new Error('시작일은 종료일보다 빨라야 합니다.')
-      }
-      monthKeys = generateMonthKeys(
-        filter.startYear,
-        filter.startMonth,
-        filter.endYear,
-        filter.endMonth
-      )
-      break
-    }
-  }
-
-  onProgress?.(0, monthKeys.length)
-
-  const all: Transaction[] = []
-  for (let i = 0; i < monthKeys.length; i++) {
-    all.push(...(await fetchMonthForExport(ledgerId, monthKeys[i])))
-    onProgress?.(i + 1, monthKeys.length)
-  }
-  return all.sort((a, b) => b.date.getTime() - a.date.getTime())
 }
 
 /**
@@ -198,42 +119,4 @@ export function formatTransactionForExport(
     [headers.createdAt]: transaction.createdAt ? formatDateToYYYYMMDD(transaction.createdAt) : '',
     [headers.updatedAt]: transaction.updatedBy ? formatDateToYYYYMMDD(new Date()) : '',
   }
-}
-
-/**
- * 파일명 생성
- */
-export function generateExportFilename(filter: DateFilterState): string {
-  const extension = 'xlsx'
-  const now = new Date()
-  const defaultYear = now.getFullYear()
-  const defaultMonth = now.getMonth() + 1
-
-  let datePart = ''
-
-  switch (filter.type) {
-    case 'all':
-      datePart = '전체'
-      break
-    case 'month':
-      datePart = `${filter.selectedYear || defaultYear}-${String(
-        filter.selectedMonth || defaultMonth
-      ).padStart(2, '0')}`
-      break
-    case 'year':
-      datePart = `${filter.selectedYearOnly || defaultYear}`
-      break
-    case 'custom':
-      if (filter.startYear && filter.startMonth && filter.endYear && filter.endMonth) {
-        datePart = `${filter.startYear}-${String(filter.startMonth).padStart(
-          2,
-          '0'
-        )}_${filter.endYear}-${String(filter.endMonth).padStart(2, '0')}`
-      } else {
-        datePart = '커스텀'
-      }
-      break
-  }
-
-  return `거래내역_${datePart}.${extension}`
 }
