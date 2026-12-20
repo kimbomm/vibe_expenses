@@ -224,7 +224,7 @@
 ### 6.1 계획과 달라진 점
 
 - **기능·위젯의 `Adaptive` 래퍼 제거**: 계획은 진입 컴포넌트와 `Adaptive`를 `apps/web`에 남기는 것이었는데, desktop/mobile 화면이 기능 래퍼(`TransactionForm` 등, 내부에서 `Adaptive`로 두 셸을 모두 참조)를 가져다 쓰고 있어 `apps/web ↔ desktop/mobile` 순환 의존이 생긴다. 그래서 래퍼 15개와 feature·widget `index.ts` 배럴을 없애고, 각 셸이 같은 셸의 구현(`TransactionFormDesktop` 등)을 직접 가져오게 했다. 페이지 진입(`XxxPage.tsx`)과 `Layout`은 `Adaptive`로 유지한다. 한 셸 화면 안에서는 어차피 같은 쪽만 선택되므로 렌더 결과는 같다
-- **비분리 공통 UI의 임시 위치**: `MonthPicker`, `DateFilterSelector`, `InviteMemberModal`, `SidebarNav`는 양쪽이 같은 코드를 쓰므로 `packages/ui-desktop/src/shared-ui`에 둔다(모바일도 ui-desktop을 임시 사용하는 것과 같은 이유). 3단계에서 분기. (2026-12-20 갱신: 네 컴포넌트 모두 PR-12에서 삭제됐고 `shared-ui` 임시 공유와 mobile → ui-desktop 의존은 없어졌다. ESLint로 mobile → ui-desktop도 금지한다. 구현 완료, qa 리뷰 중)
+- **비분리 공통 UI의 임시 위치**: `MonthPicker`, `DateFilterSelector`, `InviteMemberModal`, `SidebarNav`는 양쪽이 같은 코드를 쓰므로 `packages/ui-desktop/src/shared-ui`에 둔다(모바일도 ui-desktop을 임시 사용하는 것과 같은 이유). 3단계에서 분기. (2026-12-20 갱신: 네 컴포넌트 모두 PR-12에서 삭제됐고 `shared-ui` 임시 공유와 mobile → ui-desktop 의존은 없어졌다. ESLint로 mobile → ui-desktop도 금지한다)
 - **공통 훅 위치**: `useStatisticsPage`, `useSidebarLedger`는 `packages/core`로 이동
 - `routes`, `swipeNavigation`은 셸별 분리 전까지 `packages/core/src/config`에 둔다
 - 의존성(react, firebase 등)은 각 패키지가 아닌 루트 `package.json`에 그대로 둔다. 패키지는 워크스페이스 의존(`workspace:*`)만 선언

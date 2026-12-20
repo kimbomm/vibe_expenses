@@ -44,7 +44,7 @@
 | **PR-11** M / D | C등급: 데이터 관리(거래·카테고리 가져오기, 거래·자산 내보내기). M 설정 > 데이터 관리 시트, D 툴바 모달 + 설정. xlsx `lazy` | 셸 | PR-8, PR-5·6·10 |
 | **PR-12** M / D + C | 정리: 옛 화면·미사용 코드·`ui-desktop` 임시 공유(`shared-ui`) 제거, 링크 없는 경로 키는 옛 주소 표(`LEGACY_ROUTE_PATHS`)로 분리(두 셸 동시), 셸별 CSS 분리 여부 판단, 문서 갱신. 검색 캐시 월 단위 무효화(C2)는 별도 PR | 전체 | PR-4~11 |
 
-상태(2026-12-20): **3-0·C-1·C-2·PR-1~11 완료**, develop 머지. PR-12(정리)는 **구현 완료, qa 리뷰 중**(`chore/stage3-pr12-cleanup`, 커밋·머지 전). 검색 캐시 월 단위 무효화(C2)는 PR-12와 분리한 별도 PR로 **구현 완료, qa 리뷰 중**(`perf/search-cache-month-invalidation`, 커밋·머지 전). 진행 기록은 9절.
+상태(2026-12-20): **3-0·C-1·C-2·PR-1~11 완료**, develop 머지. PR-12(정리)와 검색 캐시 월 단위 무효화(C2, 별도 PR)도 2026-12-20 develop 머지. 운영 배포 전 남은 것: 검색 결과 거래 수정·삭제 실패(기존 결함) 수정. 진행 기록은 9절.
 
 ### 2.1 병행 묶음 (두 에이전트가 M·D로 나눠 진행 가능한 구간)
 
@@ -273,7 +273,7 @@ PC(D)
 
 ### PR-12 정리
 
-상태: 구현 완료, qa 리뷰 중(2026-12-20). 체크 표시는 코드로 확인한 것이고, 실화면·실측이 필요한 항목은 미체크로 둔다.
+상태: 2026-12-20 develop 머지(`c3265a5`). 체크 표시는 코드로 확인한 것이고, 실화면·실측이 필요한 항목은 미체크로 둔다.
 
 - [x] (PR-11 후속) 옛 훅 `useImportTransaction`·`useImportCategory`·`useExportTransaction`·`useExportAsset`, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`를 삭제했다. 함께 ui-desktop `MonthPicker`·`InviteMemberModal`·`SidebarNav`, core `useTransactionForm`·`csvGenerator`, ui-mobile `MobileFullscreen`과 옛 export 여러 개도 삭제했다. 코드에 `alert`가 없고 운영 `console.log`도 없다(가계부 생성 시 ledger 객체 전체를 찍던 로그 포함). 개발 서버 전용 Firebase 설정 출력 1곳만 남았다
 - [x] (PR-11 후속) 옛 데이터 관리 경로 4개를 지금 방식(모바일은 `/settings`로 replace 후 시트 열기, PC는 모달을 연 채 렌더)으로 유지한다. 모바일 데이터 관리는 시트를 유지한다(8절 PR-12 결정 2)
@@ -288,11 +288,11 @@ PC(D)
 
 ### C2 검색 캐시 월 단위 무효화 (PR-12와 분리한 별도 PR)
 
-상태: 구현 완료, qa 리뷰 중(2026-12-20, `perf/search-cache-month-invalidation`).
+상태: 2026-12-20 develop 머지(`1b03cf4`, `perf/search-cache-month-invalidation`).
 
 - [x] 거래를 쓰면 검색 캐시에서 쓰기가 있었던 월만 다시 읽는다. 추가·삭제·같은 월 수정은 1개월, 월 이동은 2개월, 가져오기는 거래가 들어간 월 수만큼이다. 이전에는 기간 전체(3~24개월)를 다시 읽었다
 - [x] 규칙 변경 없음. 단위 테스트 397건(C2 브랜치 기준)
-- [ ] 확인 필요: 읽기 수 실측(구조로 추정한 값이다), 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심(qa 확인 중)
+- [ ] 확인 필요: 읽기 수 실측(구조로 추정한 값이다), 검색 결과에서 연 거래의 수정·삭제 실패(기존 결함, qa 재현, 배포 전 별도 PR로 수정)
 - 동작 변화: 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(8절 PR-12 결정 7)
 
 ### 4.5 권한별 동작 요약표 (화면 PR에서 확인)
@@ -485,7 +485,7 @@ PROJECT_PLAN 8절 백로그에 아직 올라와 있지 않은 항목이 있어, 
 >   - 결정 5: 셸별 CSS 분리는 **하지 않고 4단계에서 재검토**한다. 거친 추정: 모바일이 받지 않아도 되는 PC 전용 CSS 약 14.6 kB raw·gzip 약 2.5~3 kB, PC가 받지 않아도 되는 모바일 전용 CSS 약 7.0 kB raw·gzip 약 1.3 kB. gzip 기준 3 kB 경계에 걸려 보류한다. 정확한 값은 실제로 분리해 빌드해야 알 수 있다
 >   - 결정 6: 미사용 작은 export 12개는 **4단계 정리로 미룬다**: `DEFAULT_CURRENCY`, `getCurrencySymbol`, `encryptAssetLog`, `getLedgerById`, `HOME_MONTH_CACHE_TTL_MS`, `findLiabilityCategoryKey`, `formatRelativeTime`, `formatPercent`, `generateMonthKeys`, `DESKTOP_MEDIA_QUERY`, `MemberTableSkeleton`, `invalidateSearchMonthCache`
 >   - 결정 7: C2 이후 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다. 이 **5분 정책을 유지**한다
->   - 확인 못 한 것(배포 전 CEO 확인): 390px·1280px 실화면, 모바일 옛 URL ledgerId 수정 실화면, C2 읽기 수 실측(구조로 추정), 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심(qa 확인 중)
+>   - 확인 못 한 것(배포 전 CEO 확인): 390px·1280px 실화면, 모바일 옛 URL ledgerId 수정 실화면, C2 읽기 수 실측(구조로 추정), 검색 결과에서 연 거래의 수정·삭제 실패(기존 결함, qa 재현, 배포 전 별도 PR로 수정)
 
 1. **운영 배포 시점.** 화면 PR은 develop에 계속 머지하고, 운영 배포(CEO가 `firebase deploy`)를 언제 할지.
    - 선택지 A: 전부 끝난 뒤 한 번 배포. 장점: 혼합 UI가 사용자에게 안 나간다. 단점: 8~12주 동안 운영에 개선이 없고 한 번에 큰 변경이라 문제가 생기면 되돌리기 어렵다.
@@ -525,7 +525,7 @@ PROJECT_PLAN 8절 백로그에 아직 올라와 있지 않은 항목이 있어, 
 | PR-9 가계부·멤버·초대 | 2026-12-19 develop 머지(core `4431c8a`, 모바일 `34ba5f3`, PC `fb5d53c`, qa 후속 `c761560`). 읽기: 가계부 목록은 캐시가 없을 때만, 대기 초대는 owner가 가계부당 처음 또는 10분 경과 후 진입 시 1회(이전은 화면 진입마다), 받은 초대 진입 1회(같음). 초기 JS check-shells 합계 모바일 +0.2 kB, PC +0.3 kB. 단위 343건, 규칙 97건(qa 실행) |
 | PR-10 카테고리 | 2026-12-19 develop 머지(core `5741c27`, 모바일 `ac38fb1`, PC `db4482e`). Firestore 읽기 변화 0(카테고리 캐시 10분 그대로, 저장 뒤 재조회 없음). 카테고리 화면은 lazy 청크라 초기 JS 영향 없음(변경 전후 실측 비교는 안 함). 단위 354건, 규칙 97건 |
 | PR-11 데이터 관리 | 2026-12-19 develop 머지(core `3f2ae8b`, 모바일 `b6ce0d5`, PC `ec8eb8c`, qa 암호화 테스트 `149f204`·`78416e3`, 안내 문구 `54fe2ca`). 읽기: 내보내기 사전 조회(호출당 약 74회) 제거, 선택 기간 월만 조회, 가져오기는 추가된 달만 끝에 1회(118건 한 달 기준 118회 → 1회). 실측은 안 함. 초기 JS check-shells 합계 모바일 677.0 → 676.1 kB, PC 변화 없음. 단위 385건, 규칙 102건 |
-| PR-12 정리 | 2026-12-20 구현 완료, qa 리뷰 중(`chore/stage3-pr12-cleanup`). 머지 커밋: (비움). 옛 훅·컴포넌트 삭제, 옛 경로 키 9개를 `LEGACY_ROUTE_PATHS`로 분리, mobile → ui-desktop 의존 제거. CSS 53.94 → 53.41 kB raw(gzip 10.31 → 10.22 kB), 초기 JS check-shells 합계 모바일 676.2 → 676.1 kB, PC 686.7 → 686.5 kB. 읽기 변화: `getTransactionMonthKeys` 코드 삭제(PR-11부터 호출 없음). 단위 384건 |
-| C2 검색 캐시 월 무효화 | 2026-12-20 구현 완료, qa 리뷰 중(`perf/search-cache-month-invalidation`). 머지 커밋: (비움). 쓰기가 있었던 월만 다시 읽음(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 거래가 들어간 월 수). 이전은 기간 전체 3~24개월. 구조로 추정한 값이고 실측 안 함. 규칙 변경 없음. 단위 397건(C2 브랜치 기준) |
+| PR-12 정리 | 2026-12-20 develop 머지(`c3265a5`, `chore/stage3-pr12-cleanup`). 옛 훅·컴포넌트 삭제, 옛 경로 키 9개를 `LEGACY_ROUTE_PATHS`로 분리, mobile → ui-desktop 의존 제거. CSS 53.94 → 53.41 kB raw(gzip 10.31 → 10.22 kB), 초기 JS check-shells 합계 모바일 676.2 → 676.1 kB, PC 686.7 → 686.5 kB. 읽기 변화: `getTransactionMonthKeys` 코드 삭제(PR-11부터 호출 없음). 단위 384건 |
+| C2 검색 캐시 월 무효화 | 2026-12-20 develop 머지(`1b03cf4`, `perf/search-cache-month-invalidation`). 쓰기가 있었던 월만 다시 읽음(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 거래가 들어간 월 수). 이전은 기간 전체 3~24개월. 구조로 추정한 값이고 실측 안 함. 규칙 변경 없음. 합친 뒤 단위 396건 |
 
 `DEVELOPMENT_STATUS.md`에는 PR이 머지될 때마다 이 표와 2절 목록의 상태(완료·진행·대기)를 코드 기준으로 반영한다.

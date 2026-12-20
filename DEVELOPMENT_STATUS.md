@@ -1,6 +1,6 @@
 # 개발 현황 (코드 기준)
 
-기준: `develop` 브랜치, 커밋 `54fe2ca` (2026-12-19). 여기에 PR-12 정리(`chore/stage3-pr12-cleanup`)와 C2 검색 캐시 월 단위 무효화(`perf/search-cache-month-invalidation`)가 구현 완료 상태로 qa 리뷰 중이다(2026-12-20, 둘 다 커밋·develop 머지 전이라 아래 서술은 해당 작업 트리의 코드 기준). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있다. 그 뒤 모노레포 1·2단계, 3단계 재설계(PR-1~11)는 develop에만 있다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1).
+기준: `develop` 브랜치, 커밋 `1b03cf4` (2026-12-20, PR-12 정리와 C2 검색 캐시 월 단위 무효화 머지). 운영에는 2026-12-15 보안 수정(PR #3)까지만 배포돼 있다. 그 뒤 모노레포 1·2단계, 3단계 재설계(PR-1~12)는 develop에만 있다. 운영 배포는 3단계 전체(PR-12) 완료 후 한 번 한다(`docs/specs/stage3-redesign.md` 8절 결정 1).
 
 표기: [x] 코드로 확인함, [ ] 없음·미완. "미확인"은 코드만으로 알 수 없는 것이다. PR-9는 2026-12-19 develop에 머지됐다(`c761560`).
 
@@ -125,7 +125,7 @@
 - [ ] 거래 CSV 내보내기 UI
 - [ ] 자산 내보내기에 옵션이 없고 로그 시트는 만들지 않는다(옛 훅과 `includeLogs` 분기는 PR-12에서 삭제돼 코드에 `includeLogs`가 없다)
 - [ ] 거래 import는 검증 완화 모드(`skipCategoryValidation: true`) 사용 (`useTransactionImport.ts`, `transactionValidator.ts`)
-- [x] PR-12(구현 완료, qa 리뷰 중): 옛 훅 4종, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`·`MonthPicker`·`InviteMemberModal`·`SidebarNav`, core `useTransactionForm`·`csvGenerator`, ui-mobile `MobileFullscreen`을 삭제했다. 코드에 `alert`가 없고 운영 `console.log`도 없다(개발 서버 전용 Firebase 설정 출력 1곳만 남음)
+- [x] PR-12(2026-12-20 develop 머지 `c3265a5`): 옛 훅 4종, `importTransactions`, `getAssetsForExport`, `getTransactionMonthKeys`, ui-desktop `DateFilterSelector`·`MonthPicker`·`InviteMemberModal`·`SidebarNav`, core `useTransactionForm`·`csvGenerator`, ui-mobile `MobileFullscreen`을 삭제했다. 코드에 `alert`가 없고 운영 `console.log`도 없다(개발 서버 전용 Firebase 설정 출력 1곳만 남음)
 
 ## 9. 보안
 
@@ -157,7 +157,7 @@
 
 - [x] 1단계 패키지 분리: `apps/web`, `packages/core`, `desktop`, `mobile`, `ui-desktop`, `ui-mobile`, `tokens`, `config`. `@/` 별칭 제거, ESLint로 패키지 경계 강제(desktop↔mobile, ui-desktop↔ui-mobile, apps/web의 셸 정적 import 금지). Turborepo(`pnpm build`), 산출물 `apps/web/dist`
 - [x] 2단계 셸 분리: 셸별 `router.tsx`, 화면은 `XxxPage.desktop.tsx`·`XxxPage.mobile.tsx`, `scripts/dev/check-shells.mjs`가 셸별 청크 분리를 검사, `check-bundle.mjs`가 배포 전 번들 검사
-- [x] `packages/ui-mobile`은 `ui-desktop`을 가져오지 않는다 (PR-1). `packages/mobile`도 `ui-desktop`을 가져오지 않으며 ESLint(`no-restricted-imports`)로 금지한다(PR-12, 구현 완료·qa 리뷰 중). 임시 공유(`shared-ui`)는 없어졌다
+- [x] `packages/ui-mobile`은 `ui-desktop`을 가져오지 않는다 (PR-1). `packages/mobile`도 `ui-desktop`을 가져오지 않으며 ESLint(`no-restricted-imports`)로 금지한다(PR-12). 임시 공유(`shared-ui`)는 없어졌다
 - [x] 3단계 디자인 토큰(색·타이포·크기·라운드·그림자·모션·레이어)과 hero 안 색 토큰 (`packages/tokens`)
 - [x] 계획서 `docs/specs/monorepo-migration.md`, ADR 0001(셸 분리) 승인, ADR 0002(PWA 우선) 승인
 - 디자인 문서: `docs/design/design-system.md`, `page-inventory.md`, `pages/`
@@ -187,15 +187,15 @@
   - 미확인: 390px·1280px 라이트·다크 실화면, 권한별 화면(코드로만 확인)
 - [x] PR-11 데이터 관리(모바일·PC): 2026-12-19. 위 8절 참고. 머지: core `3f2ae8b`, 모바일 `b6ce0d5`, PC `ec8eb8c`. 단위 385건, 규칙 102건
   - 미확인(배포 전 CEO 미리보기 채널 확인): 390px·1280px 실화면, 실제 xlsx 읽기·저장, 끌어다 놓기, iOS Safari month 입력과 시트 위 확인 시트의 포커스·뒤로가기, viewer 실화면, 읽기 수 실측
-- [x] PR-12 정리(모바일·PC, `chore/stage3-pr12-cleanup`): 2026-12-20 구현 완료, **qa 리뷰 중**(develop 머지 전, 머지 커밋 없음)
+- [x] PR-12 정리(모바일·PC, `chore/stage3-pr12-cleanup`): 2026-12-20 develop 머지(`c3265a5`). qa 리뷰에서 머지 전 결함 없음
   - 옛 훅·컴포넌트 삭제(위 8절), 옛 경로 키 9개를 `LEGACY_ROUTE_PATHS`로 분리(결정 1), `ledgerNew`는 실제 진입점이라 `ROUTE_PATHS`에 유지(결정 4), 모바일 데이터 관리는 시트 유지(결정 2)
   - mobile → ui-desktop 의존 제거와 ESLint 금지. 모바일 옛 데이터 관리 URL의 ledgerId가 현재 가계부와 다를 때 시트가 엉뚱한 가계부로 열리던 문제 수정(`lastLedgerId`를 먼저 저장)
   - 수치: CSS 53.94 → 53.41 kB raw(gzip 10.31 → 10.22 kB), 초기 JS(check-shells 합계) 모바일 676.2 → 676.1 kB, PC 686.7 → 686.5 kB, 단위 384건
   - 보류(결정 5·6): 셸별 CSS 분리는 하지 않고 4단계 재검토(거친 추정 PC 전용 CSS 약 14.6 kB raw·gzip 2.5~3 kB, 모바일 전용 약 7.0 kB raw·gzip 1.3 kB, 정확한 값은 분리 빌드해야 앎). 미사용 작은 export 12개는 4단계 정리로 미룸
   - 미확인: 390px·1280px 실화면, 옛 URL ledgerId 수정 실화면, qa 리뷰 결과
-- [x] C2 검색 캐시 월 단위 무효화(`perf/search-cache-month-invalidation`, PR-12와 분리한 별도 PR): 2026-12-20 구현 완료, **qa 리뷰 중**(머지 전, 머지 커밋 없음). 거래를 쓰면 검색 캐시에서 쓰기가 있었던 월만 다시 읽는다(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 거래가 들어간 월 수). 이전은 기간 전체 3~24개월. 규칙 변경 없음, 단위 397건(C2 브랜치 기준)
+- [x] C2 검색 캐시 월 단위 무효화(`perf/search-cache-month-invalidation`, PR-12와 분리한 별도 PR): 2026-12-20 develop 머지(`1b03cf4`). 거래를 쓰면 검색 캐시에서 쓰기가 있었던 월만 다시 읽는다(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 거래가 들어간 월 수). 이전은 기간 전체 3~24개월. 규칙 변경 없음, 합친 뒤 단위 396건
   - 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(5분 정책 유지, 8절 PR-12 결정 7)
-  - 미확인: 읽기 수 실측(구조로 추정), 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심(qa 확인 중)
+  - 미확인: 읽기 수 실측(구조로 추정), 검색 결과에서 연 거래의 수정·삭제 실패(기존 결함, qa 재현, 배포 전 별도 PR로 수정)
 
 ## 12. 알려진 갭
 
@@ -214,13 +214,13 @@
 3. **계정 삭제 미실행**: 설정에서 확인 입력까지만 있고 아무것도 지우지 않는다. D5와 함께 결정
 4. **링크 초대 준비 중**, 멤버 본인 탈퇴 없음
 5. 자산 생성 이력 `description`에 암호화된 이름이 평문 문구 안에 섞여 저장된다 (`assetApi.ts` `createAsset`의 `자산 '${asset.name}' 추가`, 스토어는 암호화된 자산을 넘김). 화면에서 암호문을 거르는 처리가 있는지는 코드로 전부 확인하지 못했다(미확인)
-6. (해결, qa 리뷰 중) `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회, C1)는 PR-12에서 옛 `DateFilterSelector`·`MonthPicker`와 함께 삭제됐다. develop 머지 전
+6. (해결) `getTransactionMonthKeys`(36개월 개별 쿼리, 호출당 읽기 약 74회, C1)는 PR-12에서 옛 `DateFilterSelector`·`MonthPicker`와 함께 삭제됐다
 7. 가계부 삭제 시 잔존 외에 거래·카테고리 필드 검증 없음 (`FIRESTORE_SECURITY_RULES.md` 6.4 h, i, j)
 8. 거래 import는 검증 완화 모드(`skipCategoryValidation`) 사용
 9. (해결) 자산 export "로그 포함" 불일치: 새 `useAssetExport`는 옵션이 없고 옛 훅은 PR-12에서 삭제됐다
-10. (해결, qa 리뷰 중) `alert()`는 코드에 없다(PR-12에서 옛 import 훅 삭제). 운영 `console.log`도 없다
-11. (해결, qa 리뷰 중) 옛 화면 정리와 모바일 옛 URL ledgerId 문제는 PR-12에서 처리했다. 실화면 확인은 안 했다(미확인). 옛 경로 9개는 `LEGACY_ROUTE_PATHS`에 남아 다음 정리 때 표째 삭제할 수 있다
-12. (구현 완료, qa 리뷰 중) 쓰기 한 번에 검색 기간 전체를 다시 읽던 비용(C2)은 별도 PR에서 쓰기가 있었던 월만 다시 읽게 바꿨다. 읽기 수는 실측하지 않았다. 검색 결과에서 연 거래의 수정·삭제가 실패할 수 있다는 의심은 qa가 확인 중이다(미확인)
+10. (해결) `alert()`는 코드에 없다(PR-12에서 옛 import 훅 삭제). 운영 `console.log`도 없다
+11. (해결) 옛 화면 정리와 모바일 옛 URL ledgerId 문제는 PR-12에서 처리했다. 실화면 확인은 안 했다(미확인). 옛 경로 9개는 `LEGACY_ROUTE_PATHS`에 남아 다음 정리 때 표째 삭제할 수 있다
+12. (해결) 쓰기 한 번에 검색 기간 전체를 다시 읽던 비용(C2)은 별도 PR에서 쓰기가 있었던 월만 다시 읽게 바꿨다. 읽기 수는 실측하지 않았다. 검색 결과에서 연 거래의 수정·삭제가 실패하는 기존 결함을 qa가 단위 수준에서 재현했다(새로고침 뒤 검색으로 바로 진입하거나 1년보다 오래된 거래). 스토어가 가계부를 캐시에서 찾기 때문이다. 운영 배포 전 별도 수정 PR로 고친다
 12-1. 4단계로 미룬 것: 셸별 CSS 분리 재검토, 미사용 작은 export 12개 정리(`DEFAULT_CURRENCY`, `getCurrencySymbol`, `encryptAssetLog`, `getLedgerById`, `HOME_MONTH_CACHE_TTL_MS`, `findLiabilityCategoryKey`, `formatRelativeTime`, `formatPercent`, `generateMonthKeys`, `DESKTOP_MEDIA_QUERY`, `MemberTableSkeleton`, `invalidateSearchMonthCache`)
 13. `scripts/migragtion/` 폴더명 오타, 해당 스크립트 lint 오류(이전 기준 약 25건, 이번에 재확인하지 않음). lint 대상에서 제외돼 있다
 14. `@tanstack/react-query`는 루트 `package.json`에만 남아 있고 `apps`·`packages` 소스에서 쓰는 곳이 없다(미사용 의존성)
