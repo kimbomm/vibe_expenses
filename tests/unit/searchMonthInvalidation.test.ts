@@ -358,4 +358,16 @@ describe('검색 결과에서 연 거래: 스토어 캐시에 없어도 수정·
     expect((await serverMonth('2026-12')).find((t) => t.id === dec.id)!.amount).toBe(3000)
     expect(useTransactionStore.getState().writeRevision).toBe(revision)
   })
+
+  it('가계부 정보가 없으면 거래를 추가하지 않고 실패한다(평문 저장 방지)', async () => {
+    useLedgerStore.setState({ ledgers: [] })
+    const revision = useTransactionStore.getState().writeRevision
+    await expect(
+      useTransactionStore
+        .getState()
+        .addTransaction({ ...base, amount: 9, date: at('2026-12', 20) }, 'u1', { refetch: false })
+    ).rejects.toThrow()
+    expect(await serverMonth('2026-12')).toHaveLength(1)
+    expect(useTransactionStore.getState().writeRevision).toBe(revision)
+  })
 })
