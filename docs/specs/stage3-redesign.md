@@ -527,6 +527,7 @@ PROJECT_PLAN 8절 백로그에 아직 올라와 있지 않은 항목이 있어, 
 | PR-11 데이터 관리 | 2026-12-19 develop 머지(core `3f2ae8b`, 모바일 `b6ce0d5`, PC `ec8eb8c`, qa 암호화 테스트 `149f204`·`78416e3`, 안내 문구 `54fe2ca`). 읽기: 내보내기 사전 조회(호출당 약 74회) 제거, 선택 기간 월만 조회, 가져오기는 추가된 달만 끝에 1회(118건 한 달 기준 118회 → 1회). 실측은 안 함. 초기 JS check-shells 합계 모바일 677.0 → 676.1 kB, PC 변화 없음. 단위 385건, 규칙 102건 |
 | PR-12 정리 | 2026-12-20 develop 머지(`c3265a5`, `chore/stage3-pr12-cleanup`). 옛 훅·컴포넌트 삭제, 옛 경로 키 9개를 `LEGACY_ROUTE_PATHS`로 분리, mobile → ui-desktop 의존 제거. CSS 53.94 → 53.41 kB raw(gzip 10.31 → 10.22 kB), 초기 JS check-shells 합계 모바일 676.2 → 676.1 kB, PC 686.7 → 686.5 kB. 읽기 변화: `getTransactionMonthKeys` 코드 삭제(PR-11부터 호출 없음). 단위 384건 |
 | C2 검색 캐시 월 무효화 | 2026-12-20 develop 머지(`1b03cf4`, `perf/search-cache-month-invalidation`). 쓰기가 있었던 월만 다시 읽음(추가·삭제·같은 월 수정 1개월, 월 이동 2개월, 가져오기는 거래가 들어간 월 수). 이전은 기간 전체 3~24개월. 구조로 추정한 값이고 실측 안 함. 규칙 변경 없음. 합친 뒤 단위 396건 |
-| 검색 결과 거래 수정·삭제 결함 | 2026-12-20 develop 머지(`c61029b`, `fix/transaction-write-ledger-id`). `updateTransaction`·`deleteTransaction`이 `ledgerId`를 인자로 받는다. 삭제 후 그 달 재조회를 없애 읽기 감소(다른 기기 변경은 5분 TTL만큼 늦게 보임). 가계부 정보가 없으면 수정하지 않는다. 남은 것: `addTransaction`은 가계부 정보가 없을 때 평문 저장 가능성이 남아 있다(낮음, 별도 PR 권장). 단위 403건, 규칙 102건 |
+| 검색 결과 거래 수정·삭제 결함 | 2026-12-20 develop 머지(`c61029b`, `fix/transaction-write-ledger-id`). `updateTransaction`·`deleteTransaction`이 `ledgerId`를 인자로 받는다. 삭제 후 그 달 재조회를 없애 읽기 감소(다른 기기 변경은 5분 TTL만큼 늦게 보임). 가계부 정보가 없으면 수정하지 않는다. `addTransaction`의 평문 저장 가능성은 아래 줄에서 막았다. 단위 403건, 규칙 102건 |
+| 거래 추가 평문 저장 방지 | 2026-12-21 develop 머지(`8424659`, `fix/transaction-add-ledger-check`). 가계부 정보가 없으면 거래를 추가하지 않는다(키 없는 옛 가계부는 기존대로). 읽기·쓰기 변화 없음. 단위 404건, 규칙 102건 |
 
 `DEVELOPMENT_STATUS.md`에는 PR이 머지될 때마다 이 표와 2절 목록의 상태(완료·진행·대기)를 코드 기준으로 반영한다.
