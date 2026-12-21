@@ -294,8 +294,15 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
   // 거래내역 추가
   addTransaction: async (transaction, userId, options) => {
     try {
+      // 가계부를 모르면 암호화 키 유무도 알 수 없다. 평문 저장을 막으려고 쓰기 전에 멈춘다
+      // (키가 없는 옛 가계부는 기존처럼 평문으로 저장한다)
+      const ledger = useLedgerStore.getState().ledgers.find((l) => l.id === transaction.ledgerId)
+      if (!ledger) {
+        throw new Error('Ledger not loaded for transaction create')
+      }
+
       // 암호화
-      const encryptionKey = getEncryptionKey(transaction.ledgerId)
+      const encryptionKey = ledger.encryptionKey
       const dataToSave = encryptionKey
         ? await encryptTransaction(transaction, encryptionKey)
         : transaction
