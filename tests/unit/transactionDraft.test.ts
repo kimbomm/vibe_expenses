@@ -7,6 +7,9 @@ import {
   encodeRecentCategory,
   fromDateKey,
   getTransactionTitle,
+  hasEmptyDescription,
+  nextEntryDraft,
+  retargetPrefilledDescription,
   hasDraftErrors,
   isDraftDirty,
   toDateKey,
@@ -47,9 +50,64 @@ describe('날짜 키', () => {
 })
 
 describe('검증', () => {
-  it('금액과 카테고리 하나만 있으면 저장할 수 있다(내역은 선택)', () => {
-    const draft = { ...createEmptyDraft(), amount: 1000, category1: '식비', category2: '외식' }
+  it('금액·카테고리·내역이 있으면 저장할 수 있다(메모는 선택)', () => {
+    const draft = {
+      ...createEmptyDraft(),
+      amount: 1000,
+      category1: '식비',
+      category2: '외식',
+      description: '점심',
+    }
     expect(hasDraftErrors(validateDraft(draft))).toBe(false)
+  })
+
+  it.each(['', '   ', '\t\n'])('내역이 비었거나 공백뿐(%j)이면 저장을 거부한다', (description) => {
+    const draft = {
+      ...createEmptyDraft(),
+      amount: 1000,
+      category1: '식비',
+      category2: '외식',
+      description,
+    }
+    const errors = validateDraft(draft)
+    expect(errors.description).toBeTruthy()
+    expect(hasDraftErrors(errors)).toBe(true)
+  })
+
+  it.each(['', '   ', undefined])(
+    '내역이 빈(%j) 기존 거래는 수정·복사 초안을 소분류 이름으로 미리 채워 저장할 수 있다',
+    (description) => {
+      const source = { ...tx, description } as Transaction
+      const draft = draftFromTransaction(source)
+      expect(draft.description).toBe(tx.category2)
+      expect(validateDraft(draft).description).toBeUndefined()
+      expect(hasEmptyDescription(source)).toBe(true)
+      // baseline(처음 값)도 같은 초안이므로 열기만 해서는 바뀐 것으로 보지 않는다
+      expect(isDraftDirty(draft, draftFromTransaction(source))).toBe(false)
+    }
+  )
+
+  it('내역이 있는 기존 거래는 그대로 둔다', () => {
+    expect(hasEmptyDescription(tx)).toBe(false)
+    expect(draftFromTransaction(tx).description).toBe('점심')
+  })
+
+  it('복사 초안도 날짜만 바뀌고 내역은 소분류 이름으로 채워진다', () => {
+    const draft = draftFromTransaction({ ...tx, description: '' }, new Date(2027, 0, 5, 12))
+    expect(draft.date).toBe('2027-01-05')
+    expect(draft.description).toBe(tx.category2)
+  })
+
+  it('저장 후 계속 입력은 날짜·카테고리·결제수단만 남기고 금액·내역·메모를 비운다', () => {
+    const draft = { ...draftFromTransaction(tx), memo: '메모', paymentMethod1: '카드' }
+    expect(nextEntryDraft(draft)).toEqual({
+      ...draft,
+      amount: 0,
+      description: '',
+      memo: '',
+    })
+    // 비운 초안은 내역 검증을 통과하지 못한다(같은 내역으로 두 번 저장되지 않는다)
+    expect(validateDraft(nextEntryDraft(draft)).description).toBeTruthy()
   })
 
   it('금액 0은 오류', () => {
@@ -148,5 +206,42 @@ describe('멤버 이름', () => {
     expect(resolveMemberName(members, 'u9')).toBe('멤버')
     expect(resolveMemberName(undefined, 'u1')).toBe('멤버')
     expect(resolveMemberName(members, undefined)).toBe('멤버')
+  })
+})
+
+describe('retargetPrefilledDescription', () => {
+  it('미리 채운 값 그대로면 새 소분류 이름을 따라가고 안내를 유지한다', () => {
+    expect(retargetPrefilledDescription('외식', '외식', '배달')).toEqual({
+      description: '배달',
+      prefilled: '배달',
+    })
+  })
+
+  it('사용자가 내역을 고쳤다면 건드리지 않고 안내를 끈다', () => {
+    expect(retargetPrefilledDescription('점심 김치찌개', '외식', '배달')).toEqual({
+      description: '점심 김치찌개',
+      prefilled: null,
+    })
+  })
+
+  it('새 소분류가 아직 없으면(대분류만 바꿈) 그대로 둔다', () => {
+    expect(retargetPrefilledDescription('외식', '외식', '')).toEqual({
+      description: '외식',
+      prefilled: '외식',
+    })
+  })
+
+  it('미리 채운 적이 없으면 아무것도 바꾸지 않는다', () => {
+    expect(retargetPrefilledDescription('점심', null, '배달')).toEqual({
+      description: '점심',
+      prefilled: null,
+    })
+  })
+
+  it('연속 카테고리 변경도 따라간다', () => {
+    const first = retargetPrefilledDescription('외식', '외식', '배달')
+    expect(retargetPrefilledDescription(first.description, first.prefilled, '카페').description).toBe(
+      '카페'
+    )
   })
 })

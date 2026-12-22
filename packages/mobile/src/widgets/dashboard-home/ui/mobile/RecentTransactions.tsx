@@ -2,10 +2,11 @@ import { ChevronRight } from 'lucide-react'
 import { format, isToday, isYesterday } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import { ListSkeleton } from '@vibe/ui-mobile/ListSkeleton'
-import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import type { Transaction } from '@vibe/core/types'
 import { formatSignedWon } from '../../../../shared/formatWon'
+import { stripLeadingEmoji } from '@vibe/core/lib/utils/firstGrapheme'
+import { CategoryAvatar } from '../../../../shared/CategoryAvatar'
 
 /** 행 높이. 스켈레톤과 같아야 로딩 전후 높이가 변하지 않는다 */
 const ROW_HEIGHT = 64
@@ -55,9 +56,13 @@ export function RecentTransactions({
         ) : (
           <ul className="divide-y">
             {transactions.map((tx) => {
-              const color = getCategoryColor(tx.category1)
               const payment = tx.type === 'expense' ? tx.paymentMethod2 || tx.paymentMethod1 : ''
-              const meta = [tx.category1, payment, dateLabel(tx.date), nameOf(tx.createdBy)]
+              const meta = [
+                stripLeadingEmoji(tx.category1),
+                payment,
+                dateLabel(tx.date),
+                nameOf(tx.createdBy),
+              ]
                 .filter(Boolean)
                 .join(' · ')
               return (
@@ -67,15 +72,7 @@ export function RecentTransactions({
                     onClick={() => onOpen(tx)}
                     className="flex h-full w-full items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="grid h-10 w-10 flex-none place-items-center rounded-full text-body-d font-bold"
-                      style={{
-                        backgroundColor: `color-mix(in srgb, ${color.cssVar} 20%, transparent)`,
-                      }}
-                    >
-                      {tx.category1.slice(0, 1)}
-                    </span>
+                    <CategoryAvatar name={tx.category1} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-body-m font-medium">
                         {getTransactionTitle(tx)}

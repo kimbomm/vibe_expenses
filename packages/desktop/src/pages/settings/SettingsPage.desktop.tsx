@@ -22,6 +22,7 @@ import {
   ImportTransactionModal,
 } from '../../features/data-manage/ui/desktop/DataModals'
 import { useViewedLedger } from '../../widgets/layout/model/useCurrentLedger'
+import { initialOf } from '@vibe/core/lib/utils/firstGrapheme'
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: '시스템' },
@@ -79,7 +80,7 @@ export function SettingsPageDesktop() {
   const [signOutError, setSignOutError] = useState(false)
 
   const displayName = user?.displayName || '사용자'
-  const initial = (user?.displayName || user?.email || '?').trim().charAt(0).toUpperCase()
+  const initial = initialOf(user?.displayName || user?.email)
   const [photoFailed, setPhotoFailed] = useState(false)
 
   const handleSignOut = async () => {

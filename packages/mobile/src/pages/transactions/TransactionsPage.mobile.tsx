@@ -292,11 +292,11 @@ function TransactionsScreen({ ledgerId }: { ledgerId: string }) {
                   const day = sumTransactions(dayTransactions)
                   return (
                     <>
-                      {day.expense > 0 ? `지출 −${formatWon(day.expense)}` : ''}
-                      {day.income > 0 && day.expense > 0 ? ' · ' : ''}
                       {day.income > 0 ? (
-                        <span className="text-income">수입 +{formatWon(day.income)}</span>
+                        <span className="text-income">수입 {formatWon(day.income)}</span>
                       ) : null}
+                      {day.income > 0 && day.expense > 0 ? ' · ' : ''}
+                      {day.expense > 0 ? `지출 ${formatWon(day.expense)}` : ''}
                     </>
                   )
                 })()}

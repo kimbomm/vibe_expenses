@@ -1,8 +1,8 @@
-import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import { splitByQuery } from '@vibe/core/features/transaction-search/lib/filterTransactions'
 import type { Transaction } from '@vibe/core/types'
 import { formatSignedWon } from '../../../../shared/formatWon'
+import { CategoryAvatar } from '../../../../shared/CategoryAvatar'
 
 /** 행 높이. 스켈레톤·스와이프 버튼 높이와 같아야 한다 */
 export const TRANSACTION_ROW_HEIGHT = 64
@@ -18,7 +18,6 @@ interface TransactionRowProps {
 
 /** 거래 한 행(64px). 제목은 내역, 비었으면 소분류 이름. 수입은 income 색, 지출은 기본 글자색 */
 export function TransactionRow({ transaction: tx, meta, highlight, onOpen }: TransactionRowProps) {
-  const color = getCategoryColor(tx.category1)
   const title = getTransactionTitle(tx)
   return (
     <button
@@ -26,13 +25,7 @@ export function TransactionRow({ transaction: tx, meta, highlight, onOpen }: Tra
       onClick={onOpen}
       className="flex h-full w-full items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset"
     >
-      <span
-        aria-hidden="true"
-        className="grid h-10 w-10 flex-none place-items-center rounded-full text-body-d font-bold"
-        style={{ backgroundColor: `color-mix(in srgb, ${color.cssVar} 20%, transparent)` }}
-      >
-        {tx.category1.slice(0, 1)}
-      </span>
+      <CategoryAvatar name={tx.category1} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-body-m font-medium">
           {highlight

@@ -10,7 +10,8 @@ import {
   CHART_OTHER_KEY,
   toDonutSlices,
 } from '@vibe/core/features/statistics/lib/chartColors'
-import { formatCompactWon, formatWon } from '../../../../shared/formatWon'
+import { compactWon } from '@vibe/core/lib/utils/compactWon'
+import { formatWon } from '../../../../shared/formatWon'
 import { DONUT_SIZE, type DonutSlice as DonutDrawSlice } from './chartTypes'
 
 const DonutChart = lazy(() => import('./DonutChart'))
@@ -115,7 +116,7 @@ export function CategoryCard({ data, onSelectExpenseCategory }: CategoryCardProp
             >
               <span className="text-caption text-muted-foreground">총 {TAB_TITLE[tab]}</span>
               <span className="text-body-m font-bold tabular-nums">
-                {formatCompactWon(breakdown.total)}원
+                {compactWon(breakdown.total)}원
               </span>
             </div>
           </div>

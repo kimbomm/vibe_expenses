@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@vibe/ui-desktop/confirm-dialog'
 import { Kbd } from '@vibe/ui-desktop/shortcut'
 import { showToast } from '@vibe/ui-desktop/toast'
 import { ROUTES } from '@vibe/core/config/routes'
+import { josa } from '@vibe/core/lib/utils/josa'
 import { MAX_LEDGER_MEMBERS } from '@vibe/core/entities/invitation/model/memberLimit'
 import { useMembers, type MemberRow } from '@vibe/core/features/member-manage/model/useMembers'
 import type { InvitableRole } from '@vibe/core/features/member-manage/lib/memberPolicy'
@@ -43,6 +44,7 @@ export function MembersPageDesktop() {
 
   const [inviteOpen, setInviteOpen] = useState(false)
   const [removing, setRemoving] = useState<MemberRow | null>(null)
+  const removeName = removing?.name || removing?.email || '멤버'
   const [removeBusy, setRemoveBusy] = useState(false)
   const [savingUserId, setSavingUserId] = useState<string | null>(null)
 
@@ -211,7 +213,7 @@ export function MembersPageDesktop() {
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title={`${removing?.name || removing?.email || '멤버'}를 내보낼까요?`}
+        title={`${removeName}${josa(removeName, '을/를')} 내보낼까요?`}
         description="내보내면 이 가계부를 볼 수 없어요"
         confirmLabel="내보내기"
         destructive

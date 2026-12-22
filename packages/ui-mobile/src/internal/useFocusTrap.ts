@@ -47,7 +47,11 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       activeTraps.splice(activeTraps.indexOf(container), 1)
-      previous?.focus?.({ preventScroll: true })
+      // 닫히는 순간 포커스가 시트 밖의 다른 칸으로 옮겨져 있으면(고르자마자 다음 칸으로 보낸 경우) 빼앗지 않는다
+      const now = document.activeElement
+      if (!now || now === document.body || container.contains(now)) {
+        previous?.focus?.({ preventScroll: true })
+      }
     }
   }, [active, ref])
 }

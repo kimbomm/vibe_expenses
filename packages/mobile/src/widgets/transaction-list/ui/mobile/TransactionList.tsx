@@ -111,11 +111,11 @@ export function TransactionList({
                 {format(group.date, 'M월 d일 (EEE)', { locale: ko })}
               </span>
               <span className="tabular-nums">
-                {totals.expense > 0 ? `지출 ${formatWon(totals.expense)}` : ''}
-                {totals.income > 0 && totals.expense > 0 ? ' · ' : ''}
                 {totals.income > 0 ? (
                   <span className="text-income">수입 {formatWon(totals.income)}</span>
                 ) : null}
+                {totals.income > 0 && totals.expense > 0 ? ' · ' : ''}
+                {totals.expense > 0 ? `지출 ${formatWon(totals.expense)}` : ''}
               </span>
             </div>
             <ul className="divide-y">{group.items.map(renderRow)}</ul>

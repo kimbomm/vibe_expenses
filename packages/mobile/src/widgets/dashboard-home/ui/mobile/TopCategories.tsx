@@ -9,8 +9,9 @@ interface TopCategoriesProps {
   onSelect: (category: string) => void
 }
 
-/** 행 3줄 높이를 미리 잡아 둬서 카테고리 수가 달라도 아래가 밀리지 않는다 */
-const BODY_MIN_HEIGHT = 3 * 44 + 2 * 4
+/** 행 3줄 높이(56px)와 간격(16px)을 미리 잡아 둬서 카테고리 수가 달라도 아래가 밀리지 않는다 */
+const ROW_HEIGHT = 56
+const BODY_MIN_HEIGHT = 3 * ROW_HEIGHT + 2 * 16
 
 /** 많이 쓴 곳 상위 3개. 막대는 그 달 지출에서 차지하는 비율 */
 export function TopCategories({ loading, categories, onSelect }: TopCategoriesProps) {
@@ -22,17 +23,20 @@ export function TopCategories({ loading, categories, onSelect }: TopCategoriesPr
         </h2>
         <span className="text-label text-muted-foreground">자세히는 통계</span>
       </div>
-      <div className="space-y-1" style={{ minHeight: BODY_MIN_HEIGHT }}>
+      <div className="space-y-4" style={{ minHeight: BODY_MIN_HEIGHT }}>
         {loading ? (
           [0, 1, 2].map((i) => (
             <div
               key={i}
               aria-hidden="true"
-              className="flex h-touch-min items-center gap-3 motion-safe:animate-pulse"
+              style={{ height: ROW_HEIGHT }}
+              className="flex flex-col justify-center gap-3 motion-safe:animate-pulse"
             >
-              <div className="h-3.5 w-14 rounded-md bg-muted" />
-              <div className="h-2 flex-1 rounded-full bg-muted" />
-              <div className="h-3.5 w-20 rounded-md bg-muted" />
+              <div className="flex items-center justify-between">
+                <div className="h-3.5 w-20 rounded-md bg-muted" />
+                <div className="h-3.5 w-24 rounded-md bg-muted" />
+              </div>
+              <div className="h-2 rounded-full bg-muted" />
             </div>
           ))
         ) : categories.length === 0 ? (
@@ -44,18 +48,26 @@ export function TopCategories({ loading, categories, onSelect }: TopCategoriesPr
               type="button"
               onClick={() => onSelect(item.category)}
               aria-label={`${item.category} ${formatWon(item.amount)}, 내역 보기`}
-              className="flex h-touch-min w-full items-center gap-3 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+              style={{ height: ROW_HEIGHT }}
+              className="flex w-full flex-col justify-center gap-2 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
             >
-              <span className="w-14 flex-none truncate text-body-d">{item.category}</span>
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <span
-                  className={`block h-full rounded-full ${getCategoryColor(item.category).bgClass}`}
-                  style={{ width: `max(${item.share * 100}%, 4px)` }}
-                />
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 flex-1 truncate text-body-d">{item.category}</span>
+                <span className="flex-none text-body-d font-medium tabular-nums">
+                  {formatWon(item.amount)}
+                </span>
               </span>
-              <span className="w-24 flex-none text-right tabular-nums">
-                <span className="block text-label">{formatWon(item.amount)}</span>
-                <span className="block text-caption text-muted-foreground">
+              <span className="flex items-center gap-3">
+                <span
+                  className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                  aria-hidden="true"
+                >
+                  <span
+                    className={`block h-full rounded-full ${getCategoryColor(item.category).bgClass}`}
+                    style={{ width: `max(${item.share * 100}%, 4px)` }}
+                  />
+                </span>
+                <span className="w-9 flex-none text-right text-caption text-muted-foreground tabular-nums">
                   {Math.round(item.share * 100)}%
                 </span>
               </span>

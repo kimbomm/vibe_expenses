@@ -1,8 +1,9 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Button } from '@vibe/ui-desktop/button'
 import { formatWon } from '../../../../shared/formatWon'
-import { compactWon } from '../../../../shared/compactWon'
+import { compactWon } from '@vibe/core/lib/utils/compactWon'
 import type { TrendPoint } from '@vibe/core/features/statistics/lib/summarizeStatistics'
+import { josa } from '@vibe/core/lib/utils/josa'
 import { CardMessage, SkeletonBar, StatsCard } from './StatsCard'
 
 const CHART_HEIGHT = 220
@@ -43,7 +44,8 @@ function trendSummary(points: readonly TrendPoint[]): string {
     return `${current.label} 지출은 ${formatWon(current.expense)}이에요`
   }
   const diff = current.expense - previous.expense
-  if (diff === 0) return `${current.label} 지출은 ${previous.label}과 같아요`
+  if (diff === 0)
+    return `${current.label} 지출은 ${previous.label}${josa(previous.label, '와/과')} 같아요`
   return `${current.label} 지출은 ${previous.label}보다 ${formatWon(Math.abs(diff))} ${
     diff > 0 ? '많아요' : '적어요'
   }`

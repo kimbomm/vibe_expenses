@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useSwipeable } from 'react-swipeable'
 import { addMonths, endOfMonth, format, getDay, isSameDay, startOfMonth } from 'date-fns'
-import { cn } from '@vibe/core/lib/utils'
+import { cn, compactWon } from '@vibe/core/lib/utils'
 import { dayKey, type DaySummary } from '@vibe/core/features/transaction-history/lib/dayGroups'
 import { monthSwipeDelta } from '../../../config/swipeNavigation'
-import { formatCompactWon, formatWon } from '../../../shared/formatWon'
+import { formatWon } from '../../../shared/formatWon'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -20,8 +20,9 @@ interface CalendarViewProps {
 }
 
 /**
- * 월 달력. 그 달의 날짜만 보이고(앞뒤 달 날짜는 빈 칸), 날짜 칸은 44px 이상이다.
- * 칸 아래에 수입은 income 색, 지출은 기본 글자색으로 줄여 쓴 금액을 보인다(예: 1.2만).
+ * 월 달력. 그 달의 날짜만 보이고(앞뒤 달 날짜는 빈 칸), 칸 높이는 64px로 고정한다.
+ * 칸 아래에 수입은 `+`와 income 색, 지출은 `−`와 기본 글자색으로 줄여 쓴 금액을 보인다(예: +1.2만).
+ * 수입이 위, 지출이 아래. 금액은 말줄임하지 않는다(규칙은 core `compactWon`).
  * 오늘은 채운 원(브랜드색 + 반대색 글자)이라 다크에서도 원 대비 3:1, 숫자 4.5:1 이상이다.
  */
 export function CalendarViewMobile({
@@ -57,7 +58,7 @@ export function CalendarViewMobile({
   })
 
   return (
-    <div {...swipe} aria-busy={busy || undefined} className="touch-pan-y">
+    <div {...swipe} aria-busy={busy || undefined} className="-mx-2 touch-pan-y">
       <div className="grid grid-cols-7 border-b pb-1" aria-hidden="true">
         {WEEKDAYS.map((label) => (
           <div key={label} className="text-center text-caption text-muted-foreground">
@@ -68,7 +69,7 @@ export function CalendarViewMobile({
       <div role="group" aria-label={format(first, 'yyyy년 M월')} className="grid grid-cols-7">
         {cells.map((day, index) => {
           if (!day)
-            return <div key={`blank-${index}`} aria-hidden="true" className="min-h-14 border-b" />
+            return <div key={`blank-${index}`} aria-hidden="true" className="h-16 border-b" />
           const summary = summaries.get(dayKey(day))
           const isToday = isSameDay(day, today)
           const label =
@@ -89,7 +90,7 @@ export function CalendarViewMobile({
               aria-label={label}
               aria-current={isToday ? 'date' : undefined}
               onClick={() => onSelectDay(day)}
-              className="flex min-h-14 flex-col items-center gap-0.5 border-b py-1 text-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset active:bg-accent"
+              className="flex h-16 flex-col items-center gap-0.5 overflow-visible border-b pt-1 pb-1.5 text-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset active:bg-accent"
             >
               <span
                 className={cn(
@@ -100,13 +101,13 @@ export function CalendarViewMobile({
                 {day.getDate()}
               </span>
               {summary && summary.income > 0 ? (
-                <span className="text-[11px] leading-3 font-medium text-income tabular-nums">
-                  +{formatCompactWon(summary.income)}
+                <span className="text-micro font-medium whitespace-nowrap text-income tabular-nums max-[359px]:text-[10px]">
+                  +{compactWon(summary.income)}
                 </span>
               ) : null}
               {summary && summary.expense > 0 ? (
-                <span className="text-[11px] leading-3 font-medium text-foreground tabular-nums">
-                  {formatCompactWon(summary.expense)}
+                <span className="text-micro font-medium whitespace-nowrap text-foreground tabular-nums max-[359px]:text-[10px]">
+                  −{compactWon(summary.expense)}
                 </span>
               ) : null}
             </button>

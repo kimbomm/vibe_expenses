@@ -14,7 +14,7 @@ export interface TransactionDraft {
   category2: string
   paymentMethod1: string
   paymentMethod2: string
-  /** 선택 항목. 비우면 빈 문자열로 저장되고 화면에는 소분류 이름이 대신 보인다 */
+  /** 필수. 공백만 있으면 비어 있는 것으로 본다(내역이 빈 기존 거래는 화면에 소분류 이름이 보인다) */
   description: string
   memo: string
 }
@@ -63,8 +63,34 @@ export function createEmptyDraft(options?: {
   }
 }
 
+/** 내역이 빈 기존 거래를 열 때 소분류 이름을 미리 채웠다는 안내(입력 칸 아래) */
+export const PREFILLED_DESCRIPTION_HINT = '내역이 비어 있어 소분류 이름을 넣어 뒀어요. 바꿔도 돼요'
+
+/** 기존 거래의 내역이 비어 있어 수정·복사 시트에서 소분류 이름으로 미리 채울지 */
+export function hasEmptyDescription(tx: Pick<Transaction, 'description'>): boolean {
+  return !tx.description?.trim()
+}
+
 /**
- * 기존 거래(수정) 또는 복사 원본으로 초안을 만든다. 복사는 날짜를 바꿔 넘길 수 있다.
+ * 소분류 이름으로 미리 채운 내역을 사용자가 손대지 않았다면(현재 내역 === 미리 채운 값),
+ * 카테고리를 바꿀 때 내역도 새 소분류 이름으로 따라간다. 직접 고쳤다면 내역을 건드리지 않고
+ * 안내도 더 보이지 않는다(prefilled를 null로). 새 소분류가 아직 없으면(대분류만 바꿈) 그대로 둔다.
+ */
+export function retargetPrefilledDescription(
+  description: string,
+  prefilled: string | null,
+  nextCategory2: string
+): { description: string; prefilled: string | null } {
+  if (prefilled === null) return { description, prefilled }
+  if (description !== prefilled) return { description, prefilled: null }
+  if (!nextCategory2) return { description, prefilled }
+  return { description: nextCategory2, prefilled: nextCategory2 }
+}
+
+/**
+ * 기존 거래(수정) 또는 복사 원본으로 초안을 만든다. 내역이 비어 있으면(내역이 필수가 되기 전 거래)
+ * 소분류 이름을 입력값으로 채운다. 처음 값(baseline)도 이 초안이라 열기만 해도 "바뀜"이 되지 않는다.
+ * 복사는 날짜를 바꿔 넘길 수 있다.
  * 금액을 읽을 수 없으면(복호화 실패, NaN) 금액 칸을 비워(0) 둔다. 검증에서 1원 이상이어야 하므로
  * 사용자가 금액을 새로 입력해야만 저장되고, 읽을 수 없는 값이 0으로 덮어써지지 않는다
  */
@@ -77,9 +103,14 @@ export function draftFromTransaction(tx: Transaction, dateOverride?: Date): Tran
     category2: tx.category2,
     paymentMethod1: tx.paymentMethod1 ?? '',
     paymentMethod2: tx.paymentMethod2 ?? '',
-    description: tx.description ?? '',
+    description: hasEmptyDescription(tx) ? tx.category2 : (tx.description ?? ''),
     memo: tx.memo ?? '',
   }
+}
+
+/** PC "저장 후 계속 입력"의 다음 초안. 날짜·카테고리·결제수단만 남기고 금액·내역·메모를 비운다 */
+export function nextEntryDraft(draft: TransactionDraft): TransactionDraft {
+  return { ...draft, amount: 0, description: '', memo: '' }
 }
 
 /** 처음 값과 달라졌는지. 닫을 때 "작성 중인 내용을 버릴까요?"를 물을지 정한다 */
@@ -96,14 +127,16 @@ export interface TransactionDraftErrors {
   amount?: string
   category?: string
   date?: string
+  description?: string
 }
 
-/** 저장을 눌렀을 때 문구를 보일 항목. 내역·메모는 오류가 없다 */
+/** 저장을 눌렀을 때 문구를 보일 항목. 메모는 오류가 없다 */
 export function validateDraft(draft: TransactionDraft): TransactionDraftErrors {
   const errors: TransactionDraftErrors = {}
   if (!(draft.amount >= 1)) errors.amount = '금액을 입력해 주세요'
   if (!draft.category1 || !draft.category2) errors.category = '카테고리를 선택해 주세요'
   if (!fromDateKey(draft.date)) errors.date = '날짜를 확인해 주세요'
+  if (!draft.description.trim()) errors.description = '내역을 입력해 주세요'
   return errors
 }
 

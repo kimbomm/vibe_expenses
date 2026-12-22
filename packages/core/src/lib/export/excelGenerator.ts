@@ -10,7 +10,9 @@
 export async function generateExcel(
   data: Record<string, unknown>[],
   headers: string[],
-  sheetName: string
+  sheetName: string,
+  /** 천 단위 서식(#,##0)을 적용할 숫자 열 머리글 */
+  numberHeaders: string[] = []
 ): Promise<Blob> {
   const XLSX = await import('xlsx')
   // 헤더를 포함한 데이터 생성
@@ -24,6 +26,15 @@ export async function generateExcel(
 
   // 워크시트 생성
   const ws = XLSX.utils.json_to_sheet(worksheetData, { header: headers })
+
+  // 숫자 열은 천 단위 서식을 준다(값은 숫자 그대로라 엑셀에서 합계가 된다)
+  headers.forEach((header, col) => {
+    if (!numberHeaders.includes(header)) return
+    for (let row = 1; row <= worksheetData.length; row++) {
+      const cell = ws[XLSX.utils.encode_cell({ r: row, c: col })]
+      if (cell && cell.t === 'n') cell.z = '#,##0'
+    }
+  })
 
   // 워크북 생성
   const wb = XLSX.utils.book_new()

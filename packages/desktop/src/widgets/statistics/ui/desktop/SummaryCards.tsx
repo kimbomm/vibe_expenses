@@ -47,7 +47,7 @@ export function SummaryCards({ data }: SummaryCardsProps) {
         {data && totals ? (
           <>
             <div className={cn(AMOUNT, 'text-income')}>
-              {totals.income > 0 ? formatWon(totals.income, '+') : formatWon(0)}
+              {totals.income > 0 ? formatWon(totals.income) : formatWon(0)}
             </div>
             <div className={SUB}>{compareText(totals.income, prev?.income, incomplete)}</div>
           </>
@@ -61,7 +61,7 @@ export function SummaryCards({ data }: SummaryCardsProps) {
         {data && totals ? (
           <>
             <div className={AMOUNT}>
-              {totals.expense > 0 ? formatWon(totals.expense, '−') : formatWon(0)}
+              {totals.expense > 0 ? formatWon(totals.expense) : formatWon(0)}
             </div>
             <div className={SUB}>{compareText(totals.expense, prev?.expense, incomplete)}</div>
           </>

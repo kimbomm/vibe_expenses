@@ -44,7 +44,8 @@ export const ROUTE_META: Record<ProtectedRouteKey, Omit<ShellHandle, 'routeKey'>
   },
   statistics: { kind: 'tab', title: '통계', tab: 'statistics', require: 'view' },
   settings: { kind: 'stack', title: '설정' },
-  categories: { kind: 'stack', title: '카테고리', require: 'view' },
+  // 앱 바는 화면이 가진다(오른쪽 `+`가 같은 바에 있어 바가 두 겹이 되지 않는다)
+  categories: { kind: 'stack', title: '카테고리', require: 'view', customBar: true },
   // 앱 바 오른쪽 + (멤버 초대)가 있어 화면이 자기 앱 바를 그린다
   members: { kind: 'stack', title: '멤버', require: 'view', customBar: true },
   invitations: { kind: 'stack', title: '받은 초대' },

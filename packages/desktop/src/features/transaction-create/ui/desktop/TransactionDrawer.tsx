@@ -29,7 +29,7 @@ const TEXTAREA =
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} role="alert" className="mt-1 text-caption font-medium text-expense">
+    <p id={id} role="alert" className="mt-1 text-body-d font-medium text-expense">
       {message}
     </p>
   ) : null
@@ -54,6 +54,7 @@ export default function TransactionDrawer({ request, onClose }: TransactionDrawe
   const dateRef = useRef<HTMLInputElement>(null)
   const category1Ref = useRef<HTMLSelectElement>(null)
   const category2Ref = useRef<HTMLSelectElement>(null)
+  const descriptionRef = useRef<HTMLInputElement>(null)
   const [discard, setDiscard] = useState<{ after?: () => void } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const busy = form.saving || form.deleting
@@ -79,7 +80,7 @@ export default function TransactionDrawer({ request, onClose }: TransactionDrawe
     else if (found.date) dateRef.current?.focus()
     else if (found.category) {
       ;(draft.category1 ? category2Ref : category1Ref).current?.focus()
-    }
+    } else if (found.description) descriptionRef.current?.focus()
   }
 
   const save = async (keepOpen: boolean) => {
@@ -436,16 +437,37 @@ export default function TransactionDrawer({ request, onClose }: TransactionDrawe
 
           <div>
             <Label htmlFor={id('description')} className={FIELD_LABEL}>
-              내역 (선택)
+              내역
             </Label>
             <Input
               id={id('description')}
+              ref={descriptionRef}
               value={draft.description}
-              onChange={(event) => form.update({ description: event.target.value })}
-              placeholder="비우면 소분류명으로 표시돼요"
+              onChange={(event) => {
+                form.update({ description: event.target.value })
+                form.clearError('description')
+              }}
+              onFocus={(event) => {
+                if (form.descriptionHint) event.currentTarget.select()
+              }}
+              placeholder={isExpense ? '예: 점심 김치찌개' : '예: 12월 월급'}
               autoComplete="off"
+              aria-invalid={!!errors.description}
+              aria-describedby={
+                errors.description
+                  ? id('description-error')
+                  : form.descriptionHint
+                    ? id('description-hint')
+                    : undefined
+              }
               className="mt-1.5"
             />
+            <FieldError id={id('description-error')} message={errors.description} />
+            {!errors.description && form.descriptionHint ? (
+              <p id={id('description-hint')} className="mt-1 text-caption text-muted-foreground">
+                {form.descriptionHint}
+              </p>
+            ) : null}
           </div>
 
           <div>
