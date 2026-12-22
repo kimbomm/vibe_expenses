@@ -116,7 +116,7 @@ AppBar(root/stack), SegmentedControl, Calendar, TransactionRow(state default/swi
 | 호버 | 없음 | 칸에 올리면 전체 금액 툴팁 |
 
 - 금액 3층 규칙(전체 숫자, 요약 숫자, 칸 숫자)과 합계 부호 규칙은 [design-system](../design-system.md) "금액 표기"를 따른다.
-- 구현은 `feat/pre-deploy-polish`에서 진행 중이다. 실화면(iPhone Safari)에서 `−1,235만`·`+9,999만`이 옆 칸에 닿지 않는지 확인이 필요하다.
+- 2026-12-22 develop에 머지됐다(`e307166`). 실화면(iPhone Safari)에서 `−1,235만`·`+9,999만`이 옆 칸에 닿지 않는지 확인이 필요하다.
 - 나중에: 모바일 날짜 상세를 바텀시트로 바꾸기(N6), PC 달력 아래 빈 공간과 "주 합계" 열(N8)은 이번 범위가 아니다.
 - 백로그와 PROJECT_PLAN의 "항목 밀기와 날짜 넘기기 스와이프 충돌"은 이 결정으로 해소된다(날짜 스와이프 폐기).
 

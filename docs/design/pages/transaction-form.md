@@ -62,7 +62,7 @@ BottomSheet(input), SegmentedControl, AmountKeypad, CategoryPicker(보강), 칩(
 ## 구현 주의
 
 - `description`이 필수가 되어(2026-12-22) 입력 검증, 가져오기(빈 내역은 소분류명으로 채움), 수정·복사 시트의 미리 채움(`draftFromTransaction`)에 영향이 있다. 기존 빈 내역 거래는 목록·검색·통계 Top 5에서 계속 소분류명으로 보인다. 수정만 해도 채운 값이 암호화돼 새로 저장된다(firebase-security 확인).
-- 내역 필수 구현은 브랜치 `feat/pre-deploy-polish`에서 진행 중이다(develop 머지 전).
+- 내역 필수는 2026-12-22 develop에 머지됐다(`e307166`).
 - "최근 쓴 카테고리·결제수단"은 기기에 저장한다(`localStorage` 등). 복호화된 내역을 저장·전송하지 않는다. 카테고리 이름은 암호화 대상이 아니다.
 - 현재 폼은 대분류가 바뀔 때 소분류를 비우는 로직이 있다. 피커 통합 후에도 같은 규칙.
 - `window.location` 이동 없이 시트로 입력 후 같은 화면에 머문다. 저장 후 날짜 상세로 이동하는 기존 동작은 내역 탭에서만.

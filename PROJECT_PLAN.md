@@ -162,7 +162,7 @@ app -> pages -> widgets -> features -> entities -> shared
 
 ### 3. 구조·품질
 
-- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~11 develop 머지, PR-12 정리 develop 머지, 검색 거래 수정·삭제 결함 수정. 남은 것은 `feat/pre-deploy-polish` 구현·머지와 운영 배포 전 미리보기 확인)
+- 모노레포 전환: 0~2단계 완료(develop). 3단계 재설계는 `docs/specs/stage3-redesign.md`를 따라 진행 중(PR-1~11 develop 머지, PR-12 정리 develop 머지, 검색 거래 수정·삭제 결함 수정. 배포 전 다듬기 `feat/pre-deploy-polish` develop 머지 `e307166`. 남은 것은 운영 배포 전 미리보기 확인)
 - e2e 테스트, 핵심 사용자 플로우, UI 컴포넌트 테스트
 - 미사용 의존성(`@tanstack/react-query`) 정리 또는 도입 결정
 - `scripts/migragtion` 폴더명 오타 정정과 lint 오류 약 25건 정리 (현재 `scripts/`는 lint 대상에서 제외). 폴더명을 바꾸면 README 4절의 경로도 함께 고친다
@@ -173,7 +173,7 @@ app -> pages -> widgets -> features -> entities -> shared
 - 3단계에서 남은 것: PR-12 정리와 C2의 qa 리뷰 결과 반영, 커밋·develop 머지(CEO 요청 시). PR-12는 옛 훅·컴포넌트 삭제, 옛 경로 9개를 core `LEGACY_ROUTE_PATHS`로 분리(`ROUTE_PATHS`에는 실제 화면만), mobile → ui-desktop 의존 제거를 구현했다
 - 4단계로 미룬 것(CEO 결정 2026-12-20): 셸별 CSS 분리 재검토(거친 추정 PC 전용 약 14.6 kB raw·gzip 2.5~3 kB, 모바일 전용 약 7.0 kB raw·gzip 1.3 kB, gzip 3 kB 경계라 보류), 미사용 작은 export 12개 정리, 옛 주소 표(`LEGACY_ROUTE_PATHS`) 삭제
 - 확인 필요: 390px·1280px 실화면, 모바일 옛 URL ledgerId 수정 실화면, C2 읽기 수 실측
-- 3단계 완료 후 운영 배포 전: qa 에뮬레이터 점검은 2026-12-22 끝났고(`docs/qa/2026-12-22-stage3-emulator.md`), 그 결과로 브랜치 `feat/pre-deploy-polish`에서 구현 중이다(develop 미머지). 내용: 거래 내역(설명) 필수(디자인 결정 4 변경, CEO 2026-12-22), 가져오기에서 빈 내역은 소분류명으로 채움, 이모지 아바타 깨짐(원인 `slice(0, 1)`) 수정, 자산 내보내기 실패 수정, 내보낸 파일 다시 가져오기 수정, 조사 처리, 달력 금액 표기·합계 부호·통계 숫자 규칙 통일(`docs/design/reviews/2026-12-22-pre-deploy-review.md`). 이후 CEO가 iPhone Safari로 미리보기 확인(`docs/runbooks/2026-12-stage3-preview-check.md`), 읽기 수 비교
+- 3단계 완료 후 운영 배포 전: qa 에뮬레이터 점검은 2026-12-22 끝났고(`docs/qa/2026-12-22-stage3-emulator.md`), 그 결과로 브랜치 `feat/pre-deploy-polish`에서 고쳐 qa 재점검 후 2026-12-22 develop에 머지했다(`e307166`). 내용: 거래 내역(설명) 필수(디자인 결정 4 변경, CEO 2026-12-22), 가져오기에서 빈 내역은 소분류명으로 채움, 이모지 아바타 깨짐(원인 `slice(0, 1)`) 수정, 자산 내보내기 실패 수정, 내보낸 파일 다시 가져오기 수정, 조사 처리, 달력 금액 표기·합계 부호·통계 숫자 규칙 통일(`docs/design/reviews/2026-12-22-pre-deploy-review.md`). 이후 CEO가 iPhone Safari로 미리보기 확인(`docs/runbooks/2026-12-stage3-preview-check.md`), 읽기 수 비교
 - 나중에(배포 범위 밖): N6 모바일 날짜 상세 바텀시트, N8 PC 달력 아래 빈 공간, PC 통계 y축 단위 통일, 퍼센트 `<1%`, 자산 아바타 종류 아이콘
 - 알림(예산·멤버 활동)은 설정에서 "준비 중" 상태. 분석·광고는 수집하지 않음(광고 네트워크 선택 후 재검토)
 

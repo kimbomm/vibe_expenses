@@ -2,10 +2,10 @@
 
 - 작성: COO, 2026-12-22
 - 실행: CEO (미리보기 배포·운영 배포 모두 CEO만)
-- 대상: develop `5aa655a` (3단계 PR-1~12, C2, 검색 거래 수정·삭제 수정, 거래 추가 평문 저장 방지) **+ 브랜치 `feat/pre-deploy-polish`**(내역 필수, 이모지, 자산 내보내기·다시 가져오기 수정, 디자인 다듬기). 이 브랜치는 2026-12-22 현재 구현 중이고 develop에 머지되기 전이다. 머지 뒤 develop HEAD로 미리보기를 배포한다(아래 1절 `HEAD가 5aa655a 이후인지`는 머지 커밋 이후인지로 읽는다)
+- 대상: develop `e307166` 이후 (3단계 PR-1~12, C2, 검색 거래 수정·삭제 수정, 거래 추가 평문 저장 방지, 배포 전 다듬기 `feat/pre-deploy-polish`: 내역 필수, 이모지, 자산 내보내기·다시 가져오기 수정, 디자인 다듬기)
 - 관련: `docs/specs/stage3-redesign.md` 8절 결정 1(3단계 전체 완료 후 한 번 배포), 9절 진행 기록, qa 점검 `docs/qa/2026-12-22-stage3-emulator.md`, designer 점검 `docs/design/reviews/2026-12-22-pre-deploy-review.md`
 
-코드 리뷰와 자동 테스트(단위 404건, 규칙 102건)는 통과했다. 이 문서는 **로그인이 필요해 실제 화면에서 확인하지 못한 것**만 모았다.
+코드 리뷰와 자동 테스트(단위 485건, 규칙 102건)는 통과했고, qa가 에뮬레이터 실화면으로 두 번 점검했다(`docs/qa/2026-12-22-stage3-emulator.md`, `docs/qa/2026-12-22-pre-deploy-recheck.md`). 재점검에서 `[qa 실패→수정 중]` 항목은 모두 고쳐졌다. 이 문서는 **로그인이 필요해 실제 화면에서 확인하지 못한 것**만 모았다.
 
 ### qa 에뮬레이터 점검 결과 (2026-12-22, develop `00834ff`, 에뮬레이터·Chrome)
 
@@ -21,7 +21,7 @@
 
 ```bash
 git checkout develop && git pull
-git status                      # 변경 없음, HEAD가 5aa655a 이후인지
+git status                      # 변경 없음, HEAD가 e307166 이후인지
 pnpm install --frozen-lockfile
 pnpm build:check && pnpm lint && pnpm test && pnpm test:rules
 pnpm deploy:preview             # 빌드 + 번들 검사 + 미리보기 채널(preview) 배포

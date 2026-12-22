@@ -53,7 +53,7 @@
 - [x] 월별 서브컬렉션 저장(`ledgers/{id}/transactions/{YYYY-MM}/items`)
 - [x] 날짜 변경 시 월 이동은 `writeBatch` 한 번으로 처리하고 새 `transactionId`를 반환 (C-2, `transactionApi.ts`)
 - [x] 수정 시 `id`·`ledgerId`·`createdAt`·`createdBy`는 쓰지 않는다 (`NON_WRITABLE_FIELDS`)
-- [x] 내역(설명)은 선택 항목 (C-2, develop 현재 코드). **2026-12-22 CEO가 필수로 변경**, 구현은 브랜치 `feat/pre-deploy-polish`에서 진행 중이다(develop 머지 전, 11-2 참고). 기존 빈 내역 거래는 목록·검색·통계에서 소분류명으로 보인다
+- [x] 내역(설명)은 선택 항목 (C-2, develop 현재 코드). **2026-12-22 CEO가 필수로 변경**, 2026-12-22 develop 머지(`e307166`, 11-2 참고). 기존 빈 내역 거래는 목록·검색·통계에서 소분류명으로 보인다
 - [x] editor는 다른 멤버의 거래도 수정·삭제 가능 (규칙과 일치, `e0aebe0`)
 - [x] 복사하면 날짜를 오늘로 채움
 - [x] 검색: 기본 최근 3개월, 직접 선택 상한 24개월. 월 조회 캐시를 홈·내역·검색이 공유(빈 달 포함). 거래 쓰기 성공 시 검색 월 캐시를 core에서 자동 무효화
@@ -197,7 +197,7 @@
   - 다른 멤버의 변경은 검색 캐시 5분 만료나 [다시 시도] 때 보인다(5분 정책 유지, 8절 PR-12 결정 7)
   - 미확인: 읽기 수 실측(구조로 추정), 검색 결과에서 연 거래의 수정·삭제 실패는 `c61029b`에서 수정(실화면 미확인)
 
-### 11-2. 운영 배포 전 다듬기 (2026-12-22, 브랜치 `feat/pre-deploy-polish`, 구현 중, develop 미머지)
+### 11-2. 운영 배포 전 다듬기 (2026-12-22, `feat/pre-deploy-polish`, develop 머지 `e307166`)
 
 근거: qa 에뮬레이터 점검 `docs/qa/2026-12-22-stage3-emulator.md`, designer 점검 `docs/design/reviews/2026-12-22-pre-deploy-review.md`. 아래는 CEO 결정과 계획이고, 코드는 develop 머지 뒤 이 문서에서 다시 확인해 고친다.
 
@@ -247,6 +247,6 @@
 
 1. PR-12 정리와 C2의 qa 리뷰 결과 반영 후 커밋·develop 머지(CEO 요청 시). 머지 뒤 이 문서와 `stage3-redesign.md` 9절에 머지 커밋을 기록
 2. D5 삭제 정책 결정(CEO): 가계부·계정 삭제 방식. 결정되면 PR-8·9에 연결
-3. 3단계 완료 후 운영 배포 전: qa 에뮬레이터 점검은 2026-12-22 끝남(11-2). `feat/pre-deploy-polish` 구현·qa 재확인·develop 머지 후 CEO가 iPhone으로 미리보기 확인(체크리스트 `docs/runbooks/2026-12-stage3-preview-check.md`), 읽기 수 비교
+3. 3단계 완료 후 운영 배포 전: qa 에뮬레이터 점검은 2026-12-22 끝남(11-2). `feat/pre-deploy-polish`는 qa 재점검(`docs/qa/2026-12-22-pre-deploy-recheck.md`) 후 develop 머지(`e307166`). 남은 것은 CEO가 iPhone으로 미리보기 확인(체크리스트 `docs/runbooks/2026-12-stage3-preview-check.md`), 읽기 수 비교
 4. 데이터: 자산 생성 이력 설명 암호문 정리, import 검증 정책 분리
 5. ADR 0003 결정, 링크 초대·멤버 탈퇴 여부 결정
