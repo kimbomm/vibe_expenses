@@ -17,6 +17,7 @@ import {
 import {
   fetchMonthForExport,
   formatTransactionForExport,
+  TRANSACTION_NUMBER_HEADERS,
   getAllStartKey,
   getExportHeaders,
 } from '../../../lib/export/transactionExporter'
@@ -145,7 +146,7 @@ export function useTransactionExport(ledgerId: string): UseTransactionExport {
       const rows = all.map((t) => formatTransactionForExport(t, false))
       // xlsx는 파일을 만들 때만 내려받는다
       const { generateExcel } = await import('../../../lib/export/excelGenerator')
-      const blob = await generateExcel(rows, headers, '거래내역')
+      const blob = await generateExcel(rows, headers, '거래내역', TRANSACTION_NUMBER_HEADERS)
       if (runId !== runIdRef.current) return
       const filename = buildExportFilename(period.kind, startKey, endKey, new Date())
       downloadExcel(blob, filename)

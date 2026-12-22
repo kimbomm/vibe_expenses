@@ -8,6 +8,7 @@ import { Select } from '@vibe/ui-desktop/select'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useCategories } from '@vibe/core/hooks/useCategories'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
+import { josa } from '@vibe/core/lib/utils/josa'
 import type { Transaction } from '@vibe/core/types'
 import { formatWon } from '../../shared/formatWon'
 import { WIDE_QUERY, useMediaQuery } from '../../shared/useMediaQuery'
@@ -126,7 +127,9 @@ function SearchContent({ ledgerId, name }: { ledgerId: string; name: string }) {
     body = (
       <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
         <p className="text-body-m font-medium">
-          {query.trim() ? `'${query.trim()}'와 맞는 거래가 없어요` : '조건에 맞는 거래가 없어요'}
+          {query.trim()
+            ? `'${query.trim()}'${josa(query, '와/과')} 맞는 거래가 없어요`
+            : '조건에 맞는 거래가 없어요'}
         </p>
         <p className="text-label text-muted-foreground">기간을 늘리거나 필터를 지워 보세요.</p>
         <Button variant="outline" onClick={clearAll}>

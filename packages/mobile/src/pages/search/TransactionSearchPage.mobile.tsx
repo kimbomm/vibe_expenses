@@ -12,6 +12,7 @@ import { TextField } from '@vibe/ui-mobile/TextField'
 import { useLedgerStore } from '@vibe/core/entities/ledger/model/store'
 import { useTransactionSearch } from '@vibe/core/features/transaction-search/model/useTransactionSearch'
 import { useLedgerMemberName } from '@vibe/core/hooks/useLedgerMemberName'
+import { josa } from '@vibe/core/lib/utils/josa'
 import type { Transaction } from '@vibe/core/types'
 import { FilterSheet } from '../../features/transaction-search/ui/mobile/FilterSheet'
 import { useTransactionDetail } from '../../features/transaction-detail/model/useTransactionDetail'
@@ -180,7 +181,7 @@ function SearchScreen({ ledgerId }: { ledgerId: string }) {
             icon={<Search className="h-8 w-8" aria-hidden="true" />}
             title={
               filter.query.trim()
-                ? `'${filter.query.trim()}'와 맞는 거래가 없어요`
+                ? `'${filter.query.trim()}'${josa(filter.query, '와/과')} 맞는 거래가 없어요`
                 : '맞는 거래가 없어요'
             }
             description="기간을 늘리거나 필터를 지워 보세요."

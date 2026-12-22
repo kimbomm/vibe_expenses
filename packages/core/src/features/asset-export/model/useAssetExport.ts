@@ -7,6 +7,7 @@ import {
   type ExportStep,
 } from '../../../lib/export/exportFlow'
 import {
+  ASSET_NUMBER_HEADERS,
   formatAssetForExport,
   generateAssetExportFilename,
   getAssetExportHeaders,
@@ -79,7 +80,12 @@ export function useAssetExport(ledgerId: string): UseAssetExport {
         const rows = exportable.map((asset) => formatAssetForExport(asset))
         // xlsx는 파일을 만들 때만 내려받는다
         const { generateExcel } = await import('../../../lib/export/excelGenerator')
-        const blob = await generateExcel(rows, getAssetExportHeaders(), '자산현황')
+        const blob = await generateExcel(
+          rows,
+          getAssetExportHeaders(),
+          '자산현황',
+          ASSET_NUMBER_HEADERS
+        )
         if (runId !== runIdRef.current) return
         const filename = generateAssetExportFilename()
         downloadExcel(blob, filename)
