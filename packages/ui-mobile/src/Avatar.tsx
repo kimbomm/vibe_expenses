@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@vibe/core/lib/utils'
+import { initialOf } from '@vibe/core/lib/utils/firstGrapheme'
 
 interface AvatarProps {
   name?: string | null
@@ -10,7 +11,7 @@ interface AvatarProps {
 /** 프로필 이미지, 없거나 못 불러오면 이름 첫 글자 */
 export function Avatar({ name, photoURL, className }: AvatarProps) {
   const [failed, setFailed] = useState(false)
-  const initial = (name?.trim() || '?').slice(0, 1).toUpperCase()
+  const initial = initialOf(name)
 
   return (
     <span

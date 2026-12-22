@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { format, isSameDay } from 'date-fns'
 import { CalendarDays } from 'lucide-react'
@@ -58,7 +58,7 @@ interface TransactionFormSheetProps {
 
 /**
  * 거래 입력·수정 바텀시트. 금액 → 카테고리 → 저장 3단계가 기본이고
- * 날짜(오늘)·결제수단(마지막 사용값)은 미리 채워져 있으며 내역·메모는 선택이다.
+ * 날짜(오늘)·결제수단(마지막 사용값)은 미리 채워져 있고 내역은 필수, 메모는 선택이다.
  * 저장은 기존 store(암호화 포함)로만 하고, 실패하면 시트를 닫지 않고 입력값을 유지한다.
  */
 export function TransactionFormSheet({ request, onClose }: TransactionFormSheetProps) {
@@ -109,6 +109,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const descriptionRef = useRef<HTMLInputElement>(null)
 
   const expenseMap = ledgerCategories?.expense ?? EMPTY_MAP
   const incomeMap = ledgerCategories?.income ?? EMPTY_MAP
@@ -180,7 +181,14 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
 
   const handleSubmit = async () => {
     setSubmitted(true)
-    if (hasDraftErrors(validateDraft(current))) return
+    const found = validateDraft(current)
+    if (hasDraftErrors(found)) {
+      // 내역만 비었다면 키패드를 접고 그 칸으로 이동해 바로 쓸 수 있게 한다
+      if (found.description && !found.amount && !found.category && !found.date) {
+        descriptionRef.current?.focus()
+      }
+      return
+    }
     if (!user) return
     setSaving(true)
     setSaveError(null)
@@ -403,16 +411,12 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
 
         <TextField
           label="내역"
-          optional
+          ref={descriptionRef}
           value={current.description}
           onChange={(event) => update({ description: event.target.value })}
           onFocus={() => setKeypadOpen(false)}
           placeholder="예: 점심"
-          hint={
-            current.category2
-              ? `비우면 소분류 이름(${current.category2})이 제목으로 보여요`
-              : '비우면 소분류 이름이 제목으로 보여요'
-          }
+          error={errors.description}
           autoComplete="off"
           enterKeyHint="done"
         />

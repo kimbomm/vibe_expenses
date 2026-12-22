@@ -14,7 +14,7 @@ export interface TransactionDraft {
   category2: string
   paymentMethod1: string
   paymentMethod2: string
-  /** 선택 항목. 비우면 빈 문자열로 저장되고 화면에는 소분류 이름이 대신 보인다 */
+  /** 필수. 공백만 있으면 비어 있는 것으로 본다(내역이 빈 기존 거래는 화면에 소분류 이름이 보인다) */
   description: string
   memo: string
 }
@@ -96,14 +96,16 @@ export interface TransactionDraftErrors {
   amount?: string
   category?: string
   date?: string
+  description?: string
 }
 
-/** 저장을 눌렀을 때 문구를 보일 항목. 내역·메모는 오류가 없다 */
+/** 저장을 눌렀을 때 문구를 보일 항목. 메모는 오류가 없다 */
 export function validateDraft(draft: TransactionDraft): TransactionDraftErrors {
   const errors: TransactionDraftErrors = {}
   if (!(draft.amount >= 1)) errors.amount = '금액을 입력해 주세요'
   if (!draft.category1 || !draft.category2) errors.category = '카테고리를 선택해 주세요'
   if (!fromDateKey(draft.date)) errors.date = '날짜를 확인해 주세요'
+  if (!draft.description.trim()) errors.description = '내역을 입력해 주세요'
   return errors
 }
 

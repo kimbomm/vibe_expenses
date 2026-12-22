@@ -174,13 +174,15 @@ export function validateTransactionRow(
     }
   }
 
-  // 내역 (선택). 비어 있으면 빈 문자열로 저장한다. 숫자로 읽힌 셀은 문자열로 바꾼다
-  const description =
+  // 내역. 앱에서는 필수지만 가져오기는 오류로 막지 않고, 비어 있으면 소분류명으로 채운다.
+  // 숫자로 읽힌 셀은 문자열로 바꾼다
+  const rawDescription =
     typeof row.description === 'string'
       ? row.description.trim()
       : typeof row.description === 'number'
         ? String(row.description)
         : ''
+  const description = rawDescription || category2
 
   // 결제수단 검증 (지출일 때만, 마이그레이션 모드에서는 건너뛰기)
   let paymentMethod1: string | undefined

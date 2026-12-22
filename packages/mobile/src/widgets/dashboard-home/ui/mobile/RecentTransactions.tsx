@@ -6,6 +6,7 @@ import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
 import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import type { Transaction } from '@vibe/core/types'
 import { formatSignedWon } from '../../../../shared/formatWon'
+import { firstGrapheme } from '@vibe/core/lib/utils/firstGrapheme'
 
 /** 행 높이. 스켈레톤과 같아야 로딩 전후 높이가 변하지 않는다 */
 const ROW_HEIGHT = 64
@@ -74,7 +75,7 @@ export function RecentTransactions({
                         backgroundColor: `color-mix(in srgb, ${color.cssVar} 20%, transparent)`,
                       }}
                     >
-                      {tx.category1.slice(0, 1)}
+                      {firstGrapheme(tx.category1)}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-body-m font-medium">

@@ -93,11 +93,11 @@ describe('가져오기 검증: 내역은 선택', () => {
     ['열이 없음', undefined],
     ['빈 문자열', ''],
     ['공백만', '   '],
-  ])('내역 %s 이면 통과하고 빈 문자열', (_n, description) => {
+  ])('내역 %s 이면 통과하고 소분류명으로 채운다', (_n, description) => {
     const result = validateTransactionRow({ ...row, description }, 2, categories)
     expect(result.errors).toEqual([])
     expect(result.valid).toBe(true)
-    expect(result.transaction!.description).toBe('')
+    expect(result.transaction!.description).toBe('간식')
   })
 
   it('숫자로 읽힌 내역은 문자열로 바꾼다', () => {

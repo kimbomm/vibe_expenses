@@ -47,9 +47,34 @@ describe('날짜 키', () => {
 })
 
 describe('검증', () => {
-  it('금액과 카테고리 하나만 있으면 저장할 수 있다(내역은 선택)', () => {
-    const draft = { ...createEmptyDraft(), amount: 1000, category1: '식비', category2: '외식' }
+  it('금액·카테고리·내역이 있으면 저장할 수 있다(메모는 선택)', () => {
+    const draft = {
+      ...createEmptyDraft(),
+      amount: 1000,
+      category1: '식비',
+      category2: '외식',
+      description: '점심',
+    }
     expect(hasDraftErrors(validateDraft(draft))).toBe(false)
+  })
+
+  it.each(['', '   ', '\t\n'])('내역이 비었거나 공백뿐(%j)이면 저장을 거부한다', (description) => {
+    const draft = {
+      ...createEmptyDraft(),
+      amount: 1000,
+      category1: '식비',
+      category2: '외식',
+      description,
+    }
+    const errors = validateDraft(draft)
+    expect(errors.description).toBeTruthy()
+    expect(hasDraftErrors(errors)).toBe(true)
+  })
+
+  it('내역이 빈 기존 거래는 수정·복사 초안에서도 비어 있어 채워야 저장된다', () => {
+    const draft = draftFromTransaction({ ...tx, description: '' })
+    expect(draft.description).toBe('')
+    expect(validateDraft(draft).description).toBeTruthy()
   })
 
   it('금액 0은 오류', () => {

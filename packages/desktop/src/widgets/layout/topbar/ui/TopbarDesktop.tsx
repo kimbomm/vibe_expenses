@@ -12,6 +12,7 @@ import {
   TOPBAR_SEARCH_INPUT_ID,
   useSearchQueryStore,
 } from '../../../../features/transaction-search/model/searchQueryStore'
+import { initialOf } from '@vibe/core/lib/utils/firstGrapheme'
 
 interface TopbarDesktopProps {
   ledgerId: string | null
@@ -26,7 +27,7 @@ function Avatar({ name, photoURL }: { name: string; photoURL?: string | null }) 
       aria-hidden="true"
       className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground"
     >
-      {name[0]?.toUpperCase() || 'U'}
+      {initialOf(name, 'U')}
     </span>
   )
 }

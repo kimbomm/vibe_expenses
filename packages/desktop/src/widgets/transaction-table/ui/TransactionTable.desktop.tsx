@@ -7,6 +7,7 @@ import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import type { Transaction } from '@vibe/core/types'
 import { splitByQuery } from '@vibe/core/features/transaction-search/lib/filterTransactions'
 import { formatWon } from '../../../shared/formatWon'
+import { firstGrapheme } from '@vibe/core/lib/utils/firstGrapheme'
 
 /** 검색어와 맞는 글자를 강조한다. 텍스트 조각으로만 그려 `<b>` 같은 입력이 HTML로 해석되지 않는다 */
 function Highlighted({ text, query }: { text: string; query?: string }) {
@@ -59,7 +60,7 @@ function Avatar({ name }: { name: string }) {
       aria-hidden="true"
       className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-caption font-medium text-primary-ink"
     >
-      {name.charAt(0)}
+      {firstGrapheme(name)}
     </span>
   )
 }

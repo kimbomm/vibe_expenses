@@ -3,6 +3,7 @@ import { getTransactionTitle } from '@vibe/core/lib/utils/transactionDraft'
 import { splitByQuery } from '@vibe/core/features/transaction-search/lib/filterTransactions'
 import type { Transaction } from '@vibe/core/types'
 import { formatSignedWon } from '../../../../shared/formatWon'
+import { firstGrapheme } from '@vibe/core/lib/utils/firstGrapheme'
 
 /** 행 높이. 스켈레톤·스와이프 버튼 높이와 같아야 한다 */
 export const TRANSACTION_ROW_HEIGHT = 64
@@ -31,7 +32,7 @@ export function TransactionRow({ transaction: tx, meta, highlight, onOpen }: Tra
         className="grid h-10 w-10 flex-none place-items-center rounded-full text-body-d font-bold"
         style={{ backgroundColor: `color-mix(in srgb, ${color.cssVar} 20%, transparent)` }}
       >
-        {tx.category1.slice(0, 1)}
+        {firstGrapheme(tx.category1)}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-body-m font-medium">

@@ -75,7 +75,9 @@
 /* Tailwind v4 토큰: 유틸리티 이름(bg-primary, rounded-lg, font-sans ...)을 위 CSS 변수에 연결한다.
    inline: 유틸리티가 변수를 직접 참조해야 .dark 전환이 반영된다 */
 @theme inline {
-  --font-sans: 'Noto Sans KR', sans-serif;
+  --font-sans:
+    'Noto Sans KR', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));

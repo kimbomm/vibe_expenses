@@ -3,6 +3,7 @@ import { assetDisplayName } from '@vibe/core/entities/asset/lib/assetHistory'
 import { getCategoryColor } from '@vibe/core/lib/utils/categoryColor'
 import type { Asset } from '@vibe/core/types'
 import { formatWon } from '../../../../shared/formatWon'
+import { firstGrapheme } from '@vibe/core/lib/utils/firstGrapheme'
 
 /** 행 높이. 스켈레톤·스와이프 버튼 높이와 같아야 한다(버튼 64×56 = 44px 이상) */
 export const ASSET_ROW_HEIGHT = 56
@@ -40,7 +41,7 @@ export function AssetRow({ asset, isLiability, onOpen }: AssetRowProps) {
         className="grid h-10 w-10 flex-none place-items-center rounded-full text-body-d font-bold"
         style={{ backgroundColor: `color-mix(in srgb, ${color.cssVar} 20%, transparent)` }}
       >
-        {asset.category1.slice(0, 1)}
+        {firstGrapheme(asset.category1)}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-body-m font-medium">{name}</span>
