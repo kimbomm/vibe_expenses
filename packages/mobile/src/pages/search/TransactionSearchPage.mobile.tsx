@@ -198,11 +198,11 @@ function SearchScreen({ ledgerId }: { ledgerId: string }) {
                 {ledger?.name ?? ''} · 결과 {totals.count}건
               </span>
               <span className="tabular-nums">
-                {totals.expense > 0 ? `지출 −${formatWon(totals.expense)}` : ''}
-                {totals.income > 0 && totals.expense > 0 ? ' · ' : ''}
                 {totals.income > 0 ? (
-                  <span className="text-income">수입 +{formatWon(totals.income)}</span>
+                  <span className="text-income">수입 {formatWon(totals.income)}</span>
                 ) : null}
+                {totals.income > 0 && totals.expense > 0 ? ' · ' : ''}
+                {totals.expense > 0 ? `지출 ${formatWon(totals.expense)}` : ''}
               </span>
             </div>
             <div className="px-4">

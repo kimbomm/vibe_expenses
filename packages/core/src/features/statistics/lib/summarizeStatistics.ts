@@ -276,6 +276,8 @@ export interface Comparison {
   /** 증감률(절댓값, 0~). 소수 첫째 자리에서 반올림한 정수 퍼센트 */
   percent: number
   direction: 'up' | 'down' | 'same'
+  /** 현재 / 비교 대상. 2배 이상 늘었을 때 "전월의 N배"로 말하는 데 쓴다 */
+  ratio: number
   /** 비교하는 두 달 중 하나라도 읽을 수 없는 금액이 빠져 있어 퍼센트가 불완전하다 */
   incomplete: boolean
 }
@@ -290,17 +292,35 @@ export function compare(
   if (!isReadableAmount(current)) return null
   const percent = Math.round((Math.abs(current - previous) / previous) * 100)
   const direction = percent === 0 ? 'same' : current > previous ? 'up' : 'down'
-  return { previous, percent, direction, incomplete }
+  return { previous, percent, direction, ratio: current / previous, incomplete }
 }
 
-/** "전월보다 12% 적어요". 지출 기준 문구 */
+/**
+ * 전월 대비 문장. 증가는 100% 미만이면 "전월보다 42% 많아요", 2배 이상이면 "전월의 2.5배예요"
+ * (10배 미만 소수 1자리, 100배 미만 정수, 그 이상 "전월의 100배가 넘어요"). 감소는 99%까지만 쓴다
+ */
 export function describeExpenseComparison(comparison: Comparison | null): string | null {
   if (!comparison) return null
-  const base =
-    comparison.direction === 'same'
-      ? '전월과 비슷해요'
-      : `전월보다 ${comparison.percent}% ${comparison.direction === 'up' ? '많아요' : '적어요'}`
+  const base = describeChange(comparison)
   return comparison.incomplete ? `${base} · 일부 금액 제외` : base
+}
+
+function describeChange({ direction, percent, ratio }: Comparison): string {
+  if (direction === 'same') return '전월과 비슷해요'
+  if (direction === 'down') {
+    // 거래가 남아 있는데 반올림으로 100%가 되지는 않게 한다(0원이면 정말 100% 줄었다)
+    const shown = ratio > 0 ? Math.min(percent, 99) : percent
+    return `전월보다 ${shown}% 적어요`
+  }
+  if (percent < 100) return `전월보다 ${percent}% 많아요`
+  return `전월의 ${describeTimes(ratio)}`
+}
+
+function describeTimes(ratio: number): string {
+  if (ratio >= 100) return '100배가 넘어요'
+  const shown = ratio < 10 ? Math.round(ratio * 10) / 10 : Math.round(ratio)
+  if (shown >= 100) return '100배가 넘어요'
+  return `${shown}배예요`
 }
 
 export interface StatisticsData {

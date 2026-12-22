@@ -10,7 +10,6 @@ import { ErrorState } from '@vibe/ui-mobile/ErrorState'
 import { IconButton } from '@vibe/ui-mobile/IconButton'
 import { ListSkeleton } from '@vibe/ui-mobile/ListSkeleton'
 import { SegmentedControl } from '@vibe/ui-mobile/SegmentedControl'
-import { ViewerBanner } from '@vibe/ui-mobile/ViewerBanner'
 import { showToast } from '@vibe/ui-mobile/showToast'
 import { ROUTES } from '@vibe/core/config/routes'
 import { useCategoryManage } from '@vibe/core/features/category-manage/model/useCategoryManage'
@@ -176,7 +175,7 @@ function CategoriesScreen({ ledgerId }: { ledgerId: string }) {
     <div className="-mx-4 -my-6 flex flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
       <AppBar
         variant="stack"
-        title="카테고리 관리"
+        title="카테고리"
         onBack={goBack}
         actions={
           canEdit ? (
@@ -190,7 +189,6 @@ function CategoriesScreen({ ledgerId }: { ledgerId: string }) {
           ) : undefined
         }
       />
-      {!canEdit ? <ViewerBanner /> : null}
 
       <div className="px-4 py-3">
         <SegmentedControl

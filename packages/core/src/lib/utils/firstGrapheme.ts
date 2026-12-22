@@ -24,3 +24,22 @@ export function firstGrapheme(value: string | null | undefined): string {
 export function initialOf(value: string | null | undefined, fallback = '?'): string {
   return firstGrapheme(value?.trim()).toUpperCase() || fallback
 }
+
+const LEADING_EMOJI = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}{2})/u
+
+/** 첫 글자가 이모지인지. 숫자·한글·영문은 아니다 */
+export function startsWithEmoji(value: string | null | undefined): boolean {
+  const first = firstGrapheme(value?.trim())
+  return first !== '' && LEADING_EMOJI.test(first)
+}
+
+/**
+ * 이름 앞의 이모지(와 뒤따르는 공백)를 뗀다. 이모지가 원 아바타에 이미 보이는 행의 아랫줄에서
+ * 같은 이모지를 또 보이지 않으려는 용도. 떼고 나면 빈 문자열이 되면(이름이 이모지뿐) 원래 이름을 쓴다.
+ */
+export function stripLeadingEmoji(value: string): string {
+  const trimmed = value.trim()
+  if (!startsWithEmoji(trimmed)) return value
+  const rest = trimmed.slice(firstGrapheme(trimmed).length).trim()
+  return rest === '' ? value : rest
+}

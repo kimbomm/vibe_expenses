@@ -29,7 +29,7 @@ const TEXTAREA =
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
-    <p id={id} role="alert" className="mt-1 text-caption font-medium text-expense">
+    <p id={id} role="alert" className="mt-1 text-body-d font-medium text-expense">
       {message}
     </p>
   ) : null
@@ -447,13 +447,27 @@ export default function TransactionDrawer({ request, onClose }: TransactionDrawe
                 form.update({ description: event.target.value })
                 form.clearError('description')
               }}
-              placeholder="예: 점심"
+              onFocus={(event) => {
+                if (form.descriptionHint) event.currentTarget.select()
+              }}
+              placeholder={isExpense ? '예: 점심 김치찌개' : '예: 12월 월급'}
               autoComplete="off"
               aria-invalid={!!errors.description}
-              aria-describedby={errors.description ? id('description-error') : undefined}
+              aria-describedby={
+                errors.description
+                  ? id('description-error')
+                  : form.descriptionHint
+                    ? id('description-hint')
+                    : undefined
+              }
               className="mt-1.5"
             />
             <FieldError id={id('description-error')} message={errors.description} />
+            {!errors.description && form.descriptionHint ? (
+              <p id={id('description-hint')} className="mt-1 text-caption text-muted-foreground">
+                {form.descriptionHint}
+              </p>
+            ) : null}
           </div>
 
           <div>

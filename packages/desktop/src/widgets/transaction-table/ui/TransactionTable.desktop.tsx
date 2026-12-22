@@ -85,6 +85,8 @@ export function TransactionTable({
   highlight,
 }: TransactionTableProps) {
   const full = density === 'full'
+  // 좁은 표(compact)는 동작 열이 88px라 아이콘 버튼을 28px로 줄인다
+  const compactButton = full ? undefined : 'h-7 w-7'
   const bodyRef = useRef<HTMLTableSectionElement>(null)
 
   const moveFocus = (current: HTMLElement, step: 1 | -1) => {
@@ -122,11 +124,12 @@ export function TransactionTable({
         {showAuthor ? <col className="w-10" /> : null}
         {showDate ? <col className="w-16" /> : null}
         <col />
-        <col className={full ? 'w-44' : 'w-28'} />
+        {/* 카테고리는 `대분류 · 소분류`가 한 줄에 다 보이도록 compact에서도 176px */}
+        <col className="w-44" />
         {full ? <col className="w-32" /> : null}
         {full && showAuthor ? <col className="w-28" /> : null}
-        <col className={full ? 'w-32' : 'w-[120px]'} />
-        <col className={canEdit ? 'w-[116px]' : 'w-4'} />
+        <col className={full ? 'w-32' : 'w-[104px]'} />
+        <col className={canEdit ? (full ? 'w-[116px]' : 'w-[88px]') : 'w-4'} />
       </colgroup>
       <thead>
         <tr className="border-y bg-secondary/60">
@@ -225,6 +228,7 @@ export function TransactionTable({
                     <Button
                       variant="ghost"
                       size="icon"
+                      className={compactButton}
                       aria-label={`${title} 수정`}
                       title="수정 (E)"
                       onClick={() => onEdit(tx)}
@@ -234,6 +238,7 @@ export function TransactionTable({
                     <Button
                       variant="ghost"
                       size="icon"
+                      className={compactButton}
                       aria-label={`${title} 복사`}
                       title="복사 (D)"
                       onClick={() => onCopy(tx)}
@@ -245,7 +250,7 @@ export function TransactionTable({
                       size="icon"
                       aria-label={`${title} 삭제`}
                       title="삭제 (⌫)"
-                      className="text-expense hover:text-expense"
+                      className={cn('text-expense hover:text-expense', compactButton)}
                       onClick={() => onDelete(tx)}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />

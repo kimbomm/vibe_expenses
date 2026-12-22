@@ -10,7 +10,7 @@ import {
 } from '@vibe/core/features/statistics/lib/chartColors'
 import { SegmentedControl } from '@vibe/ui-desktop/segmented-control'
 import { formatWon } from '../../../../shared/formatWon'
-import { compactWon } from '../../../../shared/compactWon'
+import { compactWon } from '@vibe/core/lib/utils/compactWon'
 import { chartBg, chartVar } from '../../lib/chartColors'
 import { CardMessage, SkeletonBar, StatsCard } from './StatsCard'
 

@@ -7,6 +7,8 @@ import {
   encodeRecentCategory,
   fromDateKey,
   getTransactionTitle,
+  hasEmptyDescription,
+  nextEntryDraft,
   hasDraftErrors,
   isDraftDirty,
   toDateKey,
@@ -71,10 +73,40 @@ describe('검증', () => {
     expect(hasDraftErrors(errors)).toBe(true)
   })
 
-  it('내역이 빈 기존 거래는 수정·복사 초안에서도 비어 있어 채워야 저장된다', () => {
-    const draft = draftFromTransaction({ ...tx, description: '' })
-    expect(draft.description).toBe('')
-    expect(validateDraft(draft).description).toBeTruthy()
+  it.each(['', '   ', undefined])(
+    '내역이 빈(%j) 기존 거래는 수정·복사 초안을 소분류 이름으로 미리 채워 저장할 수 있다',
+    (description) => {
+      const source = { ...tx, description } as Transaction
+      const draft = draftFromTransaction(source)
+      expect(draft.description).toBe(tx.category2)
+      expect(validateDraft(draft).description).toBeUndefined()
+      expect(hasEmptyDescription(source)).toBe(true)
+      // baseline(처음 값)도 같은 초안이므로 열기만 해서는 바뀐 것으로 보지 않는다
+      expect(isDraftDirty(draft, draftFromTransaction(source))).toBe(false)
+    }
+  )
+
+  it('내역이 있는 기존 거래는 그대로 둔다', () => {
+    expect(hasEmptyDescription(tx)).toBe(false)
+    expect(draftFromTransaction(tx).description).toBe('점심')
+  })
+
+  it('복사 초안도 날짜만 바뀌고 내역은 소분류 이름으로 채워진다', () => {
+    const draft = draftFromTransaction({ ...tx, description: '' }, new Date(2027, 0, 5, 12))
+    expect(draft.date).toBe('2027-01-05')
+    expect(draft.description).toBe(tx.category2)
+  })
+
+  it('저장 후 계속 입력은 날짜·카테고리·결제수단만 남기고 금액·내역·메모를 비운다', () => {
+    const draft = { ...draftFromTransaction(tx), memo: '메모', paymentMethod1: '카드' }
+    expect(nextEntryDraft(draft)).toEqual({
+      ...draft,
+      amount: 0,
+      description: '',
+      memo: '',
+    })
+    // 비운 초안은 내역 검증을 통과하지 못한다(같은 내역으로 두 번 저장되지 않는다)
+    expect(validateDraft(nextEntryDraft(draft)).description).toBeTruthy()
   })
 
   it('금액 0은 오류', () => {

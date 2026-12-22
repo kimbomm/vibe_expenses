@@ -145,6 +145,8 @@
   --text-label--line-height: 18px;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
 
   /* 크기: h-touch-min, h-tabbar, h-appbar, w-sidebar, px-gutter, pb-fab-clearance 처럼 spacing 유틸리티로 쓴다.
      tabbar·appbar는 하단·상단 safe-area를 포함한다 */
@@ -155,7 +157,7 @@
   --spacing-sidebar-collapsed: 64px;
   --spacing-gutter: 16px;
   --spacing-gutter-lg: 24px;
-  --spacing-fab-clearance: 72px;
+  --spacing-fab-clearance: 88px;
 
   /* 라운드: rounded-xl 은 v4 기본값(12px)과 같아 그대로 두고, rounded-t-sheet 만 추가 */
   --radius-sheet: 20px;

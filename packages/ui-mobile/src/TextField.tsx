@@ -40,11 +40,15 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         {...props}
       />
       {error ? (
-        <p id={`${inputId}-error`} className="mt-1.5 text-label text-expense">
+        <p
+          id={`${inputId}-error`}
+          data-field-error=""
+          className="mt-1.5 text-body-d font-medium text-expense"
+        >
           {error}
         </p>
       ) : hint ? (
-        <p id={`${inputId}-hint`} className="mt-1.5 text-label text-muted-foreground">
+        <p id={`${inputId}-hint`} className="mt-1.5 text-caption text-muted-foreground">
           {hint}
         </p>
       ) : null}

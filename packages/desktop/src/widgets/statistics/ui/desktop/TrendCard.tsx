@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Button } from '@vibe/ui-desktop/button'
 import { formatWon } from '../../../../shared/formatWon'
-import { compactWon } from '../../../../shared/compactWon'
+import { compactWon } from '@vibe/core/lib/utils/compactWon'
 import type { TrendPoint } from '@vibe/core/features/statistics/lib/summarizeStatistics'
 import { josa } from '@vibe/core/lib/utils/josa'
 import { CardMessage, SkeletonBar, StatsCard } from './StatsCard'

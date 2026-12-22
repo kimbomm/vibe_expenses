@@ -28,7 +28,7 @@ export function HomeSummaryCards({ summary }: { summary: MonthSummary | null }) 
         {summary ? (
           <>
             <div className={cn(AMOUNT, 'text-income')}>
-              {summary.income > 0 ? formatWon(summary.income, '+') : formatWon(0)}
+              {summary.income > 0 ? formatWon(summary.income) : formatWon(0)}
             </div>
             <div className={cn(SUB, 'text-muted-foreground')}>{summary.incomeCount}건</div>
           </>
@@ -45,7 +45,7 @@ export function HomeSummaryCards({ summary }: { summary: MonthSummary | null }) 
         {summary ? (
           <>
             <div className={AMOUNT}>
-              {summary.expense > 0 ? formatWon(summary.expense, '−') : formatWon(0)}
+              {summary.expense > 0 ? formatWon(summary.expense) : formatWon(0)}
             </div>
             <div className={cn(SUB, 'text-muted-foreground')}>{summary.expenseCount}건</div>
           </>

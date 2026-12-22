@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 import { eachDayOfInterval, endOfMonth, format, getDay, isSameDay, startOfMonth } from 'date-fns'
-import { cn } from '@vibe/core/lib/utils'
+import { cn, compactWon } from '@vibe/core/lib/utils'
 import { dayKey, type DaySummary } from '@vibe/core/features/transaction-history/lib/dayGroups'
-import { compactWon } from '../../../shared/compactWon'
 
 interface CalendarViewProps {
   /** 보여 줄 달(그 달의 아무 날짜) */
@@ -52,7 +51,7 @@ export function CalendarViewDesktop({
       </div>
       <div className="grid grid-cols-7 gap-px">
         {Array.from({ length: leadingBlanks }, (_, i) => (
-          <div key={`lead-${i}`} className="h-16" aria-hidden="true" />
+          <div key={`lead-${i}`} className="h-[72px]" aria-hidden="true" />
         ))}
         {days.map((day) => {
           const summary = totals.get(dayKey(day))
@@ -80,7 +79,7 @@ export function CalendarViewDesktop({
               aria-current={isToday ? 'date' : undefined}
               onClick={() => onSelectDate(day)}
               className={cn(
-                'flex h-16 min-w-0 flex-col items-center gap-0.5 rounded-md border px-0.5 pt-1.5 text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                'flex h-[72px] min-w-0 flex-col items-center gap-0.5 overflow-visible rounded-md border px-0.5 pt-1.5 pb-1.5 text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
                 isSelected ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-accent'
               )}
             >
@@ -92,14 +91,14 @@ export function CalendarViewDesktop({
               >
                 {day.getDate()}
               </span>
-              <span className="flex w-full min-w-0 flex-col items-center text-caption leading-[14px] tabular-nums">
+              <span className="flex w-full min-w-0 flex-col items-center text-caption tabular-nums">
                 {summary && summary.income > 0 ? (
-                  <span className="w-full truncate text-center whitespace-nowrap text-income">
+                  <span className="w-full text-center font-medium whitespace-nowrap text-income">
                     +{compactWon(summary.income)}
                   </span>
                 ) : null}
                 {summary && summary.expense > 0 ? (
-                  <span className="w-full truncate text-center whitespace-nowrap">
+                  <span className="w-full text-center font-medium whitespace-nowrap">
                     −{compactWon(summary.expense)}
                   </span>
                 ) : null}
@@ -108,7 +107,7 @@ export function CalendarViewDesktop({
           )
         })}
         {Array.from({ length: trailingBlanks }, (_, i) => (
-          <div key={`trail-${i}`} className="h-16" aria-hidden="true" />
+          <div key={`trail-${i}`} className="h-[72px]" aria-hidden="true" />
         ))}
       </div>
     </div>

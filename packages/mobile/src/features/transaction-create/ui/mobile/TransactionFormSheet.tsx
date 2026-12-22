@@ -33,7 +33,9 @@ import {
   encodeRecentCategory,
   fromDateKey,
   hasDraftErrors,
+  hasEmptyDescription,
   isDraftDirty,
+  PREFILLED_DESCRIPTION_HINT,
   validateDraft,
   type TransactionDraft,
   type TransactionDraftErrors,
@@ -94,6 +96,12 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
         draftFromTransaction(request.transaction, request.kind === 'copy' ? new Date() : undefined)
   )
   const [draft, setDraft] = useState<TransactionDraft>(initial)
+  // 내역이 빈 기존 거래를 열면 소분류 이름이 미리 채워진다. 그 값 그대로일 때만 안내를 보인다
+  const [prefilledDescription] = useState<string | null>(() =>
+    request.kind !== 'create' && hasEmptyDescription(request.transaction)
+      ? request.transaction.category2
+      : null
+  )
   const [mode, setMode] = useState<'create' | 'edit'>(request.kind === 'edit' ? 'edit' : 'create')
   // 수정 중인 거래 id. 다른 달로 옮겨 저장하면 새 ID로 바뀐다(제목이 "거래 추가"로 깜박이지 않도록 값을 시트가 직접 들고 있다)
   const [editingId, setEditingId] = useState<string | null>(
@@ -110,6 +118,8 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const descriptionRef = useRef<HTMLInputElement>(null)
+  // 저장을 눌러 오류가 생길 때마다 올라가, 첫 오류 칸이 보이게 스크롤하는 신호
+  const [errorSignal, setErrorSignal] = useState(0)
 
   const expenseMap = ledgerCategories?.expense ?? EMPTY_MAP
   const incomeMap = ledgerCategories?.income ?? EMPTY_MAP
@@ -159,6 +169,10 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   const handleSelectCategory = (category1: string, category2: string) => {
     update({ category1, category2 })
     setPickerOpen(false)
+    // 카테고리를 고르면 키패드를 접고 내역 칸으로 이어 간다. iOS는 사용자 동작 안에서 동기로
+    // focus()를 불러야 키보드가 뜨므로 effect·타이머를 거치지 않는다(실패해도 키패드는 접힌다)
+    setKeypadOpen(false)
+    if (current.description.trim() === '') descriptionRef.current?.focus({ preventScroll: true })
   }
 
   const goManageCategories = () => {
@@ -187,6 +201,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
       if (found.description && !found.amount && !found.category && !found.date) {
         descriptionRef.current?.focus()
       }
+      setErrorSignal((n) => n + 1)
       return
     }
     if (!user) return
@@ -213,6 +228,18 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
       setSaving(false)
     }
   }
+
+  // 오류가 나면 첫 오류 칸(금액 → 카테고리 → 내역 순)이 화면에 보이게 한다
+  useEffect(() => {
+    if (errorSignal === 0) return
+    const frame = requestAnimationFrame(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document
+        .querySelector('[data-field-error]')
+        ?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [errorSignal])
 
   // 최근 카테고리 칩: 이 종류에 지금도 있는 조합만, 최대 3개
   const recentCategories = useMemo(
@@ -311,7 +338,9 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
             </span>
           </button>
           {errors.amount ? (
-            <p className="mt-1 text-right text-label text-expense">{errors.amount}</p>
+            <p data-field-error="" className="mt-1 text-right text-body-d font-medium text-expense">
+              {errors.amount}
+            </p>
           ) : atMaxAmount ? (
             <p className="mt-1 text-right text-label text-muted-foreground">
               최대 {formatAmountDigits(MAX_TRANSACTION_AMOUNT)}원까지 입력할 수 있어요
@@ -338,9 +367,15 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
             </ChoiceChip>
           </div>
           {errors.category ? (
-            <p className="mt-1 text-label text-expense">{errors.category}</p>
+            <p data-field-error="" className="mt-1 text-body-d font-medium text-expense">
+              {errors.category}
+            </p>
           ) : null}
-          {errors.date ? <p className="mt-1 text-label text-expense">{errors.date}</p> : null}
+          {errors.date ? (
+            <p data-field-error="" className="mt-1 text-body-d font-medium text-expense">
+              {errors.date}
+            </p>
+          ) : null}
         </div>
 
         <CategoryRow
@@ -414,9 +449,19 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
           ref={descriptionRef}
           value={current.description}
           onChange={(event) => update({ description: event.target.value })}
-          onFocus={() => setKeypadOpen(false)}
-          placeholder="예: 점심"
+          onFocus={(event) => {
+            setKeypadOpen(false)
+            if (prefilledDescription !== null && current.description === prefilledDescription) {
+              event.currentTarget.select()
+            }
+          }}
+          placeholder={isExpense ? '예: 점심 김치찌개' : '예: 12월 월급'}
           error={errors.description}
+          hint={
+            prefilledDescription !== null && current.description === prefilledDescription
+              ? PREFILLED_DESCRIPTION_HINT
+              : undefined
+          }
           autoComplete="off"
           enterKeyHint="done"
         />

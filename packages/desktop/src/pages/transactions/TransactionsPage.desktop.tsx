@@ -405,11 +405,11 @@ function TransactionsContent({ ledgerId }: { ledgerId: string }) {
         ) : null}
       </div>
 
-      <div className="flex flex-col items-stretch gap-4 lg:flex-row lg:items-start">
+      <div className="flex flex-col items-stretch gap-4 min-[1200px]:flex-row min-[1200px]:items-start">
         {calendarOpen ? (
           <section
             aria-label="달력"
-            className="rounded-lg border bg-card p-4 lg:sticky lg:top-0 lg:w-[380px] lg:flex-none"
+            className="w-full max-w-[640px] rounded-lg border bg-card p-4 min-[1200px]:sticky min-[1200px]:top-0 min-[1200px]:w-[480px] min-[1200px]:flex-none"
           >
             <CalendarView
               month={month}
