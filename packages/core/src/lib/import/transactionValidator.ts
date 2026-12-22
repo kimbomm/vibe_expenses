@@ -2,6 +2,7 @@
  * 거래내역 검증 로직
  */
 
+import { parseImportAmount } from './parseAmount'
 import { parseDate } from './dateParser'
 import type { TransactionType } from '../../types'
 import type { LedgerCategories } from '../../types'
@@ -110,7 +111,7 @@ export function validateTransactionRow(
       message: '금액은 필수입니다.',
     })
   } else {
-    const amountNum = typeof row.amount === 'number' ? row.amount : Number(row.amount)
+    const amountNum = parseImportAmount(row.amount)
     if (isNaN(amountNum) || amountNum <= 0) {
       errors.push({
         row: rowIndex,

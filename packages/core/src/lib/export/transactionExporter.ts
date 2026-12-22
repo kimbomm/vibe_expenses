@@ -9,7 +9,10 @@ import { getTransactionsByLedgerAndMonth } from '../../entities/transaction/api/
 import { decryptTransactions } from '../../entities/transaction/lib/transactionCrypto'
 import { useTransactionStore } from '../../entities/transaction/model/store'
 import { useLedgerStore } from '../../entities/ledger/model/store'
-import { formatNumber } from '../utils/format'
+import { UNREADABLE_AMOUNT_LABEL, isReadableAmount } from '../utils/amount'
+
+/** 천 단위 서식을 적용할 숫자 열 머리글(한글·영문) */
+export const TRANSACTION_NUMBER_HEADERS = ['금액', 'amount']
 
 /** 한 달 거래를 월 문서 경로로 읽고 복호화한다(읽기 1회 = 그 달의 문서 수) */
 export async function fetchMonthForExport(
@@ -109,7 +112,10 @@ export function formatTransactionForExport(
   return {
     [headers.date]: formatDateToYYYYMMDD(transaction.date),
     [headers.type]: transaction.type === 'income' ? '수입' : '지출',
-    [headers.amount]: formatNumber(transaction.amount),
+    // 숫자 셀로 쓴다(엑셀에서 합계가 된다). 읽을 수 없는 금액만 안내 문구
+    [headers.amount]: isReadableAmount(transaction.amount)
+      ? transaction.amount
+      : UNREADABLE_AMOUNT_LABEL,
     [headers.category1]: transaction.category1,
     [headers.category2]: transaction.category2,
     [headers.paymentMethod1]: transaction.paymentMethod1 || '',

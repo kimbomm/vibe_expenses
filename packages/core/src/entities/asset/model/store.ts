@@ -52,6 +52,11 @@ function getEncryptionKey(ledgerId: string): string | undefined {
   return ledger?.encryptionKey
 }
 
+// 진행 중인 조회. 같은 가계부를 동시에 부르면 새로 읽지 않고 이 요청을 함께 기다린다
+// (기다리지 않으면 호출부가 아직 비어 있는 캐시를 보고 실패로 판단한다)
+const assetsInflight = new Map<string, Promise<void>>()
+const logsInflight = new Map<string, Promise<void>>()
+
 export const useAssetStore = create<AssetState>((set, get) => ({
   assets: {},
   assetLogs: {},
@@ -65,35 +70,42 @@ export const useAssetStore = create<AssetState>((set, get) => ({
     if (!ledgerId) return
 
     const loadingKey = `assets_${ledgerId}`
-    const { loading } = get()
-    if (loading[loadingKey]) return
-
-    set((state) => ({
-      loading: { ...state.loading, [loadingKey]: true },
-      error: null,
-    }))
-
-    try {
-      let assets = await getAssetsByLedger(ledgerId)
-
-      // 복호화
-      const encryptionKey = getEncryptionKey(ledgerId)
-      if (encryptionKey) {
-        assets = await decryptAssets(assets, encryptionKey)
-      }
-
+    const inflight = assetsInflight.get(loadingKey)
+    if (inflight) return inflight
+    const request = (async () => {
       set((state) => ({
-        assets: { ...state.assets, [ledgerId]: assets },
-        loading: { ...state.loading, [loadingKey]: false },
-        lastFetched: { ...state.lastFetched, [ledgerId]: Date.now() },
+        loading: { ...state.loading, [loadingKey]: true },
         error: null,
       }))
-    } catch (error) {
-      console.error('자산 조회 실패:', error)
-      set((state) => ({
-        loading: { ...state.loading, [loadingKey]: false },
-        error: error instanceof Error ? error.message : '자산 조회 실패',
-      }))
+
+      try {
+        let assets = await getAssetsByLedger(ledgerId)
+
+        // 복호화
+        const encryptionKey = getEncryptionKey(ledgerId)
+        if (encryptionKey) {
+          assets = await decryptAssets(assets, encryptionKey)
+        }
+
+        set((state) => ({
+          assets: { ...state.assets, [ledgerId]: assets },
+          loading: { ...state.loading, [loadingKey]: false },
+          lastFetched: { ...state.lastFetched, [ledgerId]: Date.now() },
+          error: null,
+        }))
+      } catch (error) {
+        console.error('자산 조회 실패:', error)
+        set((state) => ({
+          loading: { ...state.loading, [loadingKey]: false },
+          error: error instanceof Error ? error.message : '자산 조회 실패',
+        }))
+      }
+    })()
+    assetsInflight.set(loadingKey, request)
+    try {
+      await request
+    } finally {
+      assetsInflight.delete(loadingKey)
     }
   },
 
@@ -102,35 +114,42 @@ export const useAssetStore = create<AssetState>((set, get) => ({
     if (!ledgerId) return
 
     const loadingKey = `logs_${ledgerId}`
-    const { loading } = get()
-    if (loading[loadingKey]) return
-
-    set((state) => ({
-      loading: { ...state.loading, [loadingKey]: true },
-      error: null,
-    }))
-
-    try {
-      let logs = await getAssetLogsByLedger(ledgerId)
-
-      // 복호화
-      const encryptionKey = getEncryptionKey(ledgerId)
-      if (encryptionKey) {
-        logs = await decryptAssetLogs(logs, encryptionKey)
-      }
-
+    const inflight = logsInflight.get(loadingKey)
+    if (inflight) return inflight
+    const request = (async () => {
       set((state) => ({
-        assetLogs: { ...state.assetLogs, [ledgerId]: logs },
-        loading: { ...state.loading, [loadingKey]: false },
-        logsFetched: { ...state.logsFetched, [ledgerId]: Date.now() },
+        loading: { ...state.loading, [loadingKey]: true },
         error: null,
       }))
-    } catch (error) {
-      console.error('자산 로그 조회 실패:', error)
-      set((state) => ({
-        loading: { ...state.loading, [loadingKey]: false },
-        error: error instanceof Error ? error.message : '자산 로그 조회 실패',
-      }))
+
+      try {
+        let logs = await getAssetLogsByLedger(ledgerId)
+
+        // 복호화
+        const encryptionKey = getEncryptionKey(ledgerId)
+        if (encryptionKey) {
+          logs = await decryptAssetLogs(logs, encryptionKey)
+        }
+
+        set((state) => ({
+          assetLogs: { ...state.assetLogs, [ledgerId]: logs },
+          loading: { ...state.loading, [loadingKey]: false },
+          logsFetched: { ...state.logsFetched, [ledgerId]: Date.now() },
+          error: null,
+        }))
+      } catch (error) {
+        console.error('자산 로그 조회 실패:', error)
+        set((state) => ({
+          loading: { ...state.loading, [loadingKey]: false },
+          error: error instanceof Error ? error.message : '자산 로그 조회 실패',
+        }))
+      }
+    })()
+    logsInflight.set(loadingKey, request)
+    try {
+      await request
+    } finally {
+      logsInflight.delete(loadingKey)
     }
   },
 
