@@ -72,6 +72,22 @@ export function hasEmptyDescription(tx: Pick<Transaction, 'description'>): boole
 }
 
 /**
+ * 소분류 이름으로 미리 채운 내역을 사용자가 손대지 않았다면(현재 내역 === 미리 채운 값),
+ * 카테고리를 바꿀 때 내역도 새 소분류 이름으로 따라간다. 직접 고쳤다면 내역을 건드리지 않고
+ * 안내도 더 보이지 않는다(prefilled를 null로). 새 소분류가 아직 없으면(대분류만 바꿈) 그대로 둔다.
+ */
+export function retargetPrefilledDescription(
+  description: string,
+  prefilled: string | null,
+  nextCategory2: string
+): { description: string; prefilled: string | null } {
+  if (prefilled === null) return { description, prefilled }
+  if (description !== prefilled) return { description, prefilled: null }
+  if (!nextCategory2) return { description, prefilled }
+  return { description: nextCategory2, prefilled: nextCategory2 }
+}
+
+/**
  * 기존 거래(수정) 또는 복사 원본으로 초안을 만든다. 내역이 비어 있으면(내역이 필수가 되기 전 거래)
  * 소분류 이름을 입력값으로 채운다. 처음 값(baseline)도 이 초안이라 열기만 해도 "바뀜"이 되지 않는다.
  * 복사는 날짜를 바꿔 넘길 수 있다.

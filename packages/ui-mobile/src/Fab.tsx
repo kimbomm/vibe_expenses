@@ -1,35 +1,31 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@vibe/core/lib/utils'
+import { stepFabScroll } from './internal/fabScroll'
 
 interface FabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> {
   label: string
   children: ReactNode
 }
 
-/** 이만큼 움직여야 방향이 바뀐 것으로 본다(손떨림·관성 스크롤의 작은 되튐 무시) */
-const SCROLL_THRESHOLD = 8
-
 /**
  * 스크롤 방향을 본다. 아래로 내리면 true(숨김), 위로 올리거나 맨 위면 false.
- * 화면 안의 어떤 스크롤 영역(문서, 쌓이는 화면)이든 capture로 받는다.
+ * 화면 안의 어떤 스크롤 영역(문서, 쌓이는 화면)이든 capture로 받고, 영역마다 기준 위치를 따로 둔다.
  */
 function useHideOnScrollDown(): boolean {
   const [hidden, setHidden] = useState(false)
   useEffect(() => {
-    const last = new WeakMap<EventTarget, number>()
+    const anchors = new WeakMap<object, number>()
+    const doc = document.scrollingElement ?? document.documentElement
+    // 첫 스크롤부터 방향을 알 수 있게 문서의 현재 위치를 기준으로 잡아 둔다
+    anchors.set(document, doc.scrollTop)
     const onScroll = (event: Event) => {
       const target = event.target
-      const top =
-        target instanceof Element
-          ? target.scrollTop
-          : (document.scrollingElement?.scrollTop ?? window.scrollY)
+      const el = target instanceof Element ? target : doc
       const key = target instanceof Element ? target : document
-      const previous = last.get(key) ?? top
-      if (top <= 0) setHidden(false)
-      else if (top - previous > SCROLL_THRESHOLD) setHidden(true)
-      else if (previous - top > SCROLL_THRESHOLD) setHidden(false)
-      else return
-      last.set(key, top)
+      const max = el.scrollHeight - el.clientHeight
+      const step = stepFabScroll(anchors.get(key) ?? null, el.scrollTop, max)
+      anchors.set(key, step.anchor)
+      if (step.hidden !== null) setHidden(step.hidden)
     }
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
     return () => document.removeEventListener('scroll', onScroll, { capture: true })

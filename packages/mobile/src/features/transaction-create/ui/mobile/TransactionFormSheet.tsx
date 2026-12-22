@@ -36,6 +36,7 @@ import {
   hasEmptyDescription,
   isDraftDirty,
   PREFILLED_DESCRIPTION_HINT,
+  retargetPrefilledDescription,
   validateDraft,
   type TransactionDraft,
   type TransactionDraftErrors,
@@ -97,7 +98,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   )
   const [draft, setDraft] = useState<TransactionDraft>(initial)
   // 내역이 빈 기존 거래를 열면 소분류 이름이 미리 채워진다. 그 값 그대로일 때만 안내를 보인다
-  const [prefilledDescription] = useState<string | null>(() =>
+  const [prefilledDescription, setPrefilledDescription] = useState<string | null>(() =>
     request.kind !== 'create' && hasEmptyDescription(request.transaction)
       ? request.transaction.category2
       : null
@@ -147,7 +148,19 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   const isExpense = current.type === 'expense'
 
   const update = (patch: Partial<TransactionDraft>) => {
-    setDraft((prev) => ({ ...prev, ...patch }))
+    let next = patch
+    if (patch.category2 !== undefined || patch.description !== undefined) {
+      // 미리 채운 내역은 손대지 않았다면 새 소분류 이름을 따라가고, 직접 고치면 건드리지 않는다
+      const editing = patch.description !== undefined
+      const result = retargetPrefilledDescription(
+        editing ? patch.description! : current.description,
+        prefilledDescription,
+        editing ? '' : (patch.category2 ?? '')
+      )
+      next = { ...patch, description: result.description }
+      if (result.prefilled !== prefilledDescription) setPrefilledDescription(result.prefilled)
+    }
+    setDraft((prev) => ({ ...prev, ...next }))
     setSaveError(null)
   }
 

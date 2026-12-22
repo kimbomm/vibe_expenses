@@ -9,6 +9,7 @@ import {
   getTransactionTitle,
   hasEmptyDescription,
   nextEntryDraft,
+  retargetPrefilledDescription,
   hasDraftErrors,
   isDraftDirty,
   toDateKey,
@@ -205,5 +206,42 @@ describe('멤버 이름', () => {
     expect(resolveMemberName(members, 'u9')).toBe('멤버')
     expect(resolveMemberName(undefined, 'u1')).toBe('멤버')
     expect(resolveMemberName(members, undefined)).toBe('멤버')
+  })
+})
+
+describe('retargetPrefilledDescription', () => {
+  it('미리 채운 값 그대로면 새 소분류 이름을 따라가고 안내를 유지한다', () => {
+    expect(retargetPrefilledDescription('외식', '외식', '배달')).toEqual({
+      description: '배달',
+      prefilled: '배달',
+    })
+  })
+
+  it('사용자가 내역을 고쳤다면 건드리지 않고 안내를 끈다', () => {
+    expect(retargetPrefilledDescription('점심 김치찌개', '외식', '배달')).toEqual({
+      description: '점심 김치찌개',
+      prefilled: null,
+    })
+  })
+
+  it('새 소분류가 아직 없으면(대분류만 바꿈) 그대로 둔다', () => {
+    expect(retargetPrefilledDescription('외식', '외식', '')).toEqual({
+      description: '외식',
+      prefilled: '외식',
+    })
+  })
+
+  it('미리 채운 적이 없으면 아무것도 바꾸지 않는다', () => {
+    expect(retargetPrefilledDescription('점심', null, '배달')).toEqual({
+      description: '점심',
+      prefilled: null,
+    })
+  })
+
+  it('연속 카테고리 변경도 따라간다', () => {
+    const first = retargetPrefilledDescription('외식', '외식', '배달')
+    expect(retargetPrefilledDescription(first.description, first.prefilled, '카페').description).toBe(
+      '카페'
+    )
   })
 })

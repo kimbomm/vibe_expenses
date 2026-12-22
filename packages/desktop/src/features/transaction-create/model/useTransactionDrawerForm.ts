@@ -13,6 +13,7 @@ import {
   isDraftDirty,
   nextEntryDraft,
   PREFILLED_DESCRIPTION_HINT,
+  retargetPrefilledDescription,
   validateDraft,
   type TransactionDraft,
   type TransactionDraftErrors as DraftErrors,
@@ -83,7 +84,7 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
   const [draft, setDraft] = useState<TransactionDraft>(() => initialDraftOf(request))
   const [baseline, setBaseline] = useState<TransactionDraft>(draft)
   // 내역이 빈 기존 거래를 열면 소분류 이름이 미리 채워진다. 그 값 그대로일 때만 안내를 보인다
-  const [prefilledDescription] = useState<string | null>(() => {
+  const [prefilledDescription, setPrefilledDescription] = useState<string | null>(() => {
     const source = request.transaction ?? request.template
     return source && hasEmptyDescription(source) ? source.category2 : null
   })
@@ -117,9 +118,21 @@ export function useTransactionDrawerForm(request: TransactionDrawerRequest, onFi
         setBaseline(withDefaults(baseline))
         setTouched(true)
       }
-      setDraft({ ...current, ...patch })
+      let next = { ...current, ...patch }
+      if (patch.category2 !== undefined || patch.description !== undefined) {
+        // 미리 채운 내역은 손대지 않았다면 새 소분류 이름을 따라가고, 직접 고치면 건드리지 않는다
+        const base = patch.description !== undefined ? patch.description : current.description
+        const result = retargetPrefilledDescription(
+          base,
+          prefilledDescription,
+          patch.description !== undefined ? '' : (patch.category2 ?? '')
+        )
+        next = { ...next, description: result.description }
+        if (result.prefilled !== prefilledDescription) setPrefilledDescription(result.prefilled)
+      }
+      setDraft(next)
     },
-    [touched, baseline, current, withDefaults]
+    [touched, baseline, current, withDefaults, prefilledDescription]
   )
 
   const setType = (type: TransactionType) => {

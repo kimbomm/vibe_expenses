@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@vibe/ui-desktop/button'
 import { cn } from '@vibe/core/lib/utils'
@@ -8,6 +8,7 @@ import type { Transaction } from '@vibe/core/types'
 import { splitByQuery } from '@vibe/core/features/transaction-search/lib/filterTransactions'
 import { formatWon } from '../../../shared/formatWon'
 import { firstGrapheme } from '@vibe/core/lib/utils/firstGrapheme'
+import { COLUMN_WIDTH, resolveCompactLayout } from '../lib/tableLayout'
 
 /** 검색어와 맞는 글자를 강조한다. 텍스트 조각으로만 그려 `<b>` 같은 입력이 HTML로 해석되지 않는다 */
 function Highlighted({ text, query }: { text: string; query?: string }) {
@@ -74,7 +75,7 @@ export function TransactionTable({
   transactions,
   density,
   showDate,
-  showAuthor,
+  showAuthor: showAuthorProp,
   canEdit,
   nameOf,
   onOpen,
@@ -85,6 +86,22 @@ export function TransactionTable({
   highlight,
 }: TransactionTableProps) {
   const full = density === 'full'
+  // 패널 폭이 좁으면(1200~1400px 노트북의 달력 옆 패널) 카테고리를 내역 아래 둘째 줄로 내린다
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    setWidth(el.clientWidth)
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const layout = full
+    ? { stackCategory: false, hideAuthor: false }
+    : resolveCompactLayout({ width, showDate, showAuthor: showAuthorProp, canEdit })
+  const showAuthor = showAuthorProp && !layout.hideAuthor
+  const stack = layout.stackCategory
   // 좁은 표(compact)는 동작 열이 88px라 아이콘 버튼을 28px로 줄인다
   const compactButton = full ? undefined : 'h-7 w-7'
   const bodyRef = useRef<HTMLTableSectionElement>(null)
@@ -118,151 +135,173 @@ export function TransactionTable({
   }
 
   return (
-    <table className="w-full table-fixed border-collapse">
-      <caption className="sr-only">거래 목록</caption>
-      <colgroup>
-        {showAuthor ? <col className="w-10" /> : null}
-        {showDate ? <col className="w-16" /> : null}
-        <col />
-        {/* 카테고리는 `대분류 · 소분류`가 한 줄에 다 보이도록 compact에서도 176px */}
-        <col className="w-44" />
-        {full ? <col className="w-32" /> : null}
-        {full && showAuthor ? <col className="w-28" /> : null}
-        <col className={full ? 'w-32' : 'w-[104px]'} />
-        <col className={canEdit ? (full ? 'w-[116px]' : 'w-[88px]') : 'w-4'} />
-      </colgroup>
-      <thead>
-        <tr className="border-y bg-secondary/60">
-          {showAuthor ? (
+    <div ref={wrapRef}>
+      <table className="w-full table-fixed border-collapse">
+        <caption className="sr-only">거래 목록</caption>
+        <colgroup>
+          {showAuthor ? <col style={{ width: COLUMN_WIDTH.author }} /> : null}
+          {showDate ? <col style={{ width: COLUMN_WIDTH.date }} /> : null}
+          <col />
+          {/* 카테고리는 `대분류 · 소분류`가 한 줄에 다 보이도록 176px. 좁으면 내역 아래로 내린다 */}
+          {stack ? null : <col style={{ width: COLUMN_WIDTH.category }} />}
+          {full ? <col className="w-32" /> : null}
+          {full && showAuthor ? <col className="w-28" /> : null}
+          <col style={{ width: COLUMN_WIDTH.amount }} />
+          <col
+            style={{
+              width: canEdit
+                ? full
+                  ? COLUMN_WIDTH.actionsFull
+                  : COLUMN_WIDTH.actionsCompact
+                : COLUMN_WIDTH.actionsNone,
+            }}
+          />
+        </colgroup>
+        <thead>
+          <tr className="border-y bg-secondary/60">
+            {showAuthor ? (
+              <th scope="col" className={TH}>
+                <span className="sr-only">작성</span>
+              </th>
+            ) : null}
+            {showDate ? (
+              <th scope="col" className={TH}>
+                날짜
+              </th>
+            ) : null}
             <th scope="col" className={TH}>
-              <span className="sr-only">작성</span>
+              내역
             </th>
-          ) : null}
-          {showDate ? (
+            {stack ? null : (
+              <th scope="col" className={TH}>
+                카테고리
+              </th>
+            )}
+            {full ? (
+              <th scope="col" className={TH}>
+                결제수단
+              </th>
+            ) : null}
+            {full && showAuthor ? (
+              <th scope="col" className={TH}>
+                작성자
+              </th>
+            ) : null}
+            <th scope="col" className={cn(TH, 'text-right')}>
+              금액
+            </th>
             <th scope="col" className={TH}>
-              날짜
+              <span className="sr-only">동작</span>
             </th>
-          ) : null}
-          <th scope="col" className={TH}>
-            내역
-          </th>
-          <th scope="col" className={TH}>
-            카테고리
-          </th>
-          {full ? (
-            <th scope="col" className={TH}>
-              결제수단
-            </th>
-          ) : null}
-          {full && showAuthor ? (
-            <th scope="col" className={TH}>
-              작성자
-            </th>
-          ) : null}
-          <th scope="col" className={cn(TH, 'text-right')}>
-            금액
-          </th>
-          <th scope="col" className={TH}>
-            <span className="sr-only">동작</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody ref={bodyRef}>
-        {transactions.map((tx) => {
-          const title = getTransactionTitle(tx)
-          const category = `${tx.category1} · ${tx.category2}`
-          const payment = [tx.paymentMethod1, tx.paymentMethod2].filter(Boolean).join(' · ')
-          const author = nameOf(tx.createdBy)
-          const income = tx.type === 'income'
-          return (
-            <tr
-              key={tx.id}
-              data-row=""
-              tabIndex={0}
-              aria-label={`${title}, ${formatWon(tx.amount, income ? '+' : '−')}`}
-              aria-selected={openId === tx.id}
-              onClick={() => onOpen(tx)}
-              onKeyDown={(event) => onRowKeyDown(event, tx)}
-              className={cn(
-                'group cursor-pointer border-b outline-hidden hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-                openId === tx.id && 'bg-primary/10'
-              )}
-            >
-              {showAuthor ? (
-                <td className={cn(TD, 'text-center')} title={author}>
-                  <Avatar name={author} />
-                </td>
-              ) : null}
-              {showDate ? (
-                <td className={cn(TD, 'text-label text-muted-foreground tabular-nums')}>
-                  {formatDateString(tx.date, 'MM.dd')}
-                </td>
-              ) : null}
-              <td className={cn(TD, 'text-body-d')} title={title}>
-                <Highlighted text={title} query={highlight} />
-              </td>
-              <td className={cn(TD, 'text-label text-muted-foreground')} title={category}>
-                <Highlighted text={category} query={highlight} />
-              </td>
-              {full ? (
-                <td className={cn(TD, 'text-label text-muted-foreground')} title={payment}>
-                  {payment ? <Highlighted text={payment} query={highlight} /> : '—'}
-                </td>
-              ) : null}
-              {full && showAuthor ? (
-                <td className={cn(TD, 'text-label text-muted-foreground')} title={author}>
-                  {author}
-                </td>
-              ) : null}
-              <td
-                className={cn(TD, 'text-right text-body-d tabular-nums', income && 'text-income')}
+          </tr>
+        </thead>
+        <tbody ref={bodyRef}>
+          {transactions.map((tx) => {
+            const title = getTransactionTitle(tx)
+            const category = `${tx.category1} · ${tx.category2}`
+            const payment = [tx.paymentMethod1, tx.paymentMethod2].filter(Boolean).join(' · ')
+            const author = nameOf(tx.createdBy)
+            const income = tx.type === 'income'
+            return (
+              <tr
+                key={tx.id}
+                data-row=""
+                tabIndex={0}
+                aria-label={`${title}, ${formatWon(tx.amount, income ? '+' : '−')}`}
+                aria-selected={openId === tx.id}
+                onClick={() => onOpen(tx)}
+                onKeyDown={(event) => onRowKeyDown(event, tx)}
+                className={cn(
+                  'group cursor-pointer border-b outline-hidden hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                  openId === tx.id && 'bg-primary/10'
+                )}
               >
-                {formatWon(tx.amount, income ? '+' : '−')}
-              </td>
-              <td className={cn(TD, 'px-1 first:pl-1 last:pr-1')}>
-                {canEdit ? (
-                  <div
-                    className="flex justify-end opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={compactButton}
-                      aria-label={`${title} 수정`}
-                      title="수정 (E)"
-                      onClick={() => onEdit(tx)}
-                    >
-                      <Pencil className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={compactButton}
-                      aria-label={`${title} 복사`}
-                      title="복사 (D)"
-                      onClick={() => onCopy(tx)}
-                    >
-                      <Copy className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`${title} 삭제`}
-                      title="삭제 (⌫)"
-                      className={cn('text-expense hover:text-expense', compactButton)}
-                      onClick={() => onDelete(tx)}
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </div>
+                {showAuthor ? (
+                  <td className={cn(TD, 'text-center')} title={author}>
+                    <Avatar name={author} />
+                  </td>
                 ) : null}
-              </td>
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+                {showDate ? (
+                  <td className={cn(TD, 'text-label text-muted-foreground tabular-nums')}>
+                    {formatDateString(tx.date, 'MM.dd')}
+                  </td>
+                ) : null}
+                <td
+                  className={cn(TD, 'text-body-d', stack && 'h-14')}
+                  title={stack ? `${title} · ${category}` : title}
+                >
+                  <Highlighted text={title} query={highlight} />
+                  {stack ? (
+                    <span className="block truncate text-caption text-muted-foreground">
+                      <Highlighted text={category} query={highlight} />
+                    </span>
+                  ) : null}
+                </td>
+                {stack ? null : (
+                  <td className={cn(TD, 'text-label text-muted-foreground')} title={category}>
+                    <Highlighted text={category} query={highlight} />
+                  </td>
+                )}
+                {full ? (
+                  <td className={cn(TD, 'text-label text-muted-foreground')} title={payment}>
+                    {payment ? <Highlighted text={payment} query={highlight} /> : '—'}
+                  </td>
+                ) : null}
+                {full && showAuthor ? (
+                  <td className={cn(TD, 'text-label text-muted-foreground')} title={author}>
+                    {author}
+                  </td>
+                ) : null}
+                <td
+                  className={cn(TD, 'text-right text-body-d tabular-nums', income && 'text-income')}
+                >
+                  {formatWon(tx.amount, income ? '+' : '−')}
+                </td>
+                <td className={cn(TD, 'px-1 first:pl-1 last:pr-1')}>
+                  {canEdit ? (
+                    <div
+                      className="flex justify-end opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={compactButton}
+                        aria-label={`${title} 수정`}
+                        title="수정 (E)"
+                        onClick={() => onEdit(tx)}
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={compactButton}
+                        aria-label={`${title} 복사`}
+                        title="복사 (D)"
+                        onClick={() => onCopy(tx)}
+                      >
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`${title} 삭제`}
+                        title="삭제 (⌫)"
+                        className={cn('text-expense hover:text-expense', compactButton)}
+                        onClick={() => onDelete(tx)}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  ) : null}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
