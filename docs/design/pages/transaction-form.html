@@ -19,7 +19,7 @@
 
 <section class="doc-sec">
   <h2>모바일 입력 시트</h2>
-  <p>금액 → 카테고리 → 저장이 기본 3단계. 날짜는 오늘, 결제수단은 마지막에 쓴 값이 미리 선택되어 있고 내역과 메모는 선택입니다. 이 화면과 시트에는 광고·설치·푸시 안내를 띄우지 않습니다.</p>
+  <p>금액 → 카테고리 → 내역 → 저장이 기본 흐름. 날짜는 오늘, 결제수단은 마지막에 쓴 값이 미리 선택되어 있습니다. 내역은 필수, 메모는 선택입니다. 카테고리를 고르면 내역 칸으로 이어집니다. 이 화면과 시트에는 광고·설치·푸시 안내를 띄우지 않습니다.</p>
   <div class="gallery">
 
   <!-- 1 입력 시트 -->
@@ -44,8 +44,8 @@
         <span class="meta flex-none w-14">결제</span>
         <div class="chips"><button class="cchip" aria-pressed="true">신한카드</button><button class="cchip">현금</button><button class="cchip">체크카드</button><button class="cchip">+</button></div>
       </div>
-      <div class="px-4 mt-2"><div class="field ph !h-11"><svg class="ic ic-s"><use href="#i-edit"/></svg>내역 (선택) 비우면 "외식"으로 표시돼요</div></div>
-      <button class="px-4 mt-1 flex items-center gap-1 text-primary-ink text-[14px] font-medium h-11">메모 · 세부 결제수단<svg class="ic ic-s"><use href="#i-chevD"/></svg></button>
+      <div class="px-4 mt-2"><div class="field ph !h-11"><svg class="ic ic-s"><use href="#i-edit"/></svg>내역 · 예: 점심 김치찌개</div></div>
+      <button class="px-4 mt-1 flex items-center gap-1 text-primary-ink text-[14px] font-medium h-11">메모<svg class="ic ic-s"><use href="#i-chevD"/></svg></button>
       <div class="flex-1"></div>
       <div class="px-4 grid grid-cols-3 gap-2" role="group" aria-label="숫자 키패드">
         <button class="key">1</button><button class="key">2</button><button class="key">3</button>
@@ -56,7 +56,7 @@
       <div class="px-4 pt-3"><button class="mbtn pri block">저장</button></div>
     </div>
     <div class="hi"></div>
-  </div><figcaption>새 거래. 시트 높이는 화면의 약 90%. 내역·메모 칸을 누르면 키패드가 시스템 키보드로 바뀜. 필수 항목(금액, 카테고리)이 비면 저장이 비활성</figcaption></figure>
+  </div><figcaption>새 거래. 시트 높이는 화면의 약 90%. 내역·메모 칸을 누르면 키패드가 시스템 키보드로 바뀜. 필수 항목(금액, 카테고리, 내역)이 비면 저장할 때 해당 칸에 오류 표시</figcaption></figure>
 
   <!-- 2 카테고리 피커 -->
   <figure class="fig"><div class="phone">
@@ -102,7 +102,7 @@
       <div class="px-4 pt-3 grid grid-cols-2 gap-2"><button class="mbtn out">복사해서 새로 입력</button><button class="mbtn pri">저장</button></div>
     </div>
     <div class="hi"></div>
-  </div><figcaption>수정. 더보기를 펼친 상태(세부 결제수단, 메모). 값이 있는 항목은 자동으로 펼침. 키패드는 금액 칸을 누르면 다시 올라옴</figcaption></figure>
+  </div><figcaption>수정. 세부 결제수단은 고른 결제수단에 세부 항목이 있을 때만 결제수단 바로 아래에 보임(접지 않음). 메모는 값이 있으면 자동으로 펼침. 키패드는 금액 칸을 누르면 다시 올라옴</figcaption></figure>
   </div>
 
   <h2 class="mt-10" style="font-size:16px;font-weight:700">상태 (조각)</h2>
@@ -110,7 +110,7 @@
     <figure class="fig" style="width:390px"><div class="notice"><div class="meta mb-2">카테고리 불러오는 중. 저장 버튼만 비활성이고 금액은 계속 입력할 수 있어요</div><div class="chips"><div class="sk h-11 w-24 !rounded-full"></div><div class="sk h-11 w-20 !rounded-full"></div><div class="sk h-11 w-28 !rounded-full"></div></div></div><figcaption>로딩(카테고리 스켈레톤 칩)</figcaption></figure>
     <figure class="fig" style="width:390px"><div class="notice"><div class="flex items-center gap-3"><svg class="ic text-expense"><use href="#i-alert"/></svg><div class="flex-1 text-[14px]"><b>카테고리를 불러오지 못했어요</b></div><button class="mbtn sm out">다시 시도</button></div></div><figcaption>오류. 그 자리에서 재시도</figcaption></figure>
     <figure class="fig" style="width:390px"><div class="notice text-center"><b>식비에 소분류가 없어요</b><div class="meta mb-3">소분류를 하나 이상 만들어야 선택할 수 있어요.</div><button class="mbtn out sm">카테고리 관리로</button></div><figcaption>빈 상태(소분류 없음)</figcaption></figure>
-    <figure class="fig" style="width:390px"><div class="field err !h-12"><span class="text-muted-foreground">금액</span><span class="flex-1 text-right font-bold">0원</span></div><div class="ferr">금액을 입력해 주세요</div><figcaption>입력 오류. 저장을 눌렀을 때 금액 줄에 표시(필수: 금액·카테고리만)</figcaption></figure>
+    <figure class="fig" style="width:390px"><div class="field err !h-12"><span class="text-muted-foreground">금액</span><span class="flex-1 text-right font-bold">0원</span></div><div class="ferr">금액을 입력해 주세요</div><figcaption>입력 오류. 저장을 눌렀을 때 금액 줄에 표시(필수: 금액·카테고리·내역. 내역이 비면 "내역을 입력해 주세요")</figcaption></figure>
     <figure class="fig" style="width:390px"><div class="notice !p-3" style="background:hsl(var(--warning-soft));border-color:transparent"><div class="text-[13px] font-medium text-warning flex items-center gap-2"><svg class="ic ic-s"><use href="#i-eye"/></svg>보기 전용이라 거래를 추가할 수 없어요</div></div><figcaption>권한 없음(viewer). FAB과 입력 진입점 자체를 숨기므로 시트가 열릴 일은 없지만, 주소로 들어오면 이 안내</figcaption></figure>
   </div>
 </section>
@@ -140,7 +140,7 @@
           <div><div class="meta mb-1.5">소분류</div><div class="in">외식<svg class="ic ic-s ml-auto"><use href="#i-chevD"/></svg></div></div>
         </div>
         <div class="flex gap-2 -mt-2"><span class="meta">최근</span><button class="pill"><i style="--c:var(--c2)"></i>교통 · 대중교통</button><button class="pill"><i style="--c:var(--c3)"></i>식비 · 카페</button></div>
-        <div><div class="meta mb-1.5">내역 (선택)</div><div class="in ph">비우면 소분류명으로 표시돼요</div></div>
+        <div><div class="meta mb-1.5">내역</div><div class="in ph">예: 점심 김치찌개</div></div>
         <div><div class="meta mb-1.5">메모 (선택)</div><div class="in ph" style="height:72px;align-items:flex-start;padding-top:8px">메모</div></div>
       </div>
       <div class="flex items-center gap-2 h-16 px-5 border-t border-border"><button class="btn out">취소</button><span class="flex-1"></span><button class="btn out">저장 후 계속 입력</button><button class="btn pri">저장<kbd class="!bg-transparent !text-primary-on !border-white/40">⌘↵</kbd></button></div>

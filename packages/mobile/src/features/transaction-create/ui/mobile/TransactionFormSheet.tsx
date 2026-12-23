@@ -60,7 +60,7 @@ interface TransactionFormSheetProps {
 }
 
 /**
- * 거래 입력·수정 바텀시트. 금액 → 카테고리 → 저장 3단계가 기본이고
+ * 거래 입력·수정 바텀시트. 금액 → 카테고리 → 내역 → 저장이 기본 흐름이고
  * 날짜(오늘)·결제수단(마지막 사용값)은 미리 채워져 있고 내역은 필수, 메모는 선택이다.
  * 저장은 기존 store(암호화 포함)로만 하고, 실패하면 시트를 닫지 않고 입력값을 유지한다.
  */
@@ -112,7 +112,7 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
   // 새 거래에서 결제수단을 직접 고르기 전에는 마지막에 쓴 결제수단을 미리 채워 둔다
   const [paymentTouched, setPaymentTouched] = useState(request.kind !== 'create')
   const [keypadOpen, setKeypadOpen] = useState(true)
-  const [moreOpen, setMoreOpen] = useState(initial.memo !== '' || initial.paymentMethod2 !== '')
+  const [moreOpen, setMoreOpen] = useState(initial.memo !== '')
   const [paymentsExpanded, setPaymentsExpanded] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -457,6 +457,28 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
           </div>
         ) : null}
 
+        {isExpense && payment2List.length > 0 ? (
+          // 세부 결제수단은 고른 결제수단에 세부 항목이 있을 때만 결제수단 바로 아래에 보인다
+          <div className="flex items-start gap-2">
+            <span className="w-14 flex-none pt-3 text-label whitespace-nowrap text-muted-foreground">
+              세부
+            </span>
+            <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+              {payment2List.map((name) => (
+                <ChoiceChip
+                  key={name}
+                  selected={current.paymentMethod2 === name}
+                  onClick={() =>
+                    update({ paymentMethod2: current.paymentMethod2 === name ? '' : name })
+                  }
+                >
+                  {name}
+                </ChoiceChip>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
         <TextField
           label="내역"
           ref={descriptionRef}
@@ -486,28 +508,10 @@ export function TransactionFormSheet({ request, onClose }: TransactionFormSheetP
             onClick={() => setMoreOpen((v) => !v)}
             className="flex h-11 items-center text-body-d font-medium text-primary-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           >
-            {moreOpen ? '더보기 접기' : '메모 · 세부 결제수단'}
+            {moreOpen ? '메모 접기' : '메모'}
           </button>
           {moreOpen ? (
             <div className="space-y-4 mt-2">
-              {isExpense && payment2List.length > 0 ? (
-                <div className="flex items-start gap-2">
-                  <span className="w-10 flex-none pt-3 text-label text-muted-foreground">세부</span>
-                  <div className="flex min-w-0 flex-1 flex-wrap gap-2">
-                    {payment2List.map((name) => (
-                      <ChoiceChip
-                        key={name}
-                        selected={current.paymentMethod2 === name}
-                        onClick={() =>
-                          update({ paymentMethod2: current.paymentMethod2 === name ? '' : name })
-                        }
-                      >
-                        {name}
-                      </ChoiceChip>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
               <TextArea
                 label="메모"
                 optional
